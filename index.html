@@ -306,7 +306,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_VER="2026.12.01-3",SESSION_TS=Date.now();
+const APP_VER="2026.12.01-7",SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -400,7 +400,7 @@ CON4105:{a:"6,0",b:"1,5",c:"8,1",r:"6,8"},CON4701:{a:"4,3",b:"5,9",c:"5,4",r:"4,
 CON4107:{a:"6,4",b:"7,2",c:"7,0"},CON4702:{a:"7,5",b:"8,5",c:"8,3"},CON4604:{a:"6,8",b:"8,2",c:"9,4"},CON4501:{a:"9,0",b:"7,6",c:"8,3"},CON4201:{a:"8,8",b:"10,0",c:"10,0"},CON4804:{a:"9,3",b:"9,8",c:"9,8"},
 CON4502:{a:"10,0",b:"8,9",on:1},CON4703:{a:"8,8",on:1},OPT1:{name:"Ética Geral e Profissional",a:"8,3",b:"8,8",on:1},CON4407:{a:"5,9",b:"5,2",on:1},CON4202:{a:"6,7",b:"5,8",c:"8,1",on:1},
 ATIV:{d:1},_cfg:{per:6,extra:180}};
-let S=JSON.parse(lsGet("disc")||"{}"),user=null,fb=null,tm,SHARED_AV={},SHARED_FOR={},UNSUB={};
+let S=JSON.parse(lsGet("disc")||"{}"),user=null,fb=null,tm,SHARED_AV={},SHARED_FOR={},SHARED_MEM={},UNSUB={};
 const COMP=[["Ensino","Vínculo empregatício na área da contabilidade (início em 01/02/2025)",60],["Pesquisa","Artigo: 26º Seminário de Pesquisa do CCSA (set/2024)",30],["Pesquisa","Viajar e Estudar na Itália A1 (jun/2023)",20],["Extensão","Acont Empresa Júnior de Contabilidade (mai/2026)",60],["Extensão","10º Destine, Encontro Regional de EJs (jul/2024)",25],["Extensão","Fórum Negócios Experience, 10 anos (nov/2025)",15]].map(([c,n,h])=>({c,n,h}));
 function migrateOpt(){if(S.CON4303&&!S.OPT1){S.OPT1=Object.assign({name:"Ética Geral e Profissional"},S.CON4303);delete S.CON4303;}if(S._fal&&S._fal.CON4303&&!S._fal.OPT1){S._fal.OPT1=S._fal.CON4303;delete S._fal.CON4303;}}
 migrateOpt();
@@ -517,6 +517,7 @@ function forRender(){
   <div class="card">
    <div class="card-hd"><div><h3>${esc(dName(c))}</h3><small>${c.c} · ${c.h}h${e.p?" · "+esc(short(e.p)):""}</small></div><div class="card-actions" style="align-items:center">${(typeof Notification!=="undefined"&&location.protocol!=="file:"&&Notification.permission!=="granted")?`<button class="o" style="padding:4px 9px;font-size:12px" onclick="avNotify(true)">🔔 Ativar notificações</button>`:""}<span class="b ${isAtivo?"ok":"mu"}">${isAtivo?"Ativo · "+esc(semName()):"Arquivado"}</span>${!isAtivo?`<button class="o" onclick="set('${c.c}','on',true);toast('${esc(dName(c))} voltou para o semestre atual!')">↩ Voltar p/ semestre</button>`:""}</div></div>
    ${!isAtivo?'<div class="for-arch-banner">📦 <b>Fórum arquivado:</b> esta disciplina já encerrou o semestre. Você pode consultar todo o histórico de avisos, comentários e arquivos.</div>':""}
+   ${(()=>{const mems=fb&&user?(SHARED_MEM[c.c]||[]):[];return mems.length?`<div style="margin-bottom:12px"><div class="for-sec" style="margin-top:0">Cursando esta disciplina (${mems.length})</div><div style="display:flex;flex-wrap:wrap;gap:6px">${mems.map(m=>`<span class="for-chip" style="padding:3px 9px 3px 4px">${m.photo?`<img class="avt-sm" style="width:22px;height:22px" src="${esc(m.photo)}" alt="">`:`<span class="avt-sm" style="width:22px;height:22px;font-size:10px">${esc((m.nome||"U")[0].toUpperCase())}</span>`}<span>${esc(m.uid===user.uid?m.nome+" (você)":m.nome)}</span></span>`).join("")}</div></div>`:"";})()}
    <div class="for-sec">Atividades e avisos (${avs.length})</div>
    ${isAtivo?`<div class="g" style="margin:0 0 8px"><select id="fav-tp" style="padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><option>Tarefa</option><option>Avaliação</option><option>Entrega</option></select><input id="fav-t" placeholder="Novo aviso ou entrega" style="flex:1;min-width:140px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><input id="fav-d" type="date" value="${hoje()}" style="padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><input id="fav-h" type="time" style="padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><button style="padding:6px 10px;font-size:12.5px" onclick="forAddAv('${c.c}')">+ Aviso</button></div>`:""}
    <div style="margin-bottom:14px">${avHTML}</div>
@@ -685,23 +686,35 @@ function impParse(raw){
  if(isHist){
   res.docs.push("Histórico Escolar");
   let trancPast=0,latestSem=res.sem||"",curHSem="",pendingProfs=[],histPastSems=new Set();
-  if(!latestSem){lines.forEach(x=>{const m=x.match(/^(20\d\d\.[12])\b/);if(m&&m[1]>latestSem)latestSem=m[1];});}
+  if(!latestSem){lines.forEach(x=>{if(!/[A-Z]{3}\d{4}/.test(x))return;const m=x.match(/\b(20\d\d\.[12])\b/);if(m&&m[1]>latestSem)latestSem=m[1];});}
   if(latestSem&&!res.sem)res.sem=latestSem;
   const profRe=/(?:Dr\.?|Dra\.?|MSc\.?|Prof\.?|Profa\.?)\s+([A-ZÀ-Ú][A-ZÀ-Ú\s]+?)\s*\(\d+h\)/g;
   for(let i=0;i<lines.length;i++){
    const l=lines[i];
    const sm=l.match(/^(20\d\d\.[12])\b/);
    if(sm){curHSem=sm[1];pendingProfs=[];}
+   if(cm&&!res.names[cm[1]]){const nmSrc=(sm?l.slice(sm[0].length):((lines[i-1]||"")+" "+l)).replace(/(?:Dr\.?|Dra\.?|MSc\.?|Prof\.?|Profa\.?)\s+[A-ZÀ-Ú\s]+\(\d+h\).*/i,"").replace(/\*?\s*\b[A-Z]{3}\d{4}\b.*/,"").replace(/^20\d\d\.[12]\s*/,"").trim();if(nmSrc&&nmSrc.length>3)res.names[cm[1]]=impTitle(nmSrc);}
    let pm;profRe.lastIndex=0;
    while((pm=profRe.exec(l))!==null){pendingProfs.push(impTitle(pm[1].trim()));}
-   const codeM=l.match(/([A-Z]{3}\d{4})/),stM=l.match(/(?:^|\s|\d)(APRN|APR|CANC|TRANC|MATR|REPMF|REPNF|REPN|REPF|REP|DISP|CUMP)(?=\s|[A-Z]{3}\d{4}|$)/);const cm=(codeM&&stM)?[l,codeM[1],stM[1]]:null;
+   const codeM=l.match(/([A-Z]{3}\d{4})/),stM=l.match(/(?:^|\s|\d)(APRN|APR|CANC|TRANC|MATR|REPMF|REPNF|REPN|REPF|REP|DISP|CUMP|TRANS|INCORP)(?=\s|[A-Z]{3}\d{4}|$)/);const cm=(codeM&&stM)?[l,codeM[1],stM[1]]:null;
    if(cm){
     const[,code,st]=cm;
     if(code==="CON4901"&&(st==="APR"||st==="CUMP")){res.ativ=1;pendingProfs=[];continue;}
-    if(st==="MATR"){res.on[code]=1;}
-    else if(st==="TRANC"&&(!latestSem||curHSem<latestSem)){trancPast+=60;}
+    if(st==="MATR"){
+     res.on[code]=1;
+     if(!res.grades[code])res.grades[code]={on:1};
+    }else if(st==="TRANC"&&(!latestSem||curHSem<latestSem)){trancPast+=60;}
+    else if(/^(APR|APRN|CUMP|DISP|TRANS|INCORP|REP|REPF|REPMF|REPN)$/.test(st)){
+     if(!res.grades[code]){
+      const dotNums=(l.match(/\d+\.\d+/g)||[]);
+      const media=dotNums.length?dotNums[dotNums.length-1].replace(".",","):null;
+      const g={on:0,hst:st};
+      if(media!=null)g.fin=media;
+      res.grades[code]=g;
+     }
+    }
     if(curHSem&&(!latestSem||curHSem<latestSem)&&(st==="APR"||st==="APRN"||st==="REP"||st==="REPF"||st==="REPMF"||st==="REPN"||st==="TRANC"))histPastSems.add(curHSem);
-    if(pendingProfs.length&&(st==="APR"||st==="APRN"||st==="MATR"||st==="CUMP"))res.profs[code]=pendingProfs.join(" / ");
+    if(pendingProfs.length&&/^(APR|APRN|MATR|CUMP|DISP|TRANS|INCORP)$/.test(st))res.profs[code]=pendingProfs.join(" / ");
     pendingProfs=[];
    }
    if(/Per[íi]odo Letivo Atual/i.test(l)&&i+1<lines.length&&/^\d+$/.test(lines[i+1]))res.per=Math.max(1,parseInt(lines[i+1],10)-1);
@@ -763,7 +776,7 @@ function impParse(raw){
    ${res.comp?`<div class="card"><small>Complementares</small><b>${res.comp.reduce((a,x)=>a+x.h,0)}h</b><span class="kpi-sub">${res.comp.length} atividades lidas</span></div>`:""}
   </div>
   ${idxHTML}
-  ${nG?`<details open style="margin-top:10px"><summary>Disciplinas que serão importadas (${nG})</summary><div style="max-height:240px;overflow-y:auto;padding:0 12px 10px">${Object.entries(res.grades).map(([code,g])=>{const cObj=C.find(x=>x.c===(code==="CON4303"?"OPT1":code==="CON4903"?"MONO":code));const nm=res.names[code]||(cObj?dName(cObj):code);const pts=[g.a!=null?"U1: "+g.a:"",g.b!=null?"U2: "+g.b:"",g.c!=null?"U3: "+g.c:"",g.r!=null?"4ª: "+g.r:""].filter(Boolean).join(" · ");return `<div class="t" style="padding:5px 0;border-top:1px solid var(--bd);font-size:12.5px"><span><b>${esc(nm)}</b> <small class="mu">${esc(code)}</small>${res.profs[code]?`<br><small class="mu">${esc(res.profs[code])}</small>`:""}</span><span style="text-align:right"><span class="b ${g.on?"pri":"ok"}">${g.on?"Em curso":"Concluída"}</span>${pts?`<br><small class="mu">${esc(pts)}</small>`:""}</span></div>`;}).join("")}</div></details>`:""}
+  ${nG?`<details open style="margin-top:10px"><summary>Disciplinas que serão importadas (${nG})</summary><div style="max-height:240px;overflow-y:auto;padding:0 12px 10px">${Object.entries(res.grades).map(([code,g])=>{const cObj=C.find(x=>x.c===(code==="CON4303"?"OPT1":code==="CON4903"?"MONO":code));const nm=res.names[code]||(cObj?dName(cObj):code);const pts=[g.a!=null?"U1: "+g.a:"",g.b!=null?"U2: "+g.b:"",g.c!=null?"U3: "+g.c:"",g.r!=null?"4ª: "+g.r:"",g.a==null&&g.fin!=null?"Média: "+g.fin:""].filter(Boolean).join(" · ");return `<div class="t" style="padding:5px 0;border-top:1px solid var(--bd);font-size:12.5px"><span><b>${esc(nm)}</b> <small class="mu">${esc(code)}</small>${res.profs[code]?`<br><small class="mu">${esc(res.profs[code])}</small>`:""}</span><span style="text-align:right"><span class="b ${g.on?"pri":"ok"}">${g.on?"Em curso":"Concluída"}</span>${pts?`<br><small class="mu">${esc(pts)}</small>`:""}</span></div>`;}).join("")}</div></details>`:""}
   ${res.comp&&res.comp.length?`<details open style="margin-top:8px"><summary>Horas complementares (${res.comp.length} atividades · ${res.comp.reduce((a,x)=>a+x.h,0)}h)</summary><div style="max-height:200px;overflow-y:auto;padding:0 12px 10px">${res.comp.map(x=>`<div class="t" style="padding:5px 0;border-top:1px solid var(--bd);font-size:12.5px"><span><b>${esc(x.n)}</b> <small class="mu">(${esc(x.c)})</small></span><b>${x.h}h</b></div>`).join("")}</div></details>`:""}
   <p class="mu" style="font-size:12px;margin:8px 0 0">Confira os itens acima e clique em <b>✓ Aplicar no painel</b> para importar tudo.</p>
  </div>`;
@@ -778,11 +791,19 @@ function impApply(){
  if(d.extra!=null)S._cfg.extra=d.extra;
  if(d.ativ)S.ATIV={d:1};
  if(d.comp&&d.comp.length){S._comp=d.comp;syncAtiv();}
- const mapCode=c=>c==="CON4903"?"MONO":c==="CON4303"?"OPT1":c;
+ const known=new Set(C.map(x=>x.c)),optSlots=["OPT1","OPT2","OPT3","OPT4","OPT5"],optMap={CON4303:"OPT1"};
+ const mapCode=c=>{
+  if(c==="CON4903")return"MONO";
+  if(optMap[c])return optMap[c];
+  if(known.has(c))return c;
+  const free=optSlots.find(sl=>!Object.values(optMap).includes(sl));
+  if(free){optMap[c]=free;return free;}
+  return c;
+ };
  Object.entries(d.grades).forEach(([code,g])=>{
   const target=mapCode(code);
   S[target]=Object.assign(S[target]||{},g);
-  if(target==="OPT1"&&d.names[code]&&!S[target].name)S[target].name=d.names[code];
+  if(optSlots.includes(target)&&d.names[code]&&!S[target].name)S[target].name=d.names[code];
  });
  Object.entries(d.on).forEach(([code,on])=>{
   const target=mapCode(code);
@@ -1068,7 +1089,15 @@ function calc(c){const e=S[c.c]||{};
  if(c.x)return e.d?{st:"Concluída",k:"ok",ch:c.h}:{st:"Pendente",k:"mu"};
  const u=[e.a,e.b,e.c].map(grade),f=u.filter(v=>v!=null);
  if(e.on)return f.length?{st:"Em curso · parcial "+f1(avg(f)),k:"pri"}:{st:"Cursando",k:"pri"};
- if(!f.length)return{st:"Não cursada",k:"mu"};
+ if(!f.length){
+  const fv=grade(e.fin);
+  if(/^(DISP|TRANS|INCORP|CUMP)$/.test(e.hst||"")&&fv==null)return{st:"Aproveitada",k:"ok",ch:c.h};
+  if(fv!=null){
+   const isRep=/^REP/.test(e.hst||"");
+   return isRep?{st:"Reprovado · "+f1(fv),k:"no",fin:fv}:{st:"Aprovado · "+f1(fv),k:"ok",fin:fv,ch:c.h};
+  }
+  return{st:"Não cursada",k:"mu"};
+ }
  if(f.length<3)return{st:"Em andamento · parcial "+f1(avg(f)),k:"pri"};
  const x=fin3(u,grade(e.r));if(x.ch)x.ch=c.h;return x;}
 function idx(){const g=S._cfg||{},per=g.per??6,ext=g.extra??180;let aw=0,ap=0,rw=0,rn=0,cur=0,rep=0;
@@ -1153,10 +1182,18 @@ async function addC(){
 function delC(i){S._comp.splice(i,1);syncAtiv();save();comp();semRender();summary();}
 function cfg(k,v){(S._cfg=S._cfg||{})[k]=(k=="sem"||k=="user")?String(v).trim():num(v);save();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
 let ADMIN_LIST=[],UNSUB_ADM=null;
+let PREV_ON=new Set();
 function savePresence(){
  if(!fb||!user)return;
- const cursando=smRows().map(c=>({c:c.c,n:dName(c)}));
+ const curRows=smRows(),curSet=new Set(curRows.map(c=>c.c)),cursando=curRows.map(c=>({c:c.c,n:dName(c)}));
  fb.F.setDoc(fb.F.doc(fb.db,"presenca",user.uid),{uid:user.uid,nome:fullName(),email:user.email||"",photo:userPhoto(),sem:semName(),cursando,lastSeen:Date.now()}).catch(console.error);
+ curRows.forEach(c=>{
+  fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",c.c,"membros",user.uid),{uid:user.uid,nome:fullName(),photo:userPhoto(),sem:semName(),on:true,ts:Date.now()}).catch(console.error);
+ });
+ PREV_ON.forEach(code=>{
+  if(!curSet.has(code))fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"membros",user.uid),{uid:user.uid,nome:fullName(),photo:userPhoto(),sem:semName(),on:false,ts:Date.now()}).catch(console.error);
+ });
+ PREV_ON=curSet;
 }
 function save(){lsSet("disc",JSON.stringify(S));
  if(fb&&user){clearTimeout(tm);tm=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{d:JSON.stringify(S)}).catch(console.error);savePresence();},700);}}
@@ -1282,10 +1319,14 @@ function syncDisc(code){
   }
   initFor=false;forRender();
  },console.error);
- UNSUB[code]=()=>{u1();u2();};
+ const u3=F.onSnapshot(F.collection(db,"disciplinas",code,"membros"),snap=>{
+  SHARED_MEM[code]=snap.docs.map(d=>d.data()).filter(m=>m.on);
+  forRender();
+ },console.error);
+ UNSUB[code]=()=>{u1();u2();u3();};
 }
 function syncAllActive(){smRows().forEach(c=>syncDisc(c.c));if(forCur)syncDisc(forCur);}
-function stopSync(){Object.values(UNSUB).forEach(fn=>fn());UNSUB={};SHARED_AV={};SHARED_FOR={};}
+function stopSync(){Object.values(UNSUB).forEach(fn=>fn());UNSUB={};SHARED_AV={};SHARED_FOR={};SHARED_MEM={};}
 async function initFB(){if(!FB.apiKey)return authUI();
  if($("login-screen")&&!user&&!localBypass&&lsGet("fb_was_in")!=="1")$("login-screen").hidden=false;
  try{
@@ -1327,14 +1368,14 @@ function notifBanner(){
  const blocked=Notification.permission==="denied";
  el.innerHTML=`<div class="notif-bar"><span>🔔 <b>Notificações desativadas:</b> ${blocked?"ative nas configurações do navegador para receber alertas de entregas e publicações nos fóruns.":"ative para receber alertas de entregas (1 dia antes e no dia) e novas publicações nos fóruns."}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${blocked?"":`<button style="padding:6px 11px;font-size:12.5px" onclick="avNotify(true)">Ativar notificações</button>`}<button class="o" style="padding:6px 10px;font-size:12.5px" onclick="notifDismissed=true;notifBanner()">Agora não</button></div></div>`;
 }
-function appReload(){try{location.href=location.pathname+"?v="+Date.now();}catch(e){location.reload();}}
+function appReload(){try{location.replace(location.pathname+"?v="+Date.now()+(location.hash||""));}catch(e){location.reload();}}
 async function checkUpdate(){
  if(!/^https?:$/.test(location.protocol))return;
  try{
   const r=await fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"});
   if(!r.ok)return;
   const txt=await r.text(),m=txt.match(/const APP_VER="([^"]+)"/);
-  if(m&&m[1]!==APP_VER){
+  if(m&&m[1]>APP_VER){
    if($("upd-side"))$("upd-side").hidden=false;
    if($("upd-mob"))$("upd-mob").hidden=false;
   }
