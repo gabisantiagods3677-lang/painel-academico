@@ -184,6 +184,10 @@ main{max-width:1040px;margin:auto}
 .tcc-step:first-child{border-top:0}
 .tcc-step label{color:var(--tx);font-size:14px;cursor:pointer;flex:1;gap:8px}
 .tcc-step.done label{text-decoration:line-through;color:var(--mu)}
+.avt{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#fff}
+.avt-sm{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--bd);background:var(--bg);flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--pri)}
+.avt-lg{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--bd);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:var(--pri)}
+.hero-lf{display:flex;align-items:center;gap:12px;min-width:0}
 #smt{border-collapse:collapse;width:100%;font-size:12.5px}#smt .b{font-size:11px;padding:1px 6px;white-space:nowrap}#smt th{text-align:left;padding:8px 4px;font-size:11px;color:var(--mu);background:var(--bg);vertical-align:bottom}
 #smt td{padding:6px 4px;border-top:1px solid var(--bd);vertical-align:middle}#smt td:first-child{min-width:150px;padding-left:8px}
 #smt input{width:46px;padding:6px 2px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
@@ -240,7 +244,7 @@ main{max-width:1040px;margin:auto}
 <section class="view on" id="v-inicio"><div class="hero" id="hero"></div><div class="kpis" id="sum"></div><div id="dashv"></div></section>
 <section class="view" id="v-semestre"><h2>Disciplinas matriculadas em <span id="sm-yr">2026.2</span></h2>
 <div class="sum" id="smk"></div>
-<div class="g" style="margin-bottom:10px"><select id="sm-add" style="padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;max-width:240px"></select><button onclick="smAdd()">+ Adicionar disciplina</button><button class="o" onclick="smReset()">Restaurar padrão SIGAA</button></div>
+<div class="g" style="margin-bottom:10px"><select id="sm-add" style="padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;max-width:240px"></select><button onclick="smAdd()">+ Adicionar disciplina</button></div>
 <div style="overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)"><table id="smt"></table></div>
 <p class="mu" style="font-size:12px">A situação é uma projeção só das notas (as faltas ficam na aba Faltas): vale o que o SIGAA consolidar no fim do semestre.</p></section>
 <section class="view" id="v-faltas"><h2>Contagem de faltas</h2><div class="sum" id="fak"></div><div id="fav"></div>
@@ -283,10 +287,18 @@ main{max-width:1040px;margin:auto}
 <section class="view" id="v-avisos"><h2>Avisos e entregas</h2><div id="avv"></div></section>
 <section class="view" id="v-foruns"><h2>Fóruns das disciplinas</h2><div id="forv"></div></section>
 <section class="view" id="v-tcc"><h2>Acompanhamento do TCC (Monografia)</h2><div id="tccv"></div></section>
-<section class="view" id="v-horas"><h2>Horas complementares</h2><div><div id="hcv"></div>
-<div class="g"><select id="hc-c" style="padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"><option>Ensino</option><option>Pesquisa</option><option>Extensão</option></select>
-<input id="hc-n" placeholder="Atividade" style="flex:1;min-width:120px;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit">
-<input id="hc-h" inputmode="numeric" placeholder="CH"><button onclick="addC()">Adicionar</button></div>
+<section class="view" id="v-perfil"><h2>Meu perfil</h2><div id="perfv"></div></section>
+<section class="view" id="v-admin"><h2>Usuários e disciplinas em curso</h2><div id="admv"></div></section>
+<section class="view" id="v-horas"><div class="card-hd" style="margin-bottom:10px"><h2 style="margin:0">Horas complementares</h2><button class="o" onclick="compReport()">📄 Gerar relatório / PDF</button></div><div><div id="hcv"></div>
+<div class="av-form" style="margin-top:10px">
+ <select id="hc-c" aria-label="Tipo"><option>Ensino</option><option>Pesquisa</option><option>Extensão</option></select>
+ <input id="hc-n" placeholder="Atividade / Curso">
+ <input id="hc-b" placeholder="Bloco / Categoria (opcional)">
+ <input id="hc-cc" inputmode="numeric" placeholder="CH cert. (opc.)">
+ <input id="hc-h" inputmode="numeric" placeholder="CH válida *">
+ <input id="hc-d" placeholder="Data (opcional)">
+</div>
+<div class="g" style="margin-top:0"><button onclick="addC()">+ Adicionar atividade</button></div>
 <p class="mu" style="font-size:12px">Informe a carga horária que vale (não a do certificado). O curso exige 160h; confira os limites por categoria com a coordenação.</p></div></section>
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
@@ -299,9 +311,25 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    match /config/roles {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.email == 'gabisantiagods3677@gmail.com';
+    }
     match /disciplinas/{code}/{sub}/{docId} {
       allow read, create: if request.auth != null;
-      allow update, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null && (
+        resource.data.uid == request.auth.uid ||
+        request.auth.token.email == 'gabisantiagods3677@gmail.com' ||
+        (exists(/databases/$(database)/documents/config/roles) && request.auth.token.email in get(/databases/$(database)/documents/config/roles).data.mods)
+      );
+    }
+    match /presenca/{uid} {
+      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && (
+        request.auth.uid == uid ||
+        request.auth.token.email == 'gabisantiagods3677@gmail.com' ||
+        (exists(/databases/$(database)/documents/config/roles) && request.auth.token.email in get(/databases/$(database)/documents/config/roles).data.mods)
+      );
     }
   }
 } */
@@ -386,8 +414,8 @@ function map(){let h="";
   h+="</div></div>";}
  $("mapv").innerHTML=h;}
 function setTheme(t){const r=document.documentElement;if(t=="light"||t=="dark")r.dataset.theme=t;else r.removeAttribute("data-theme");lsSet("theme",t)}
-const V=["inicio","semestre","faltas","avisos","foruns","tcc","mapa","notas","calc","importar","horas","indices"];
-const G=[["inicio","🏠","Início"],["semestre","📋","Semestre"],["faltas","🗓️","Faltas"],["avisos","🔔","Avisos"],["foruns","💬","Fóruns"],["tcc","📝","TCC"],["curso","🎓","Curso",[["mapa","🗺️","Mapa do curso"],["notas","📚","Disciplinas e notas"]]],["ferr","🧰","Ferramentas",[["calc","🧮","Calculadora de notas"],["indices","📊","Índices acadêmicos"],["importar","📥","Importar do SIGAA"]]],["horas","⏱️","Complementares"]];
+const V=["inicio","semestre","faltas","avisos","foruns","tcc","mapa","notas","calc","importar","perfil","admin","horas","indices"];
+const G=[["inicio","🏠","Início"],["semestre","📋","Semestre"],["faltas","🗓️","Faltas"],["avisos","🔔","Avisos"],["foruns","💬","Fóruns"],["tcc","📝","TCC"],["curso","🎓","Curso",[["mapa","🗺️","Mapa do curso"],["notas","📚","Disciplinas e notas"]]],["ferr","🧰","Ferramentas",[["calc","🧮","Calculadora de notas"],["indices","📊","Índices acadêmicos"],["importar","📥","Importar do SIGAA"]]],["horas","⏱️","Complementares"],["perfil","👤","Meu perfil"]];
 let forCur="",forArchOpen=false,forLinks=[];
 function toggleArch(){forArchOpen=!forArchOpen;forRender();}
 function openForum(code,ev){if(ev)ev.stopPropagation();if(forCur!==code)forLinks=[];forCur=code;if(!(S[code]||{}).on)forArchOpen=true;if(fb&&user)syncDisc(code);forRender();go2("foruns");}
@@ -424,7 +452,7 @@ async function forPost(code){
   files.push({name:f.name,size:f.size,type:f.type||"",dataUrl});
  }
  const now=new Date(),dt=`${String(now.getDate()).padStart(2,"0")}/${String(now.getMonth()+1).padStart(2,"0")}/${now.getFullYear()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
- const id="fp"+Date.now(),post={id,dt,txt,files,links,uid:user?user.uid:"",author:user?(user.displayName||user.email||"Colega"):"Você",ts:Date.now()};
+ const id="fp"+Date.now(),post={id,dt,txt,files,links,uid:user?user.uid:"",author:user?fullName():"Você",ts:Date.now()};
  forLinks=[];
  if(fb&&user){
   try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"forum",id),post);$("for-txt").value="";if(inp)inp.value="";if(uEl)uEl.value="";if(nEl)nEl.value="";forRenderChips();toast("Publicado no fórum!");}
@@ -445,7 +473,7 @@ async function forDel(code,id){
 async function forAddAv(code){
  const tp=$("fav-tp").value,t=$("fav-t").value.trim(),d=$("fav-d").value,h=$("fav-h").value;
  if(!t||!d){toast("Preencha a descrição e a data.");return;}
- const id="av"+Date.now(),item={id,c:code,tp,t,d,h:h||"",uid:user?user.uid:"",author:user?(user.displayName||user.email||"Colega"):"Local",ts:Date.now()};
+ const id="av"+Date.now(),item={id,c:code,tp,t,d,h:h||"",uid:user?user.uid:"",author:user?fullName():"Local",ts:Date.now()};
  if(fb&&user){
   try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"avisos",id),item);toast("Aviso compartilhado no fórum!");}
   catch(e){toast("Erro ao salvar aviso: "+e.message);}
@@ -466,10 +494,10 @@ function forRender(){
  const avHTML=avs.length?avs.map(a=>{
   const df=avDiff(a.d),isUrg=!a.ok&&df>=0&&df<=3,icCls=a.ok?"ok":df<0?"past":isUrg?"urg":"info",icTxt=a.ok?"✓":isUrg?"!":"i";
   const rel=df===0?'<small class="no">(Hoje!)</small>':df===1?'<small class="no">(Amanhã · 1 dia)</small>':df<=3&&df>1?`<small class="no">(${df} dias)</small>`:df>3?`<small class="mu">(${df} dias)</small>`:'<small class="mu">(Passou)</small>';
-  return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}"><span class="av-ic ${icCls}">${icTxt}</span><div class="av-main"><div class="av-dt">${avFmt(a)} ${rel}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div><div class="av-act"><button class="o" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${isAtivo&&(!fb||!user||a.uid===user.uid)?`<button class="o" onclick="avDel('${a.id}','${c.c}')">×</button>`:""}</div></div>`;
+  return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}"><span class="av-ic ${icCls}">${icTxt}</span><div class="av-main"><div class="av-dt">${avFmt(a)} ${rel}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div><div class="av-act"><button class="o" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${isAtivo&&(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" onclick="avDel('${a.id}','${c.c}')">×</button>`:""}</div></div>`;
  }).join(""):'<p class="mu" style="margin:4px 0 0;font-size:13px">Nenhum aviso ou atividade cadastrada para esta disciplina.</p>';
  const postsHTML=posts.length?posts.map(p=>`<div class="for-post">
-  <div class="for-post-hd"><span>${p.author?`<b>${esc(p.author)}</b> · `:""}${esc(p.dt)}</span>${isAtivo&&(!fb||!user||p.uid===user.uid)?`<button class="o" style="padding:1px 7px" onclick="forDel('${c.c}','${p.id}')">×</button>`:""}</div>
+  <div class="for-post-hd"><span>${p.author?`<b>${esc(p.author)}</b> · `:""}${esc(p.dt)}</span>${isAtivo&&(!fb||!user||p.uid===user.uid||canModForum())?`<button class="o" style="padding:1px 7px" onclick="forDel('${c.c}','${p.id}')">×</button>`:""}</div>
   ${p.txt?`<div class="for-post-txt">${esc(p.txt)}</div>`:""}
   ${p.files&&p.files.length?`<div class="for-files">${p.files.map(f=>`<a class="for-file" href="${f.dataUrl}" download="${esc(f.name)}">📎 ${esc(f.name)} <small>(${forFmtSz(f.size)})</small></a>${f.type.startsWith("image/")?`<img class="for-img" src="${f.dataUrl}" alt="${esc(f.name)}">`:""}`).join("")}</div>`:""}
   ${p.links&&p.links.length?`<div class="for-files">${p.links.map(l=>{const isDrv=l.url.includes("drive.google.com")||l.url.includes("docs.google.com");return `<a class="for-file" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${isDrv?"📁":"🔗"} ${esc(l.name)} ↗</a>`;}).join("")}</div>`:""}
@@ -588,7 +616,7 @@ async function impReadFiles(){
 function impParseText(){const t=$("imp-txt").value.trim();if(!t){toast("Cole o texto ou selecione um PDF primeiro.");return;}impParse(t);}
 function impParse(raw){
  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
- const res={docs:[],user:null,sem:null,per:null,extra:null,grades:{},profs:{},fal:{},on:{},ativ:null,indices:null};
+ const res={docs:[],user:null,sem:null,per:null,extra:null,grades:{},profs:{},fal:{},on:{},ativ:null,indices:null,comp:null};
  const isNotas=lines.some(l=>/Relat[óo]rio de Notas/i.test(l)||/Unidade\.\s*1/i.test(l));
  const isHist=lines.some(l=>/Hist[óo]rico Escolar/i.test(l)||/Componentes Curriculares Cursados/i.test(l));
  const isIdx=lines.some(l=>/[ÍI]ndices Acad[êe]micos/i.test(l)&&lines.some(x=>/^MC\b/i.test(x)));
@@ -611,9 +639,8 @@ function impParse(raw){
   for(let i=0;i<lines.length;i++){
    let l=lines[i];
    if(/^\d{4}\.\d$/.test(l)){curSem=l;if(!topSem)topSem=l;continue;}
-   // Join wrapped status lines like "APROVADO POR" + "NOTA"
-   if(i+1<lines.length&&/^(NOTA|POR FALTAS|POR MÉDIA E)$/i.test(lines[i+1])){l+=" "+lines[i+1];i++;}
-   if(i+1<lines.length&&/^(POR FALTAS)$/i.test(lines[i+1])){l+=" "+lines[i+1];i++;}
+   // Join wrapped status lines like "REPROVADO" + "POR MÉDIA E" + "POR FALTAS"
+   while(i+1<lines.length&&/^(APROVADO|APROVADO POR|NOTA|REPROVADO|POR MÉDIA E|POR FALTAS|TRANCADO|CANCELADO)$/i.test(lines[i+1])){l+=" "+lines[i+1];i++;}
    const cm=l.match(/^([A-Z]{3}\d{4})\s+(.+)$/);
    if(!cm)continue;
    const code=cm[1];let rest=cm[2];
@@ -641,12 +668,15 @@ function impParse(raw){
    res.grades[code]=Object.assign(res.grades[code]||{},g);
   }
   if(topSem)res.sem=topSem;
+  const pastSems=new Set();
+  lines.forEach(l=>{if(/^20\d\d\.[12]$/.test(l)&&(!topSem||l<topSem))pastSems.add(l);});
+  if(pastSems.size&&!res.per)res.per=pastSems.size;
  }
 
  // 2. Histórico Escolar
  if(isHist){
   res.docs.push("Histórico Escolar");
-  let trancPast=0,latestSem=res.sem||"",curHSem="",pendingProfs=[];
+  let trancPast=0,latestSem=res.sem||"",curHSem="",pendingProfs=[],histPastSems=new Set();
   if(!latestSem){lines.forEach(x=>{const m=x.match(/^(20\d\d\.[12])\b/);if(m&&m[1]>latestSem)latestSem=m[1];});}
   if(latestSem&&!res.sem)res.sem=latestSem;
   const profRe=/(?:Dr\.?|Dra\.?|MSc\.?|Prof\.?|Profa\.?)\s+([A-ZÀ-Ú][A-ZÀ-Ú\s]+?)\s*\(\d+h\)/g;
@@ -662,12 +692,14 @@ function impParse(raw){
     if(code==="CON4901"&&(st==="APR"||st==="CUMP")){res.ativ=1;pendingProfs=[];continue;}
     if(st==="MATR"){res.on[code]=1;}
     else if(st==="TRANC"&&(!latestSem||curHSem<latestSem)){trancPast+=60;}
+    if(curHSem&&(!latestSem||curHSem<latestSem)&&(st==="APR"||st==="APRN"||st==="REP"||st==="REPF"||st==="REPMF"||st==="REPN"||st==="TRANC"))histPastSems.add(curHSem);
     if(pendingProfs.length&&(st==="APR"||st==="APRN"||st==="MATR"||st==="CUMP"))res.profs[code]=pendingProfs.join(" / ");
     pendingProfs=[];
    }
    if(/Per[íi]odo Letivo Atual/i.test(l)&&i+1<lines.length&&/^\d+$/.test(lines[i+1]))res.per=Math.max(1,parseInt(lines[i+1],10)-1);
   }
   if(trancPast>0)res.extra=trancPast;
+  if(histPastSems.size&&!res.per)res.per=histPastSems.size;
  }
 
  // 3. Índices Acadêmicos
@@ -681,9 +713,34 @@ function impParse(raw){
   if(Object.keys(ix).length)res.indices=ix;
  }
 
+ // 4. Resumo de Horas Complementares
+ const isComp=lines.some(l=>/ATIVIDADE DE (ENSINO|PESQUISA|EXTENS[ÃA]O)/i.test(l));
+ if(isComp){
+  res.docs.push("Horas Complementares");
+  const compList=[];let curCat="Ensino",blocks=[];
+  for(const l of lines){
+   if(/^ATIVIDADE DE ENSINO$/i.test(l)){curCat="Ensino";continue;}
+   if(/^ATIVIDADE DE PESQUISA$/i.test(l)){curCat="Pesquisa";continue;}
+   if(/^ATIVIDADE DE EXTENS[ÃA]O$/i.test(l)){curCat="Extensão";continue;}
+   if(/^(ATIVIDADE \/ CURSO|TOTAL CARGA HORÁRIA)/i.test(l))continue;
+   if(/^\d{1,2}\s+(?![a-zà-ú])[A-ZÀ-Ú0-9]/.test(l))blocks.push({cat:curCat,txt:l.replace(/^\d{1,2}\s+/,"")});
+   else if(blocks.length)blocks[blocks.length-1].txt+=" "+l;
+  }
+  blocks.forEach(bl=>{
+   const m=bl.txt.match(/\s+(—|-|\d+)\s+(\d+)\s+((?:in[íi]cio|\d{1,2}\s*de|\d{2}\/\d{2}).*)$/i)||bl.txt.match(/\s+(—|-|\d+)\s+(\d+)\s+(.+)$/);
+   if(!m)return;
+   const cc=(m[1]==="—"||m[1]==="-")?"":m[1],h=parseInt(m[2],10),dt=m[3].trim();
+   const head=bl.txt.slice(0,m.index).trim();
+   const upM=head.match(/^([A-ZÀ-Ú0-9:\/\-ºª().\s]+?)\s+([A-ZÀ-Ú][a-zà-ú].*)$/);
+   const n=upM?upM[1].trim():head,b=upM?upM[2].trim():"";
+   if(n&&h>0)compList.push({c:bl.cat,n,b,cc,h,dt});
+  });
+  if(compList.length)res.comp=compList;
+ }
+
  IMP_DATA=res;
  const nG=Object.keys(res.grades).length,nP=Object.keys(res.profs).length,nOn=Object.values(res.grades).filter(x=>x.on).length||Object.keys(res.on).length;
- if(!res.docs.length&&!nG&&!nP&&!res.indices){
+ if(!res.docs.length&&!nG&&!nP&&!res.indices&&!(res.comp&&res.comp.length)){
   $("imp-prev").innerHTML='<div class="card"><p class="wa">Não reconheci o formato do SIGAA neste texto. Envie o PDF do Relatório de Notas, Histórico Escolar ou Índices Acadêmicos.</p></div>';
   return;
  }
@@ -695,6 +752,7 @@ function impParse(raw){
    <div class="card"><small>Estudante / Semestre</small><b style="font-size:17px">${esc(res.user||userName())}</b><span class="kpi-sub">${esc(res.sem||semName())}</span></div>
    <div class="card"><small>Notas lidas</small><b>${nG}</b><span class="kpi-sub">${nOn} em curso agora</span></div>
    <div class="card"><small>Professores</small><b>${nP}</b><span class="kpi-sub">${res.extra!=null?"CH extra: "+res.extra+"h":"Sem alteração de CH extra"}</span></div>
+   ${res.comp?`<div class="card"><small>Complementares</small><b>${res.comp.reduce((a,x)=>a+x.h,0)}h</b><span class="kpi-sub">${res.comp.length} atividades lidas</span></div>`:""}
   </div>
   ${idxHTML}
   <p class="mu" style="font-size:12px;margin:6px 0 0">Ao aplicar, suas notas, status de matrícula, professores e configurações serão atualizados automaticamente.</p>
@@ -709,6 +767,7 @@ function impApply(){
  if(d.per!=null)S._cfg.per=d.per;
  if(d.extra!=null)S._cfg.extra=d.extra;
  if(d.ativ)S.ATIV={d:1};
+ if(d.comp&&d.comp.length){S._comp=d.comp;syncAtiv();}
  Object.entries(d.grades).forEach(([code,g])=>{
   const target=code==="CON4903"?"MONO":code;
   S[target]=Object.assign(S[target]||{},g);
@@ -730,11 +789,17 @@ function impApply(){
  go2("inicio");
 }
 function sideOpen(on){$("side").classList.toggle("on",!!on);$("side-bg").classList.toggle("on",!!on);}
-function menu(){$("menu").innerHTML=G.map(([id,ic,lb,it])=>it?`<div class="s-grp">${lb}</div>`+it.map(([v,i2,l2])=>`<button class="mi" id="m-${v}" onclick="go2('${v}')"><span>${i2}</span>${l2}</button>`).join(""):`<button class="mi" id="m-${id}" onclick="go2('${id}')"><span>${ic}</span>${lb}</button>`).join("");}
+const ADMIN_EMAIL="gabisantiagods3677@gmail.com";
+let ROLES={mods:[],perms:{verUsuarios:true,modForum:true}},UNSUB_ROLES=null;
+const isAdmin=()=>!!(user&&(user.email||"").toLowerCase()===ADMIN_EMAIL);
+const isMod=()=>!!(user&&!isAdmin()&&(ROLES.mods||[]).includes((user.email||"").toLowerCase()));
+const canSeeUsers=()=>isAdmin()||(isMod()&&ROLES.perms?.verUsuarios!==false);
+const canModForum=()=>isAdmin()||(isMod()&&ROLES.perms?.modForum!==false);
+function menu(){$("menu").innerHTML=G.map(([id,ic,lb,it])=>it?`<div class="s-grp">${lb}</div>`+it.map(([v,i2,l2])=>`<button class="mi" id="m-${v}" onclick="go2('${v}')"><span>${i2}</span>${l2}</button>`).join(""):`<button class="mi" id="m-${id}" onclick="go2('${id}')"><span>${ic}</span>${lb}</button>`).join("")+(canSeeUsers()?`<button class="mi" id="m-admin" onclick="go2('admin')"><span>👥</span>${isAdmin()?"Admin · Usuários":"Moderador · Usuários"}</button>`:"");}
 function go2(v){sideOpen(false);try{location.hash=v}catch(e){}show(v);}
 function show(v){if(!V.includes(v))v="inicio";V.forEach(x=>$("v-"+x).classList.toggle("on",x==v));
  document.querySelectorAll("#menu .mi").forEach(b=>b.classList.toggle("on",b.id==="m-"+v));
- sideOpen(false);window.scrollTo(0,0);if(v=="calc")ccInit();if(v=="avisos")avRender();if(v=="foruns")forRender();if(v=="tcc")tccRender();}
+ sideOpen(false);window.scrollTo(0,0);if(v=="calc")ccInit();if(v=="avisos")avRender();if(v=="foruns")forRender();if(v=="tcc")tccRender();if(v=="perfil")perfRender();if(v=="admin")admRender();}
 function hoje(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fal(code){const F=S._fal||(S._fal={});return F[code]||(F[code]={t:0,l:[]})}
 function falLim(c){return Math.floor(c.h*1.2*.25)}
@@ -776,14 +841,54 @@ function semRender(){const L=smRows();
  $("sm-add").innerHTML='<option value="">Escolher disciplina…</option>'+pendC.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("")+(doneC.length?`<optgroup label="Já concluídas (reabrir)">${doneC.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("")}</optgroup>`:"");
  const inp=(c,k,l)=>`<td data-l="${l}"><input inputmode="decimal" data-k="${c.c}-${k}" value="${esc(String((S[c.c]||{})[k]??""))}" oninput="set('${c.c}','${k}',this.value)"></td>`;
  $("smt").innerHTML='<thead><tr>'+["Disciplina","U1","U2","U3","4ª prova","Média","Situação","Ação"].map(h=>`<th>${h}</th>`).join("")+'</tr></thead><tbody>'+
- L.map(c=>`<tr id="sm-row-${c.c}"><td>${c.c.startsWith("OPT")?`<input class="opt-in" data-opt="${c.c}" placeholder="Nome da optativa" value="${esc((S[c.c]||{}).name||"")}" oninput="set('${c.c}','name',this.value)">`:`<b>${esc(dName(c))}</b>`}<br><small class="mu">${c.c} · ${c.h}h</small></td>${inp(c,"a","U1")}${inp(c,"b","U2")}${inp(c,"c","U3")}${inp(c,"r","4ª prova")}<td data-l="Média" id="sm-${c.c}-md"></td><td data-l="Situação" id="sm-${c.c}-st"></td><td data-l="Ação" style="white-space:nowrap"><span id="sm-${c.c}-con"></span><button class="o" style="padding:3px 7px" title="Abrir fórum" onclick="openForum('${c.c}',event)">💬</button> <button class="o" style="padding:3px 7px" title="Abrir nas notas" onclick="go('${c.c}')">✏️</button> <button class="o" style="padding:3px 7px" title="Remover do semestre" onclick="set('${c.c}','on',false)">🗑️</button></td></tr>`).join("")+
+ L.map(c=>`<tr id="sm-row-${c.c}"><td>${(c.s===9)?`<input class="opt-in" data-opt="${c.c}" placeholder="Nome da optativa" value="${esc((S[c.c]||{}).name||"")}" oninput="set('${c.c}','name',this.value)">`:`<b>${esc(dName(c))}</b>`}<br><small class="mu">${c.c} · ${c.h}h</small></td>${inp(c,"a","U1")}${inp(c,"b","U2")}${inp(c,"c","U3")}${inp(c,"r","4ª prova")}<td data-l="Média" id="sm-${c.c}-md"></td><td data-l="Situação" id="sm-${c.c}-st"></td><td data-l="Ação" style="white-space:nowrap"><span id="sm-${c.c}-con"></span><button class="o" style="padding:3px 7px" title="Abrir fórum" onclick="openForum('${c.c}',event)">💬</button> <button class="o" style="padding:3px 7px" title="Abrir nas notas" onclick="go('${c.c}')">✏️</button> <button class="o" style="padding:3px 7px" title="Remover do semestre" onclick="set('${c.c}','on',false)">🗑️</button></td></tr>`).join("")+
  (S.ATIV&&S.ATIV.d?'<tr class="ativ"><td><b>Atividades complementares</b><br><small class="mu">CON4901 · 160h</small></td><td colspan="5"><small>Integralizado · carga horária validada</small></td><td><span class="b ok">Aprovado</span></td><td><small>✓ Concluída</small></td></tr>':"")+'</tbody>';
  L.forEach(c=>semCalc(c.c));smK();}
 function smAdd(){const v=$("sm-add").value;if(v)set(v,"on",true);}
-function smReset(){if(fb&&user){toast("O padrão SIGAA é apenas para o modo local.");return;}Object.keys(SEM).forEach(c=>{const cur=S[c]||{};S[c]=Object.assign({p:cur.p,name:cur.name},SEM[c])});save();render();toast("Semestre "+semName()+" restaurado para o padrão SIGAA.");}
 function semName(){return (S._cfg&&S._cfg.sem)||"2026.2";}
-function userName(){return user?(user.displayName||user.email||"Estudante").split(" ")[0]:((S._cfg&&S._cfg.user)||"Gabriele");}
-function hero(){const h=new Date().getHours(),ok=C.filter(c=>calc(c).k=="ok").length,due=avDue().length;$("hero").innerHTML=`<div><h1>${h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}, ${esc(userName())}!</h1><small>Ciências Contábeis · UFRN · Semestre ${esc(semName())}</small></div><div class="hero-rt"><button class="bell-btn" onclick="go2('avisos')" title="${due?due+" aviso(s) para hoje ou amanhã":"Abrir avisos e entregas"}" aria-label="Avisos">🔔${due?`<span class="bell-dot">${due}</span>`:""}</button><span class="hero-badge">${ok} de ${C.length} concluídas</span></div>`;}
+function fullName(){return (S._cfg&&S._cfg.user)||(user&&(user.displayName||user.email))||"Gabriele";}
+function userName(){return fullName().split(" ")[0];}
+function userCourse(){return (S._cfg&&S._cfg.curso)||"Ciências Contábeis · UFRN";}
+function userPhoto(){return (S._cfg&&S._cfg.photo)||(user&&user.photoURL)||"";}
+function avtHTML(cls){const ph=userPhoto(),ini=esc((userName()[0]||"E").toUpperCase());return ph?`<img class="${cls}" src="${esc(ph)}" alt="${esc(userName())}">`:`<span class="${cls}">${ini}</span>`;}
+function hero(){const h=new Date().getHours(),ok=C.filter(c=>calc(c).k=="ok").length,due=avDue().length;$("hero").innerHTML=`<div class="hero-lf">${avtHTML("avt")}<div style="min-width:0"><h1>${h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}, ${esc(userName())}!</h1><small>${esc(userCourse())} · Semestre ${esc(semName())}</small></div></div><div class="hero-rt"><button class="bell-btn" onclick="go2('avisos')" title="${due?due+" aviso(s) para hoje ou amanhã":"Abrir avisos e entregas"}" aria-label="Avisos">🔔${due?`<span class="bell-dot">${due}</span>`:""}</button><span class="hero-badge">${ok} de ${C.length} concluídas</span></div>`;}
+function perfSet(k,v){(S._cfg=S._cfg||{})[k]=String(v).trim();save();hero();authUI();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
+async function perfPhoto(inp){
+ const f=inp&&inp.files&&inp.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{
+  const sz=160,cv=document.createElement("canvas");cv.width=sz;cv.height=sz;
+  const ctx=cv.getContext("2d"),min=Math.min(img.width,img.height),sx=(img.width-min)/2,sy=(img.height-min)/2;
+  ctx.drawImage(img,sx,sy,min,min,0,0,sz,sz);URL.revokeObjectURL(url);
+  (S._cfg=S._cfg||{}).photo=cv.toDataURL("image/jpeg",0.82);
+  save();perfRender();hero();authUI();toast("Foto de perfil atualizada!");
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);toast("Não foi possível carregar essa imagem.");};
+ img.src=url;
+}
+function perfDelPhoto(){if(S._cfg)delete S._cfg.photo;save();perfRender();hero();authUI();toast("Foto removida.");}
+function perfRender(){
+ const el=$("perfv");if(!el)return;
+ const g=S._cfg||{};
+ el.innerHTML=`<div class="card" style="margin-bottom:12px">
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px">
+   ${avtHTML("avt-lg")}
+   <div style="display:flex;flex-direction:column;gap:8px">
+    <div><b>${esc(fullName())}</b>${user&&user.email?`<br><small class="mu">${esc(user.email)}</small>`:""}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+     <label class="o" style="padding:6px 11px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;color:var(--pri);font-weight:500">📷 Trocar foto<input type="file" accept="image/*" hidden onchange="perfPhoto(this)"></label>
+     ${g.photo?`<button class="o" onclick="perfDelPhoto()">Remover foto</button>`:""}
+    </div>
+   </div>
+  </div>
+  <div class="tcc-grid tcc-f">
+   <label>Nome de exibição<input value="${esc(g.user||(user&&user.displayName)||"")}" placeholder="Seu nome" oninput="perfSet('user',this.value)"></label>
+   <label>Curso / Instituição<input value="${esc(g.curso||"Ciências Contábeis · UFRN")}" placeholder="Ex: Ciências Contábeis · UFRN" oninput="perfSet('curso',this.value)"></label>
+   <label>Matrícula<input value="${esc(g.mat||"")}" placeholder="Ex: 20230017196" oninput="perfSet('mat',this.value)"></label>
+   <label>Semestre atual<input value="${esc(semName())}" placeholder="Ex: 2026.2" onchange="perfSet('sem',this.value)"></label>
+  </div>
+ </div>`;
+}
 function dashSemRow(c){const e=S[c.c]||{},o=semInfo(c),f=fal(c.c),tot=Math.round(c.h*1.2),lim=falLim(c),fk=f.t>lim?"no":f.t>=lim-4?"wa":"ok";
  const grades=[["U1",e.a],["U2",e.b],["U3",e.c]].map(([l,v])=>{const has=v!=null&&v!=="";return `<span class="pill${has?"":" empty"}">${l}: ${has?`<strong>${esc(String(v))}</strong>`:"–"}</span>`;}).join("");
  const mpPill=`<span class="pill mp${o.mp==null?" empty":""}">MP ${o.mp!=null?f1(o.mp):"–"}</span>`;
@@ -840,7 +945,7 @@ function avNotify(manual){
 async function avAdd(){
  const c=$("av-c").value,tp=$("av-tp").value,t=$("av-t").value.trim(),d=$("av-d").value,h=$("av-h").value;
  if(!c||!t||!d){toast("Preencha disciplina, entrega e data.");return;}
- const id="av"+Date.now(),item={id,c,tp,t,d,h:h||"",uid:user?user.uid:"",author:user?(user.displayName||user.email||"Colega"):"Local",ts:Date.now()};
+ const id="av"+Date.now(),item={id,c,tp,t,d,h:h||"",uid:user?user.uid:"",author:user?fullName():"Local",ts:Date.now()};
  if(fb&&user){
   try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",c,"avisos",id),item);toast("Aviso compartilhado na disciplina!");}
   catch(e){toast("Erro ao salvar aviso: "+e.message);}
@@ -882,7 +987,7 @@ function avCardHTML(){
   return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}">
    <span class="av-ic ${icCls}">${icTxt}</span>
    <div class="av-main"><div class="av-dt">${avFmt(a)} ${df>=0||a.ok?rel:'<small class="mu">(Passou)</small>'}</div><div><div class="av-disc">${esc(name)}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div></div>
-   <div class="av-act"><button class="o" title="${a.ok?"Reabrir":"Marcar como entregue"}" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${(!fb||!user||a.uid===user.uid)?`<button class="o" title="Remover" onclick="avDel('${a.id}','${a.c}')">×</button>`:""}</div>
+   <div class="av-act"><button class="o" title="${a.ok?"Reabrir":"Marcar como entregue"}" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" title="Remover" onclick="avDel('${a.id}','${a.c}')">×</button>`:""}</div>
   </div>`;
  }).join(""):'<p class="mu" style="margin:6px 0 0">Nenhuma entrega cadastrada.</p>';
  return `<div class="card" id="av-card" style="margin-bottom:14px">
@@ -954,24 +1059,90 @@ const esc=t=>t.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 function comp(){const L=S._comp||(S._comp=[]),tot=L.reduce((a,x)=>a+x.h,0);
  $("hcv").innerHTML=`<div class="card"><small>Total válido</small><b>${tot}h <small>/ 160h exigidas</small></b><div class="bar"><i style="width:${Math.min(100,tot/1.6)}%"></i></div></div>`+
  ["Ensino","Pesquisa","Extensão"].map(c=>{const l=L.map((x,i)=>[x,i]).filter(([x])=>x.c==c);
-  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${l.reduce((a,[x])=>a+x.h,0)}h</small></p>`+(l.length?l.map(([x,i])=>`<div class="t" style="padding:6px 0;border-top:1px solid var(--bd)"><span>${esc(x.n)}</span><span><b>${x.h}h</b> <button class="o" style="padding:2px 8px" onclick="delC(${i})">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
+  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${l.reduce((a,[x])=>a+x.h,0)}h</small></p>`+(l.length?l.map(([x,i])=>`<div class="t" style="padding:6px 0;border-top:1px solid var(--bd)"><span><b>${esc(x.n)}</b>${x.b?`<br><small class="mu">${esc(x.b)}</small>`:""}${x.dt?` <small class="mu">· ${esc(x.dt)}</small>`:""}</span><span style="white-space:nowrap">${x.cc?`<small class="mu">${esc(String(x.cc))}h cert. → </small>`:""}<b>${x.h}h</b> <button class="o" style="padding:2px 8px" onclick="delC(${i})">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
+function compReport(){
+ const L=S._comp||[],tot=L.reduce((a,x)=>a+x.h,0);
+ const cats=[["Ensino","ATIVIDADE DE ENSINO"],["Pesquisa","ATIVIDADE DE PESQUISA"],["Extensão","ATIVIDADE DE EXTENSÃO"]].map(([cat,tit])=>{
+  const items=L.filter(x=>x.c===cat),sub=items.reduce((a,x)=>a+x.h,0);
+  const rows=items.length?items.map((x,i)=>`<tr><td class="c">${i+1}</td><td class="up"><b>${esc(x.n)}</b></td><td>${esc(x.b||"—")}</td><td class="c">${x.cc?esc(String(x.cc)):"—"}</td><td class="c"><b>${x.h}</b></td><td class="c">${esc(x.dt||"—")}</td></tr>`).join(""):'<tr><td colspan="6" class="c" style="color:#666">Nenhuma atividade cadastrada.</td></tr>';
+  return `<table><thead><tr><th colspan="6" class="sec">${tit}</th></tr><tr><th style="width:28px"></th><th>ATIVIDADE / CURSO</th><th>Bloco / Categoria</th><th style="width:74px" class="c">CH no Certificado</th><th style="width:62px" class="c">CH que Vale</th><th style="width:92px" class="c">Data</th></tr></thead><tbody>${rows}<tr><td colspan="4" class="tot-l">TOTAL CARGA HORÁRIA VÁLIDA</td><td class="c"><b>${sub}</b></td><td></td></tr></tbody></table>`;
+ }).join("");
+ const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo Horas Complementares - ${esc(fullName())}</title><style>body{font-family:Arial,Helvetica,sans-serif;max-width:860px;margin:20px auto;padding:0 14px;color:#000;font-size:12px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #000;padding:6px 7px;text-align:left;vertical-align:middle}th.sec{text-align:center;font-size:12.5px;background:#f2f2f2;letter-spacing:.03em}.c{text-align:center}.up{text-transform:uppercase}.tot-l{text-align:right;font-weight:700}.geral{border:1.5px solid #000;padding:9px;text-align:center;font-weight:700;font-size:13px;margin-top:6px}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;text-align:right"><button onclick="window.print()" style="padding:8px 14px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer">Imprimir / Salvar PDF</button></div>${cats}<div class="geral">TOTAL CARGA HORÁRIA VÁLIDA GERAL: ${tot} HORAS</div></body></html>`;
+ const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();}else toast("Permita pop-ups para visualizar/imprimir o relatório.");
+}
 function syncAtiv(){const tot=(S._comp||[]).reduce((a,x)=>a+x.h,0);(S.ATIV=S.ATIV||{}).d=tot>=160?1:0;const b=$("b-ATIV");if(b)paint(C.find(x=>x.c=="ATIV"));}
-function addC(){const n=$("hc-n").value.trim(),h=num($("hc-h").value);if(!n||!h||h<=0)return;comp();S._comp.push({c:$("hc-c").value,n,h});$("hc-n").value="";$("hc-h").value="";syncAtiv();save();comp();semRender();summary();}
+function addC(){const n=$("hc-n").value.trim(),h=num($("hc-h").value);if(!n||!h||h<=0){toast("Informe a atividade e a CH válida.");return;}comp();S._comp.push({c:$("hc-c").value,n,b:$("hc-b").value.trim(),cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim()});["hc-n","hc-b","hc-cc","hc-h","hc-d"].forEach(id=>$(id).value="");syncAtiv();save();comp();semRender();summary();}
 function delC(i){S._comp.splice(i,1);syncAtiv();save();comp();semRender();summary();}
 function cfg(k,v){(S._cfg=S._cfg||{})[k]=(k=="sem"||k=="user")?String(v).trim():num(v);save();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
+let ADMIN_LIST=[],UNSUB_ADM=null;
+function savePresence(){
+ if(!fb||!user)return;
+ const cursando=smRows().map(c=>({c:c.c,n:dName(c)}));
+ fb.F.setDoc(fb.F.doc(fb.db,"presenca",user.uid),{uid:user.uid,nome:fullName(),email:user.email||"",photo:userPhoto(),sem:semName(),cursando,lastSeen:Date.now()}).catch(console.error);
+}
 function save(){lsSet("disc",JSON.stringify(S));
- if(fb&&user){clearTimeout(tm);tm=setTimeout(()=>fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{d:JSON.stringify(S)}).catch(console.error),700);}}
+ if(fb&&user){clearTimeout(tm);tm=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{d:JSON.stringify(S)}).catch(console.error);savePresence();},700);}}
+async function saveRoles(){
+ if(!fb||!isAdmin())return;
+ try{await fb.F.setDoc(fb.F.doc(fb.db,"config","roles"),ROLES);}catch(e){toast("Erro ao salvar permissões: "+e.message);}
+}
+function admAddMod(email){
+ if(!isAdmin())return;
+ const em=(email||($("adm-mod-in")?$("adm-mod-in").value:"")).trim().toLowerCase();
+ if(!em||!em.includes("@")){toast("Informe um e-mail válido.");return;}
+ if(em===ADMIN_EMAIL){toast("Você já é administradora.");return;}
+ ROLES.mods=ROLES.mods||[];
+ if(!ROLES.mods.includes(em))ROLES.mods.push(em);
+ if($("adm-mod-in"))$("adm-mod-in").value="";
+ saveRoles();admRender();toast("Moderador adicionado!");
+}
+function admDelMod(em){
+ if(!isAdmin())return;
+ ROLES.mods=(ROLES.mods||[]).filter(x=>x!==em);
+ saveRoles();admRender();toast("Moderador removido.");
+}
+function admPerm(k,v){
+ if(!isAdmin())return;
+ ROLES.perms=ROLES.perms||{verUsuarios:true,modForum:true};
+ ROLES.perms[k]=!!v;
+ saveRoles();toast("Permissão atualizada!");
+}
+function admRender(){
+ const el=$("admv");if(!el)return;
+ if(!canSeeUsers()){el.innerHTML='<div class="card"><p class="mu">Acesso restrito.</p></div>';return;}
+ const L=ADMIN_LIST.slice().sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)),mods=ROLES.mods||[],perms=ROLES.perms||{verUsuarios:true,modForum:true};
+ const fmtDt=ts=>{if(!ts)return"–";const d=new Date(ts);return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
+ const modBox=isAdmin()?`<div class="card" style="margin-bottom:12px">
+  <div class="card-hd"><div><h3>Gerenciar moderadores</h3><small>Moderadores nunca veem notas, faltas ou mapa de ninguém</small></div></div>
+  <div class="g" style="margin-top:0;margin-bottom:8px">
+   <label style="cursor:pointer"><input type="checkbox" ${perms.verUsuarios!==false?"checked":""} onchange="admPerm('verUsuarios',this.checked)"> Ver usuários e matérias em curso</label>
+   <label style="cursor:pointer"><input type="checkbox" ${perms.modForum!==false?"checked":""} onchange="admPerm('modForum',this.checked)"> Moderar avisos e fóruns</label>
+  </div>
+  <div class="g"><input id="adm-mod-in" type="email" placeholder="E-mail do moderador (Google)" style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"><button onclick="admAddMod()">+ Adicionar moderador</button></div>
+  ${mods.length?`<div class="g" style="margin-top:8px">${mods.map(m=>`<span class="for-chip">⭐ ${esc(m)} <button type="button" onclick="admDelMod('${esc(m)}')">×</button></span>`).join("")}</div>`:""}
+ </div>`:"";
+ el.innerHTML=`<div class="sum"><div class="card"><small>Usuários conectados</small><b>${L.length}</b></div><div class="card"><small>Moderadores</small><b>${mods.length}</b></div></div>`+
+ modBox+
+ (L.length?L.map(u=>{
+  const em=(u.email||"").toLowerCase(),uIsAdm=em===ADMIN_EMAIL,uIsMod=mods.includes(em);
+  const badge=uIsAdm?'<span class="b ok">Admin</span>':uIsMod?'<span class="b pri">Moderador</span>':"";
+  const modBtn=(isAdmin()&&!uIsAdm&&em)?`<button class="o" style="padding:3px 8px;font-size:12px" onclick="${uIsMod?`admDelMod('${esc(em)}')`:`admAddMod('${esc(em)}')`}">${uIsMod?"Remover mod":"⭐ Tornar moderador"}</button>`:"";
+  return `<div class="card" style="margin-bottom:10px">
+  <div class="t"><span style="display:flex;align-items:center;gap:10px">${u.photo?`<img class="avt-sm" src="${esc(u.photo)}" alt="">`:`<span class="avt-sm">${esc((u.nome||"U")[0].toUpperCase())}</span>`}<span><b>${esc(u.nome||"Sem nome")}</b> ${badge}<br><small class="mu">${esc(u.email||"")}</small></span></span><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><small class="mu">Sem. ${esc(u.sem||"–")} · Visto ${fmtDt(u.lastSeen)}</small>${modBtn}</span></div>
+  <div class="g" style="margin-top:8px">${(u.cursando&&u.cursando.length)?u.cursando.map(x=>`<span class="pill">${esc(x.n)} <small class="mu">(${esc(x.c)})</small></span>`).join(""):'<small class="mu">Nenhuma disciplina em curso.</small>'}</div>
+ </div>`;}).join(""):'<div class="card"><p class="mu">Nenhum usuário registrado ainda.</p></div>');
+}
 function render(){let h="";
  for(let s=1;s<=10;s++){h+=`<details ${s==1?"open":""}><summary>${s}º período</summary>`;
   C.filter(c=>c.s==s).forEach(c=>{const e=S[c.c]||{};
    h+=`<div class="r"><div class="t"><span><b>${esc(dName(c))}</b> <small>${c.c} · ${c.h}h</small></span><span class="b" id="b-${c.c}"></span></div>`;
    h+=c.x?`<div class="g"><label><input type="checkbox" ${e.d?"checked":""} onchange="set('${c.c}','d',this.checked)"> Concluída</label></div>`
    :`<div class="g">${["a","b","c","r"].map((k,i)=>`<input inputmode="decimal" data-k="${c.c}-${k}" placeholder="${i<3?"U"+(i+1):"Rep."}" value="${e[k]??""}" oninput="set('${c.c}','${k}',this.value)">`).join("")}<label><input type="checkbox" data-on="${c.c}" ${e.on?"checked":""} onchange="set('${c.c}','on',this.checked)"> cursando</label></div>`;
-   if(c.c.startsWith("OPT"))h+=`<div class="g"><input class="p" data-opt="${c.c}" placeholder="Nome da optativa (ex: Contabilidade Ambiental)" value="${esc(e.name||"")}" oninput="set('${c.c}','name',this.value)"></div>`;
+   if((c.s===9))h+=`<div class="g"><input class="p" data-opt="${c.c}" placeholder="Nome da optativa (ex: Contabilidade Ambiental)" value="${esc(e.name||"")}" oninput="set('${c.c}','name',this.value)"></div>`;
    h+=`<div class="g"><input class="p" data-p="${c.c}" placeholder="Professor(a)" value="${esc(e.p||"")}" oninput="set('${c.c}','p',this.value)"></div>`;
    h+="</div>";});
   h+="</details>";}
- $("list").innerHTML=h;C.forEach(paint);comp();map();semRender();falRender();avRender();forRender();tccRender();const g=S._cfg||{};if($("sem-cfg"))$("sem-cfg").value=g.sem||"2026.2";if($("usr-cfg"))$("usr-cfg").value=g.user||"Gabriele";if($("sm-yr"))$("sm-yr").textContent=semName();$("per").value=g.per??6;$("ext").value=g.extra??180;summary();}
+ $("list").innerHTML=h;C.forEach(paint);comp();map();semRender();falRender();avRender();forRender();tccRender();perfRender();const g=S._cfg||{};if($("sem-cfg"))$("sem-cfg").value=g.sem||"2026.2";if($("usr-cfg"))$("usr-cfg").value=g.user||"Gabriele";if($("sm-yr"))$("sm-yr").textContent=semName();$("per").value=g.per??6;$("ext").value=g.extra??180;summary();}
 let localBypass=false,fbReady=null;
 async function doGoogleLogin(){
  const btn=$("login-g");if(btn)btn.textContent="Conectando...";
@@ -991,8 +1162,8 @@ async function doGoogleLogin(){
 function enterLocal(){localBypass=true;$("login-screen").hidden=true;}
 function authUI(){const a=$("auth"),ls=$("login-screen");
  if(!fb){a.innerHTML="<small>Modo local (sem login)</small>";if(ls)ls.hidden=true;return;}
- a.innerHTML=user?`<small>${user.displayName||user.email}</small> <button class="o" id="out">Sair</button>`:`<button id="in" onclick="doGoogleLogin()">Entrar com Google</button>`;
- if($("out"))$("out").onclick=()=>{localBypass=false;fb.A.signOut(fb.au);};
+ a.innerHTML=user?`<span style="display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0" onclick="go2('perfil')">${avtHTML("avt-sm")}<small style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(userName())}</small></span> <button class="o" id="out">Sair</button>`:`<button id="in" onclick="doGoogleLogin()">Entrar com Google</button>`;
+ if($("out"))$("out").onclick=()=>{localBypass=false;lsSet("fb_was_in","0");fb.A.signOut(fb.au);};
  if(ls)ls.hidden=!!(user||localBypass);
 }
 function syncDisc(code){
@@ -1011,19 +1182,35 @@ function syncDisc(code){
 function syncAllActive(){smRows().forEach(c=>syncDisc(c.c));if(forCur)syncDisc(forCur);}
 function stopSync(){Object.values(UNSUB).forEach(fn=>fn());UNSUB={};SHARED_AV={};SHARED_FOR={};}
 async function initFB(){if(!FB.apiKey)return authUI();
- if($("login-screen")&&!user&&!localBypass)$("login-screen").hidden=false;
+ if($("login-screen")&&!user&&!localBypass&&lsGet("fb_was_in")!=="1")$("login-screen").hidden=false;
  try{
   const b="https://www.gstatic.com/firebasejs/10.12.2/";
   const[{initializeApp},A,F]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js")]);
-  const app=initializeApp(FB),au=A.getAuth(app),db=F.getFirestore(app);fb={au,A,db,F};authUI();
+  const app=initializeApp(FB),au=A.getAuth(app),db=F.getFirestore(app);fb={au,A,db,F};
+  await A.setPersistence(au,A.browserLocalPersistence).catch(()=>{});
   A.getRedirectResult(au).catch(()=>{});
   A.onAuthStateChanged(au,async u=>{
-   user=u;authUI();stopSync();
+   user=u;lsSet("fb_was_in",u?"1":"0");
+   if(UNSUB_ADM){UNSUB_ADM();UNSUB_ADM=null;ADMIN_LIST=[];}
+   if(UNSUB_ROLES){UNSUB_ROLES();UNSUB_ROLES=null;ROLES={mods:[],perms:{verUsuarios:true,modForum:true}};}
+   menu();authUI();stopSync();
    if(!u){S=JSON.parse(lsGet("disc")||"{}");render();return;}
    try{const r=await F.getDoc(F.doc(db,"users",u.uid));
     if(r.exists()){S=JSON.parse(r.data().d||"{}");lsSet("disc",JSON.stringify(S));}
     else{S={_cfg:{per:1,extra:0},_fal:{},_comp:[],_avDone:{}};lsSet("disc",JSON.stringify(S));save();}
-    render();syncAllActive();
+    render();syncAllActive();savePresence();
+    const syncAdm=()=>{
+     menu();
+     if(canSeeUsers()&&!UNSUB_ADM){
+      UNSUB_ADM=F.onSnapshot(F.collection(db,"presenca"),snap=>{ADMIN_LIST=snap.docs.map(d=>d.data());admRender();},console.error);
+     }else if(!canSeeUsers()&&UNSUB_ADM){UNSUB_ADM();UNSUB_ADM=null;ADMIN_LIST=[];admRender();}
+     forRender();avRender();
+    };
+    UNSUB_ROLES=F.onSnapshot(F.doc(db,"config","roles"),snap=>{
+     ROLES=snap.exists()?snap.data():{mods:[],perms:{verUsuarios:true,modForum:true}};
+     syncAdm();
+    },()=>{syncAdm();});
+    syncAdm();
    }catch(e){console.error(e);}
   });
  }catch(e){console.error(e);fb=null;authUI();}
