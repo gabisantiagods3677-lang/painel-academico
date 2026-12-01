@@ -301,12 +301,12 @@ main{max-width:1040px;margin:auto}
  <input id="hc-h" inputmode="numeric" placeholder="CH válida *">
  <input id="hc-d" placeholder="Data (opcional)">
 </div>
-<div class="g" style="margin-top:0"><button onclick="addC()">+ Adicionar atividade</button></div>
+<div class="g" style="margin-top:0"><label style="cursor:pointer;border:1px dashed var(--bd);padding:6px 10px;border-radius:8px;background:var(--card)">📎 Certificado (PDF ou imagem)<input id="hc-cert" type="file" accept=".pdf,image/*" style="margin-left:6px;max-width:210px;font-size:12px"></label><button onclick="addC()">+ Adicionar atividade</button></div>
 <p class="mu" style="font-size:12px">Informe a carga horária que vale (não a do certificado). O curso exige 160h; confira os limites por categoria com a coordenação.</p></div></section>
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_VER="2026.12.01-1",SESSION_TS=Date.now();
+const APP_VER="2026.12.01-3",SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -926,10 +926,20 @@ function avList(){
 }
 function avDiff(dStr){const[y,m,d]=dStr.split("-").map(Number),dt=new Date(y,m-1,d),now=new Date(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((dt-td)/86400000);}
 function avFmt(a){const[y,m,d]=a.d.split("-");return `${d}/${m}/${y}${a.h?" "+a.h:""}`;}
-function avDue(){return avList().filter(a=>!a.ok&&(avDiff(a.d)===0||avDiff(a.d)===1));}
+function avFreq(){return Object.assign({d3:false,d1:true,d0:true,h1:true},(S._cfg&&S._cfg.avFreq)||{});}
+function avSetFreq(k,v){const f=avFreq();f[k]=!!v;(S._cfg=S._cfg||{}).avFreq=f;save();avRender();dash();}
+function avMinLeft(a){if(!a.h)return null;const[y,m,d]=a.d.split("-").map(Number),[hh,mm]=a.h.split(":").map(Number);return Math.round((new Date(y,m-1,d,hh,mm)-new Date())/60000);}
+function avDue(){
+ const fq=avFreq();
+ return avList().filter(a=>{
+  if(a.ok)return false;
+  const df=avDiff(a.d),ml=avMinLeft(a);
+  return (fq.d3&&df===3)||(fq.d1&&df===1)||(fq.d0&&df===0)||(fq.h1&&ml!=null&&ml>0&&ml<=60);
+ });
+}
 let avAskLock=false;
 function avNotify(manual){
- const due=avDue();
+ const fq=avFreq(),due=avDue();
  if(!manual&&lsGet("av_muted")==="1")return;
  if(typeof Notification==="undefined"||location.protocol==="file:"){if(manual)toast("Notificações do navegador funcionam no link publicado (https://); use os alertas da tela.");return;}
  if(Notification.permission==="default"){
@@ -946,13 +956,15 @@ function avNotify(manual){
  if(Notification.permission!=="granted"){if(manual)toast("Notificações bloqueadas no navegador; ative nas configurações do site.");return;}
  const sent=JSON.parse(lsGet("av_sent")||"{}"),td=hoje();let count=0;
  due.forEach(a=>{
-  const df=avDiff(a.d),key=td+"_"+a.id+"_"+df;
+  const df=avDiff(a.d),ml=avMinLeft(a);
+  const is1h=fq.h1&&ml!=null&&ml>0&&ml<=60;
+  const kind=is1h?"h1":"d"+df,key=td+"_"+a.id+"_"+kind;
   if(!manual&&sent[key])return;
-  const c=C.find(x=>x.c===a.c),tag=df===0?"É hoje!":"Amanhã (1 dia)";
+  const c=C.find(x=>x.c===a.c),tag=is1h?`Falta ${ml} min!`:df===0?"É hoje!":df===1?"Amanhã (1 dia)":"Em 3 dias";
   try{new Notification(`${tag} · ${c?dName(c):a.c}`,{body:`${a.tp}: ${a.t} (${avFmt(a)})`});sent[key]=1;count++;}catch(e){}
  });
  lsSet("av_sent",JSON.stringify(sent));
- if(manual&&!due.length)toast("Notificações ativas! Nenhuma entrega para hoje ou amanhã.");
+ if(manual&&!due.length)toast("Notificações ativas! Nenhum lembrete pendente para o intervalo escolhido.");
  else if(manual&&count)toast(`${count} notificação(ões) enviada(s)!`);
 }
 async function avAdd(){
@@ -1004,8 +1016,15 @@ function avCardHTML(){
   </div>`;
  }).join(""):'<p class="mu" style="margin:6px 0 0">Nenhuma entrega cadastrada.</p>';
  return `<div class="card" id="av-card" style="margin-bottom:14px">
-  <div class="card-hd"><div><h3>Minhas atividades · Avisos ${esc(semName())}</h3><small>Alertas automáticos 1 dia antes e no dia da entrega</small></div><div class="card-actions">${nBtn}</div></div>
+  <div class="card-hd"><div><h3>Minhas atividades · Avisos ${esc(semName())}</h3><small>Escolha quando deseja receber lembretes (padrão: 1 dia antes, no dia e 1h antes)</small></div><div class="card-actions">${nBtn}</div></div>
   ${alertBox}
+  <div class="g" style="margin:0 0 10px;padding:7px 10px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;gap:6px 14px">
+   <small class="mu" style="font-weight:600">Lembrar:</small>
+   <label style="cursor:pointer"><input type="checkbox" ${avFreq().d3?"checked":""} onchange="avSetFreq('d3',this.checked)"> 3 dias antes</label>
+   <label style="cursor:pointer"><input type="checkbox" ${avFreq().d1?"checked":""} onchange="avSetFreq('d1',this.checked)"> 1 dia antes</label>
+   <label style="cursor:pointer"><input type="checkbox" ${avFreq().d0?"checked":""} onchange="avSetFreq('d0',this.checked)"> No dia</label>
+   <label style="cursor:pointer"><input type="checkbox" ${avFreq().h1?"checked":""} onchange="avSetFreq('h1',this.checked)"> 1h antes (com horário)</label>
+  </div>
   <div class="av-form"><select id="av-c" aria-label="Disciplina">${opts}</select><select id="av-tp" aria-label="Tipo"><option>Tarefa</option><option>Avaliação</option><option>Entrega</option></select><input id="av-t" placeholder="Descrição da entrega ou prova"><input id="av-d" type="date" value="${hoje()}"><input id="av-h" type="time" aria-label="Horário (opcional)"><button onclick="avAdd()">+ Adicionar</button></div>
   <div>${rows}</div>${hiddenOld?`<p class="mu" style="font-size:11.5px;margin:8px 0 0">${hiddenOld} aviso(s) com mais de 7 dias já saíram desta lista (seguem salvos no fórum da disciplina).</p>`:""}
  </div>`;
@@ -1069,22 +1088,68 @@ function paint(c){const r=calc(c),b=$("b-"+c.c);b.className="b "+r.k;b.textConte
 function set(code,k,v){const c=C.find(x=>x.c==code);if(["a","b","c","r"].includes(k)){const n=num(v);if(n!=null&&(n<0||n>10)){v=f1(Math.min(10,Math.max(0,n)));toast("Nota ajustada para o intervalo de 0 a 10.");}}(S[code]=S[code]||{})[k]=v;paint(c);summary();map();if(k=="p")document.querySelectorAll('[data-p="'+code+'"]').forEach(i=>{if(i!==document.activeElement)i.value=v});
  if(k=="name"){document.querySelectorAll('[data-opt="'+code+'"]').forEach(i=>{if(i!==document.activeElement)i.value=v});avRender();forRender();if(document.activeElement?.closest("#list")){const r=document.activeElement.closest(".r")?.querySelector(".t b");if(r)r.textContent=v||c.n;}if(!document.activeElement?.closest("#smt"))semRender();}document.querySelectorAll('[data-k="'+code+'-'+k+'"]').forEach(i=>{if(i!==document.activeElement)i.value=v});if(k=="on"){document.querySelectorAll('[data-on="'+code+'"]').forEach(i=>i.checked=!!v);if(v&&fb&&user)syncDisc(code);semRender();falRender();avRender();forRender()}else semCalc(code);save();}
 const esc=t=>t.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+async function certRead(f){
+ if(!f)return null;
+ if(f.type&&f.type.startsWith("image/")){
+  return await new Promise((res,rej)=>{
+   const img=new Image(),url=URL.createObjectURL(f);
+   img.onload=()=>{
+    const maxW=1100,sc=Math.min(1,maxW/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+    cv.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    const dataUrl=cv.toDataURL("image/jpeg",0.76);
+    res({name:f.name,type:"image/jpeg",size:dataUrl.length,dataUrl});
+   };
+   img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("Não foi possível ler a imagem."));};
+   img.src=url;
+  });
+ }
+ const maxSz=(fb&&user)?500000:1200000;
+ if(f.size>maxSz)throw new Error(`PDF muito grande (máx. ${fb&&user?"500 KB":"1,2 MB"}). Comprima o PDF ou envie como foto.`);
+ const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});
+ return {name:f.name,type:f.type||"application/pdf",size:f.size,dataUrl};
+}
+async function compAttach(i,inp){
+ const f=inp&&inp.files&&inp.files[0];if(!f)return;
+ try{const cert=await certRead(f);if(cert){S._comp[i].cert=cert;save();comp();toast("Certificado salvo na atividade!");}}
+ catch(e){toast(e.message);}
+}
+function compDelCert(i){if(!S._comp[i])return;delete S._comp[i].cert;save();comp();toast("Certificado removido.");}
 function comp(){const L=S._comp||(S._comp=[]),tot=L.reduce((a,x)=>a+x.h,0);
  $("hcv").innerHTML=`<div class="card"><small>Total válido</small><b>${tot}h <small>/ 160h exigidas</small></b><div class="bar"><i style="width:${Math.min(100,tot/1.6)}%"></i></div></div>`+
  ["Ensino","Pesquisa","Extensão"].map(c=>{const l=L.map((x,i)=>[x,i]).filter(([x])=>x.c==c);
-  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${l.reduce((a,[x])=>a+x.h,0)}h</small></p>`+(l.length?l.map(([x,i])=>`<div class="t" style="padding:6px 0;border-top:1px solid var(--bd)"><span><b>${esc(x.n)}</b>${x.b?`<br><small class="mu">${esc(x.b)}</small>`:""}${x.dt?` <small class="mu">· ${esc(x.dt)}</small>`:""}</span><span style="white-space:nowrap">${x.cc?`<small class="mu">${esc(String(x.cc))}h cert. → </small>`:""}<b>${x.h}h</b> <button class="o" style="padding:2px 8px" onclick="delC(${i})">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
+  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${l.reduce((a,[x])=>a+x.h,0)}h</small></p>`+(l.length?l.map(([x,i])=>`<div class="t" style="padding:7px 0;border-top:1px solid var(--bd)"><span><b>${esc(x.n)}</b>${x.b?`<br><small class="mu">${esc(x.b)}</small>`:""}${x.dt?` <small class="mu">· ${esc(x.dt)}</small>`:""}<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${x.cert?`<a class="for-file" href="${x.cert.dataUrl}" download="${esc(x.cert.name)}">📎 ${esc(x.cert.name)}</a><button class="o" style="padding:2px 7px;font-size:11.5px" onclick="compDelCert(${i})" title="Remover certificado">Remover anexo</button>`:`<label class="o" style="padding:2px 8px;border:1px solid var(--bd);border-radius:7px;font-size:11.5px;cursor:pointer;color:var(--pri)">📎 Anexar certificado<input type="file" accept=".pdf,image/*" hidden onchange="compAttach(${i},this)"></label>`}</div></span><span style="white-space:nowrap">${x.cc?`<small class="mu">${esc(String(x.cc))}h cert. → </small>`:""}<b>${x.h}h</b> <button class="o" style="padding:2px 8px" onclick="delC(${i})">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
 function compReport(){
  const L=S._comp||[],tot=L.reduce((a,x)=>a+x.h,0);
  const cats=[["Ensino","ATIVIDADE DE ENSINO"],["Pesquisa","ATIVIDADE DE PESQUISA"],["Extensão","ATIVIDADE DE EXTENSÃO"]].map(([cat,tit])=>{
   const items=L.filter(x=>x.c===cat),sub=items.reduce((a,x)=>a+x.h,0);
-  const rows=items.length?items.map((x,i)=>`<tr><td class="c">${i+1}</td><td class="up"><b>${esc(x.n)}</b></td><td>${esc(x.b||"—")}</td><td class="c">${x.cc?esc(String(x.cc)):"—"}</td><td class="c"><b>${x.h}</b></td><td class="c">${esc(x.dt||"—")}</td></tr>`).join(""):'<tr><td colspan="6" class="c" style="color:#666">Nenhuma atividade cadastrada.</td></tr>';
+  const rows=items.length?items.map((x,i)=>`<tr><td class="c">${i+1}</td><td class="up"><b>${esc(x.n)}</b>${x.cert?`<br><small style="text-transform:none;color:#444">📎 Anexo ${i+1}: ${esc(x.cert.name)}</small>`:""}</td><td>${esc(x.b||"—")}</td><td class="c">${x.cc?esc(String(x.cc)):"—"}</td><td class="c"><b>${x.h}</b></td><td class="c">${esc(x.dt||"—")}</td></tr>`).join(""):'<tr><td colspan="6" class="c" style="color:#666">Nenhuma atividade cadastrada.</td></tr>';
   return `<table><thead><tr><th colspan="6" class="sec">${tit}</th></tr><tr><th style="width:28px"></th><th>ATIVIDADE / CURSO</th><th>Bloco / Categoria</th><th style="width:74px" class="c">CH no Certificado</th><th style="width:62px" class="c">CH que Vale</th><th style="width:92px" class="c">Data</th></tr></thead><tbody>${rows}<tr><td colspan="4" class="tot-l">TOTAL CARGA HORÁRIA VÁLIDA</td><td class="c"><b>${sub}</b></td><td></td></tr></tbody></table>`;
  }).join("");
- const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo Horas Complementares - ${esc(fullName())}</title><style>body{font-family:Arial,Helvetica,sans-serif;max-width:860px;margin:20px auto;padding:0 14px;color:#000;font-size:12px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #000;padding:6px 7px;text-align:left;vertical-align:middle}th.sec{text-align:center;font-size:12.5px;background:#f2f2f2;letter-spacing:.03em}.c{text-align:center}.up{text-transform:uppercase}.tot-l{text-align:right;font-weight:700}.geral{border:1.5px solid #000;padding:9px;text-align:center;font-weight:700;font-size:13px;margin-top:6px}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;text-align:right"><button onclick="window.print()" style="padding:8px 14px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer">Imprimir / Salvar PDF</button></div>${cats}<div class="geral">TOTAL CARGA HORÁRIA VÁLIDA GERAL: ${tot} HORAS</div></body></html>`;
+ const certs=[];
+ ["Ensino","Pesquisa","Extensão"].forEach(cat=>{
+  L.filter(x=>x.c===cat).forEach((x,i)=>{
+   if(!x.cert)return;
+   const body=(x.cert.type||"").startsWith("image/")?`<img src="${x.cert.dataUrl}" style="max-width:100%;max-height:760px;border:1px solid #ccc;display:block;margin:8px auto">`:`<embed src="${x.cert.dataUrl}" type="application/pdf" width="100%" height="760px" style="border:1px solid #ccc;margin-top:8px"><p class="no-p" style="margin:6px 0 0"><a href="${x.cert.dataUrl}" download="${esc(x.cert.name)}">📥 Baixar PDF: ${esc(x.cert.name)}</a></p>`;
+   certs.push(`<div class="cert-pg"><div class="cert-hd"><b>${esc(cat.toUpperCase())} · ${i+1} — ${esc(x.n)}</b> (${x.h}h)</div>${body}</div>`);
+  });
+ });
+ const certSection=certs.length?`<div class="certs-wrap"><h2 style="font-size:14px;text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin:0 0 14px">CERTIFICADOS ANEXADOS (${certs.length})</h2>${certs.join("")}</div>`:"";
+ const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo Horas Complementares - ${esc(fullName())}</title><style>body{font-family:Arial,Helvetica,sans-serif;max-width:860px;margin:20px auto;padding:0 14px;color:#000;font-size:12px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #000;padding:6px 7px;text-align:left;vertical-align:middle}th.sec{text-align:center;font-size:12.5px;background:#f2f2f2;letter-spacing:.03em}.c{text-align:center}.up{text-transform:uppercase}.tot-l{text-align:right;font-weight:700}.geral{border:1.5px solid #000;padding:9px;text-align:center;font-weight:700;font-size:13px;margin-top:6px}.certs-wrap{margin-top:26px;page-break-before:always}.cert-pg{margin-bottom:22px;page-break-inside:avoid}.cert-hd{background:#f2f2f2;border:1px solid #000;padding:6px 8px;font-size:12px}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;text-align:right"><button onclick="window.print()" style="padding:8px 14px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer">Imprimir / Salvar PDF</button></div>${cats}<div class="geral">TOTAL CARGA HORÁRIA VÁLIDA GERAL: ${tot} HORAS</div>${certSection}</body></html>`;
  const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();}else toast("Permita pop-ups para visualizar/imprimir o relatório.");
 }
 function syncAtiv(){const tot=(S._comp||[]).reduce((a,x)=>a+x.h,0);(S.ATIV=S.ATIV||{}).d=tot>=160?1:0;const b=$("b-ATIV");if(b)paint(C.find(x=>x.c=="ATIV"));}
-function addC(){const n=$("hc-n").value.trim(),h=num($("hc-h").value);if(!n||!h||h<=0){toast("Informe a atividade e a CH válida.");return;}comp();S._comp.push({c:$("hc-c").value,n,b:$("hc-b").value.trim(),cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim()});["hc-n","hc-b","hc-cc","hc-h","hc-d"].forEach(id=>$(id).value="");syncAtiv();save();comp();semRender();summary();}
+async function addC(){
+ const n=$("hc-n").value.trim(),h=num($("hc-h").value);
+ if(!n||!h||h<=0){toast("Informe a atividade e a CH válida.");return;}
+ const fInp=$("hc-cert"),f=fInp&&fInp.files&&fInp.files[0];
+ let cert=null;
+ if(f){try{cert=await certRead(f);}catch(e){toast(e.message);return;}}
+ comp();
+ S._comp.push({c:$("hc-c").value,n,b:$("hc-b").value.trim(),cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim(),...(cert?{cert}:{})});
+ ["hc-n","hc-b","hc-cc","hc-h","hc-d"].forEach(id=>$(id).value="");if(fInp)fInp.value="";
+ syncAtiv();save();comp();semRender();summary();toast("Atividade adicionada!");
+}
 function delC(i){S._comp.splice(i,1);syncAtiv();save();comp();semRender();summary();}
 function cfg(k,v){(S._cfg=S._cfg||{})[k]=(k=="sem"||k=="user")?String(v).trim():num(v);save();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
 let ADMIN_LIST=[],UNSUB_ADM=null;
@@ -1275,7 +1340,7 @@ async function checkUpdate(){
   }
  }catch(e){}
 }
-menu();render();notifBanner();fbReady=initFB();setTimeout(()=>avNotify(false),800);setTimeout(checkUpdate,2500);
+menu();render();notifBanner();fbReady=initFB();setTimeout(()=>avNotify(false),800);setInterval(()=>avNotify(false),60000);setTimeout(checkUpdate,2500);
 try{$("tb").value=lsGet("theme")||"auto"}catch(e){}
 try{show(location.hash.slice(1));addEventListener("hashchange",()=>show(location.hash.slice(1)))}catch(e){}
 </script></body></html>
