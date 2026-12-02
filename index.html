@@ -405,7 +405,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=23,SESSION_TS=Date.now();
+const APP_BUILD=24,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1367,12 +1367,12 @@ async function addC(){
 }
 function delC(i){S._comp.splice(i,1);syncAtiv();save();comp();semRender();summary();}
 function cfg(k,v){(S._cfg=S._cfg||{})[k]=(k=="sem"||k=="user")?String(v).trim():num(v);save();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
-let ADMIN_LIST=[],UNSUB_ADM=null,ADM_ERR="";
+let ADMIN_LIST=[],UNSUB_ADM=null,ADM_ERR="",PRES_ERR="";
 let PREV_ON=new Set();
 function savePresence(){
  if(!fb||!user)return;
  const curRows=smRows(),curSet=new Set(curRows.map(c=>c.c)),cursando=curRows.map(c=>({c:c.c,n:dName(c)}));
- fb.F.setDoc(fb.F.doc(fb.db,"presenca",user.uid),{uid:user.uid,nome:fullName(),email:user.email||"",photo:userPhoto(),sem:semName(),cursando,lastSeen:Date.now()}).catch(console.error);
+ PRES_ERR="";fb.F.setDoc(fb.F.doc(fb.db,"presenca",user.uid),{uid:user.uid,nome:fullName(),email:user.email||"",photo:userPhoto(),sem:semName(),cursando,lastSeen:Date.now()}).catch(e=>{PRES_ERR=e.message||e.code||"Erro ao gravar presença";console.error(e);admRender();});
  curRows.forEach(c=>{
   fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",c.c,"membros",user.uid),{uid:user.uid,nome:fullName(),photo:userPhoto(),sem:semName(),on:true,ts:Date.now()}).catch(console.error);
  });
@@ -1408,6 +1408,12 @@ function admPerm(k,v){
  ROLES.perms[k]=!!v;
  saveRoles();toast("Permissão atualizada!");
 }
+async function admRefresh(){
+ if(!fb||!user)return;
+ savePresence();
+ try{const snap=await fb.F.getDocs(fb.F.collection(fb.db,"presenca"));ADM_ERR="";ADMIN_LIST=snap.docs.map(d=>d.data());admRender();toast("Lista atualizada!");}
+ catch(e){ADM_ERR=e.message||e.code||"Erro";admRender();}
+}
 function admRender(){
  const el=$("admv");if(!el)return;
  if(!canSeeUsers()){el.innerHTML='<div class="card"><p class="mu">Acesso restrito.</p></div>';return;}
@@ -1422,7 +1428,7 @@ function admRender(){
   <div class="g"><input id="adm-mod-in" type="email" placeholder="E-mail do moderador (Google)" style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"><button onclick="admAddMod()">+ Adicionar moderador</button></div>
   ${mods.length?`<div class="g" style="margin-top:8px">${mods.map(m=>`<span class="for-chip">⭐ ${esc(m)} <button type="button" onclick="admDelMod('${esc(m)}')">×</button></span>`).join("")}</div>`:""}
  </div>`:"";
- el.innerHTML=`<div class="sum"><div class="card"><small>Usuários conectados</small><b>${L.length}</b></div><div class="card"><small>Moderadores</small><b>${mods.length}</b></div></div>`+
+ el.innerHTML=`<div class="sum"><div class="card"><div class="t"><small>Usuários conectados</small><button class="o" style="padding:2px 8px;font-size:11px" onclick="admRefresh()">🔄 Atualizar</button></div><b>${L.length}</b></div><div class="card"><small>Moderadores</small><b>${mods.length}</b></div></div>`+
  modBox+
  (L.length?L.map(u=>{
   const em=(u.email||"").toLowerCase(),uIsAdm=em===ADMIN_EMAIL,uIsMod=mods.includes(em);
@@ -1431,7 +1437,7 @@ function admRender(){
   return `<div class="card" style="margin-bottom:10px">
   <div class="t"><span style="display:flex;align-items:center;gap:10px">${u.photo?`<img class="avt-sm" src="${esc(u.photo)}" referrerpolicy="no-referrer" alt="">`:`<span class="avt-sm">${esc((u.nome||"U")[0].toUpperCase())}</span>`}<span><b>${esc(u.nome||"Sem nome")}</b> ${badge}<br><small class="mu">${esc(u.email||"")}</small></span></span><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><small class="mu">Sem. ${esc(u.sem||"–")} · Visto ${fmtDt(u.lastSeen)}</small>${modBtn}</span></div>
   <div class="g" style="margin-top:8px">${(u.cursando&&u.cursando.length)?u.cursando.map(x=>`<span class="pill">${esc(x.n)} <small class="mu">(${esc(x.c)})</small></span>`).join(""):'<small class="mu">Nenhuma disciplina em curso.</small>'}</div>
- </div>`;}).join(""):(ADM_ERR?`<div class="card"><p class="no">Erro ao carregar usuários: ${esc(ADM_ERR)}</p></div>`:`<div class="card"><p class="mu">Nenhum usuário registrado ainda.</p></div>`));
+ </div>`;}).join(""):((ADM_ERR||PRES_ERR)?`<div class="card"><p class="no">${ADM_ERR?`Erro ao carregar usuários: ${esc(ADM_ERR)}`:`Erro ao registrar sua presença: ${esc(PRES_ERR)}`}</p></div>`:`<div class="card"><p class="mu">Nenhum usuário registrado ainda.</p></div>`));
 }
 let CUR_PER_MDL=0,CUR_DISC_MDL="";
 function discEditHTML(c,prefix){
