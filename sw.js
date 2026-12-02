@@ -1,4 +1,4 @@
-const CACHE_NAME = 'painel-academico-v30';
+const CACHE_NAME = 'painel-academico-v31';
 const CORE_ASSETS = [
   './',
   './index.html',

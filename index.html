@@ -420,7 +420,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=30,SESSION_TS=Date.now();
+const APP_BUILD=31,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1741,7 +1741,7 @@ async function initFB(){if(!FB.apiKey)return authUI();
  try{
   const b="https://www.gstatic.com/firebasejs/10.12.2/";
   const[{initializeApp},A,F]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js")]);
-  const app=initializeApp(FB),au=A.getAuth(app),db=F.getFirestore(app);fb={au,A,db,F};
+  const app=initializeApp(FB),au=A.getAuth(app);let db;try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});}catch(e){db=F.getFirestore(app);}fb={au,A,db,F};
   await A.setPersistence(au,A.browserLocalPersistence).catch(()=>{});
   A.getRedirectResult(au).catch(()=>{});
   A.onAuthStateChanged(au,async u=>{
@@ -1752,7 +1752,38 @@ async function initFB(){if(!FB.apiKey)return authUI();
    if(UNSUB_USR){UNSUB_USR();UNSUB_USR=null;}
    menu();authUI();stopSync();
    if(!u){S=JSON.parse(lsGet("disc")||"{}");render();return;}
-   try{const r=await F.getDoc(F.doc(db,"users",u.uid));
+   const syncAdm=()=>{
+    menu();
+    if(canSeeUsers()&&!UNSUB_ADM){
+     ADM_ERR="";
+     F.getDocs(F.collection(db,"presenca")).then(snap=>{ADMIN_LIST=snap.docs.map(d=>d.data());admRender();}).catch(e=>{ADM_ERR=e.message||e.code||"Erro";admRender();});
+     UNSUB_ADM=F.onSnapshot(F.collection(db,"presenca"),snap=>{ADM_ERR="";ADMIN_LIST=snap.docs.map(d=>d.data());admRender();},err=>{ADM_ERR=err.message||err.code||"Erro";admRender();});
+    }else if(!canSeeUsers()&&UNSUB_ADM){UNSUB_ADM();UNSUB_ADM=null;ADMIN_LIST=[];admRender();}
+    forRender();avRender();
+   };
+   UNSUB_ROLES=F.onSnapshot(F.doc(db,"config","roles"),snap=>{
+    ROLES=snap.exists()?snap.data():{mods:[],perms:{verUsuarios:true,modForum:true}};
+    syncAdm();
+   },()=>{syncAdm();});
+   syncAdm();
+   const sugRef=isAdmin()?F.collection(db,"sugestoes"):F.query(F.collection(db,"sugestoes"),F.where("uid","==",u.uid));
+   let initSug=true;
+   UNSUB_SUG=F.onSnapshot(sugRef,snap=>{
+    SUG_LIST=snap.docs.map(d=>d.data());
+    if(!initSug){
+     snap.docChanges().forEach(ch=>{
+      if(ch.type==="modified"){
+       const sg=ch.doc.data();
+       if(sg.uid===u.uid){const[lbl]=SUG_ST[sg.st]||["Atualizada"];notifyMsg("💡 Sugestão atualizada",`Status: ${lbl}`);}
+      }
+     });
+    }
+    initSug=false;sugRender();
+   },console.error);
+   let loadedCloud=false;
+   try{
+    const r=await F.getDoc(F.doc(db,"users",u.uid));
+    loadedCloud=true;
     if(r.exists()){S=JSON.parse(r.data().d||"{}");migrateOpt();lsSet("disc",JSON.stringify(S));}
     else{
      let loc={};try{loc=JSON.parse(lsGet("disc")||"{}");}catch(e){}
@@ -1760,42 +1791,19 @@ async function initFB(){if(!FB.apiKey)return authUI();
      if(hasLoc){S=loc;migrateOpt();save(true);}
      else{S={_cfg:{per:1,extra:0,onbDone:0},_fal:{},_comp:[],_avDone:{}};lsSet("disc",JSON.stringify(S));save();onbOpen(false);}
     }
-    authUI();render();syncAllActive();savePresence();
-    UNSUB_USR=F.onSnapshot(F.doc(db,"users",u.uid),snap=>{
-     if(!snap.exists()||snap.metadata.hasPendingWrites)return;
-     const raw=snap.data().d||"{}";
-     if(raw===lsGet("disc"))return;
-     try{S=JSON.parse(raw);migrateOpt();lsSet("disc",raw);authUI();render();}catch(e){}
-    },console.error);
-    const syncAdm=()=>{
-     menu();
-     if(canSeeUsers()&&!UNSUB_ADM){
-      ADM_ERR="";
-      F.getDocs(F.collection(db,"presenca")).then(snap=>{ADMIN_LIST=snap.docs.map(d=>d.data());admRender();}).catch(e=>{ADM_ERR=e.message||e.code||"Erro";admRender();});
-      UNSUB_ADM=F.onSnapshot(F.collection(db,"presenca"),snap=>{ADM_ERR="";ADMIN_LIST=snap.docs.map(d=>d.data());admRender();},err=>{ADM_ERR=err.message||err.code||"Erro";admRender();});
-     }else if(!canSeeUsers()&&UNSUB_ADM){UNSUB_ADM();UNSUB_ADM=null;ADMIN_LIST=[];admRender();}
-     forRender();avRender();
-    };
-    UNSUB_ROLES=F.onSnapshot(F.doc(db,"config","roles"),snap=>{
-     ROLES=snap.exists()?snap.data():{mods:[],perms:{verUsuarios:true,modForum:true}};
-     syncAdm();
-    },()=>{syncAdm();});
-    syncAdm();
-    const sugRef=isAdmin()?F.collection(db,"sugestoes"):F.query(F.collection(db,"sugestoes"),F.where("uid","==",u.uid));
-    let initSug=true;
-    UNSUB_SUG=F.onSnapshot(sugRef,snap=>{
-     SUG_LIST=snap.docs.map(d=>d.data());
-     if(!initSug){
-      snap.docChanges().forEach(ch=>{
-       if(ch.type==="modified"){
-        const sg=ch.doc.data();
-        if(sg.uid===u.uid){const[lbl]=SUG_ST[sg.st]||["Atualizada"];notifyMsg("💡 Sugestão atualizada",`Status: ${lbl}`);}
-       }
-      });
-     }
-     initSug=false;sugRender();
-    },console.error);
-   }catch(e){console.error(e);toast("Erro ao carregar seus dados da nuvem. Verifique sua conexão e recarregue.");}
+   }catch(e){
+    console.error(e);
+    try{S=JSON.parse(lsGet("disc")||"{}");migrateOpt();}catch(e2){S={};}
+    toast("Nuvem indisponível ("+(e.code||e.message||"rede")+"). Tentando reconectar...");
+   }
+   authUI();render();syncAllActive();savePresence();
+   UNSUB_USR=F.onSnapshot(F.doc(db,"users",u.uid),snap=>{
+    if(!snap.exists()||snap.metadata.hasPendingWrites)return;
+    const raw=snap.data().d||"{}";
+    if(loadedCloud&&raw===lsGet("disc"))return;
+    loadedCloud=true;
+    try{S=JSON.parse(raw);migrateOpt();lsSet("disc",raw);authUI();render();syncAllActive();savePresence();}catch(e){}
+   },console.error);
   });
  }catch(e){console.error(e);fb=null;authUI();}
 }
