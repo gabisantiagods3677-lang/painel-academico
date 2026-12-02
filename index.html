@@ -80,6 +80,17 @@ body{padding:0}
 .pcard-ft{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mu)}
 .mdl-bg{position:fixed;inset:0;z-index:74;background:rgba(15,18,24,.55);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:14px}
 .mdl-bg[hidden]{display:none}
+.sug-hd{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sug-hd-ic{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.sug-bd{padding:16px 18px;overflow-y:auto;flex:1}
+.sug-sec{border-top:1px solid var(--bd);margin-top:16px;padding-top:14px}
+.sug-pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.sug-pill{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.sug-pill.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sug-pill .cnt{background:rgba(148,163,184,.25);border-radius:99px;padding:0 6px;font-size:11px}
+.sug-pill.on .cnt{background:rgba(255,255,255,.22);color:#fff}
+.sug-att{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:12px;cursor:pointer}
+.sug-att:hover{border-color:var(--pri);color:var(--pri)}
 .mdl-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 16px 44px rgba(0,0,0,.24)}
 .sug-fab{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:5px 11px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .sug-fab:hover{border-color:var(--pri);color:var(--pri);opacity:1}
@@ -263,7 +274,7 @@ main{max-width:1040px;margin:auto}
 }
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
- <div class="mdl-box" style="max-width:460px" role="dialog" aria-modal="true"><div id="sug-dd"></div></div>
+ <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
 </div>
 <div id="per-mdl" class="mdl-bg" hidden onclick="if(event.target===this)closePerModal()">
  <div class="mdl-box" role="dialog" aria-modal="true"><div id="per-mdl-c"></div></div>
@@ -409,7 +420,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=26,SESSION_TS=Date.now();
+const APP_BUILD=28,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -940,24 +951,91 @@ function impApply(){
 function sideOpen(on){$("side").classList.toggle("on",!!on);$("side-bg").classList.toggle("on",!!on);}
 let CUR_VIEW="inicio",SUG_LIST=[],SUG_TAB="enviar",SUG_FILTER="ativas",SUG_STAGE="todas",UNSUB_SUG=null;
 const SUG_AREAS=[["inicio","Início"],["semestre","Semestre"],["faltas","Faltas"],["avisos","Avisos"],["foruns","Fóruns"],["tcc","TCC"],["mapa","Mapa do curso"],["notas","Disciplinas e notas"],["calc","Calculadora de notas"],["indices","Índices acadêmicos"],["importar","Importar do SIGAA"],["horas","Complementares"],["perfil","Meu perfil"],["ajuda","Ajuda"],["geral","Geral"],["nova","Nova função"]];
-const SUG_ST={pendente:["Pendente","pri"],dev:["Em desenvolvimento","wa"],finalizada:["Finalizada","ok"],desconsiderada:["Desconsiderada","mu"]};
+const SUG_ST={pendente:["Pendente","wa"],analise:["Em análise","pri"],dev:["Em desenvolvimento","pri"],finalizada:["Finalizada","ok"],descartada:["Descartada","mu"],desconsiderada:["Descartada","mu"]};
+const SUG_STAGES=[["pendente","Pendente"],["analise","Em análise"],["dev","Em desenvolvimento"],["finalizada","Finalizada"],["descartada","Descartada"]];
+let SUG_FILES=[],SUG_ADM_ST="pendente",SUG_PASTE_N=0;
+const sugNormSt=st=>st==="desconsiderada"?"descartada":(SUG_ST[st]?st:"pendente");
 function sugToggle(force){
  const bg=$("sug-mdl");if(!bg)return;
  const open=typeof force==="boolean"?force:bg.hidden;
  bg.hidden=!open;
- if(open)sugRender();
+ if(open)sugRender(true);
 }
 function sugItems(){return(fb&&user)?SUG_LIST:(S._sug||(S._sug=[]));}
+function sugCompressImg(file){
+ return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{
+   const max=1100,sc=Math.min(1,max/Math.max(img.width,img.height));
+   const w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+   const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+   cv.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
+   res(cv.toDataURL("image/jpeg",0.78));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Imagem inválida"));};
+  img.src=u;
+ });
+}
+function sugReadRaw(file){
+ return new Promise((res,rej)=>{
+  const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error("Erro ao ler arquivo"));r.readAsDataURL(file);
+ });
+}
+async function sugAddFiles(fileList){
+ const arr=Array.from(fileList||[]);if(!arr.length)return;
+ for(const f of arr){
+  if(SUG_FILES.length>=5){toast("Máximo de 5 arquivos por sugestão.");break;}
+  const isImg=(f.type||"").startsWith("image/");
+  try{
+   let data="";
+   if(isImg)data=await sugCompressImg(f);
+   else{
+    if(f.size>320*1024){toast(`${f.name}: limite de 320 KB para PDF/ZIP.`);continue;}
+    data=await sugReadRaw(f);
+   }
+   const totalBytes=SUG_FILES.reduce((s,x)=>s+(x.data||"").length,0)+data.length;
+   if(totalBytes>780*1024){toast("Tamanho total dos anexos excedeu o limite.");break;}
+   SUG_FILES.push({n:f.name||("anexo-"+(SUG_FILES.length+1)),t:f.type||"",d:data});
+  }catch(e){toast(e.message||"Erro ao anexar arquivo.");}
+ }
+ sugRenderChips();
+}
+function sugPaste(ev){
+ const items=ev.clipboardData&&ev.clipboardData.items;if(!items)return;
+ const imgs=[];
+ for(const it of items){
+  if(it.type&&it.type.startsWith("image/")){
+   const f=it.getAsFile();
+   if(f){SUG_PASTE_N++;imgs.push(new File([f],`colado-${SUG_PASTE_N}.png`,{type:f.type}));}
+  }
+ }
+ if(imgs.length){ev.preventDefault();sugAddFiles(imgs);}
+}
+function sugDelFile(idx){SUG_FILES.splice(idx,1);sugRenderChips();}
+function sugRenderChips(){
+ const el=$("sug-file-chips");if(!el)return;
+ el.innerHTML=SUG_FILES.map((f,i)=>`<span class="sug-att">${f.t.startsWith("image/")?"🖼️":"📎"} ${esc(f.n)} <button type="button" style="background:none;color:var(--mu);padding:0 2px;font-size:13px" onclick="sugDelFile(${i})">×</button></span>`).join("");
+}
+async function sugOpenAtt(id,idx){
+ const x=sugItems().find(i=>i.id===id);if(!x||!x.files||!x.files[idx])return;
+ const f=x.files[idx];
+ try{
+  const blob=await (await fetch(f.d)).blob(),url=URL.createObjectURL(blob);
+  if((f.t||"").startsWith("image/")||f.t==="application/pdf")window.open(url,"_blank");
+  else{const a=document.createElement("a");a.href=url;a.download=f.n||"anexo";a.click();}
+ }catch(e){toast("Não foi possível abrir o anexo.");}
+}
 async function sugSend(){
- const area=$("sug-area").value,txt=($("sug-txt").value||"").trim();
+ const area=$("sug-area")?$("sug-area").value:"geral",txt=($("sug-txt")?$("sug-txt").value:"").trim();
  if(!txt){toast("Escreva sua sugestão antes de enviar.");return;}
- const id="sug"+Date.now(),item={id,area,txt,st:"pendente",reply:"",arch:0,uid:user?user.uid:"local",author:user?fullName():userName(),email:user?user.email||"":"",ts:Date.now()};
+ const id="sug"+Date.now(),files=SUG_FILES.map(f=>({n:f.n,t:f.t,d:f.d}));
+ const item={id,area,txt,files,st:"pendente",reply:"",arch:0,uid:user?user.uid:"local",author:user?fullName():userName(),email:user?user.email||"":"",ts:Date.now()};
  if(fb&&user){
-  try{await fb.F.setDoc(fb.F.doc(fb.db,"sugestoes",id),item);SUG_TAB="minhas";sugRender();toast("Sugestão enviada! Obrigada pela ideia.");}
+  try{await fb.F.setDoc(fb.F.doc(fb.db,"sugestoes",id),item);SUG_FILES=[];if($("sug-txt"))$("sug-txt").value="";sugRenderChips();toast("Sugestão enviada! Obrigada pela colaboração.");}
   catch(e){toast("Erro ao enviar: "+e.message);}
   return;
  }
- (S._sug=S._sug||[]).unshift(item);save();SUG_TAB="minhas";sugRender();toast("Sugestão salva!");
+ (S._sug=S._sug||[]).unshift(item);save();SUG_FILES=[];if($("sug-txt"))$("sug-txt").value="";sugRenderChips();sugRender();toast("Sugestão salva!");
 }
 async function sugSetStage(id,st){
  if(!isAdmin())return;
@@ -974,42 +1052,77 @@ async function sugArch(id,arch){
  if(fb&&user){try{await fb.F.updateDoc(fb.F.doc(fb.db,"sugestoes",id),{arch:arch?1:0});toast(arch?"Sugestão arquivada.":"Sugestão restaurada.");}catch(e){toast("Só quem enviou pode arquivar.");}return;}
  const x=(S._sug||[]).find(i=>i.id===id);if(x){x.arch=arch?1:0;save();sugRender();}
 }
-function sugRender(){
+function sugRender(keepDraft){
  const all=sugItems().slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
- const mine=isAdmin()?all:all.filter(x=>!user||x.uid===user.uid);
- const ativas=mine.filter(x=>!x.arch),arch=mine.filter(x=>x.arch);
+ const mineOnly=all.filter(x=>!user||x.uid===user.uid);
+ const ativasAdmin=all.filter(x=>!x.arch);
  const cnt=$("sug-cnt");
- if(cnt){const pend=isAdmin()?ativas.filter(x=>x.st==="pendente").length:ativas.length;cnt.style.display=pend?"inline-block":"none";cnt.textContent=pend;}
- const bg=$("sug-mdl"),dd=$("sug-dd");if(!bg||!dd||bg.hidden)return;
- let body="";
- if(SUG_TAB==="enviar"){
-  const curArea=SUG_AREAS.some(x=>x[0]===CUR_VIEW)?CUR_VIEW:"geral";
-  body=`<small class="mu">Fica visível só para você e para a administradora.</small>
-  <select id="sug-area" style="width:100%;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px;margin-top:8px">${SUG_AREAS.map(([k,l])=>`<option value="${k}"${k===curArea?" selected":""}>${l}</option>`).join("")}</select>
-  <textarea id="sug-txt" rows="3" placeholder="O que poderia melhorar ou qual função gostaria?" style="width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px;margin-top:6px"></textarea>
-  <button style="width:100%;margin-top:8px" onclick="sugSend()">Enviar sugestão</button>`;
- }else{
-  let list=SUG_FILTER==="arch"?arch:ativas;
-  if(isAdmin()&&SUG_STAGE!=="todas")list=list.filter(x=>x.st===SUG_STAGE);
-  const areaLbl=k=>(SUG_AREAS.find(x=>x[0]===k)||[k,k])[1];
-  const fmtDt=ts=>{if(!ts)return"";const d=new Date(ts);return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;};
-  body=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-   <button class="${SUG_FILTER==="ativas"?"":"o"}" style="padding:4px 9px;font-size:12px" onclick="SUG_FILTER='ativas';sugRender()">Ativas (${ativas.length})</button>
-   <button class="${SUG_FILTER==="arch"?"":"o"}" style="padding:4px 9px;font-size:12px" onclick="SUG_FILTER='arch';sugRender()">Arquivadas (${arch.length})</button>
-   ${isAdmin()?`<select onchange="SUG_STAGE=this.value;sugRender()" style="padding:4px 6px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit;font-size:11.5px"><option value="todas"${SUG_STAGE==="todas"?" selected":""}>Todos</option><option value="pendente"${SUG_STAGE==="pendente"?" selected":""}>Pendente</option><option value="dev"${SUG_STAGE==="dev"?" selected":""}>Em dev</option><option value="finalizada"${SUG_STAGE==="finalizada"?" selected":""}>Finalizada</option><option value="desconsiderada"${SUG_STAGE==="desconsiderada"?" selected":""}>Descons.</option></select>`:""}
-  </div>
-  <div class="sug-dd-list">${list.length?list.map(x=>{
-   const[stLbl,stCls]=SUG_ST[x.st]||["Pendente","pri"],isOwner=!user||x.uid===user.uid;
-   return `<div style="padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
-    <div class="t" style="font-size:11.5px"><span><span class="pend-tag">${esc(areaLbl(x.area))}</span>${isAdmin()&&x.author?`<b>${esc(x.author.split(" ")[0])}</b> · `:""}<span class="mu">${fmtDt(x.ts)}</span></span><span class="b ${stCls}" style="font-size:10.5px">${stLbl}</span></div>
-    <div style="font-size:12.5px;margin:5px 0;white-space:pre-wrap">${esc(x.txt)}</div>
-    ${x.reply&&!isAdmin()?`<div style="font-size:12px;border-left:2px solid var(--pri);padding-left:6px;margin-bottom:4px"><b>Resp.:</b> ${esc(x.reply)}</div>`:""}
-    ${isAdmin()?`<div class="g" style="margin-top:4px"><select onchange="sugSetStage('${x.id}',this.value)" style="padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);font:inherit;font-size:11.5px"><option value="pendente"${x.st==="pendente"?" selected":""}>Pendente</option><option value="dev"${x.st==="dev"?" selected":""}>Em dev.</option><option value="finalizada"${x.st==="finalizada"?" selected":""}>Finalizada</option><option value="desconsiderada"${x.st==="desconsiderada"?" selected":""}>Descons.</option></select><input id="sug-rep-${x.id}" value="${esc(x.reply||"")}" placeholder="Resposta..." style="flex:1;min-width:90px;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);font:inherit;font-size:11.5px"><button class="o" style="padding:3px 7px;font-size:11px" onclick="sugSetReply('${x.id}')">OK</button></div>`:""}
-    ${isOwner?`<div style="text-align:right;margin-top:4px"><button class="o" style="padding:2px 7px;font-size:11px" onclick="sugArch('${x.id}',${x.arch?0:1})">${x.arch?"Desarquivar":"Arquivar"}</button></div>`:""}
-   </div>`;
-  }).join(""):'<small class="mu">Nenhuma sugestão por aqui.</small>'}</div>`;
+ if(cnt){
+  const n=isAdmin()?ativasAdmin.filter(x=>sugNormSt(x.st)==="pendente").length:mineOnly.filter(x=>!x.arch).length;
+  cnt.style.display=n?"inline-block":"none";cnt.textContent=n;
  }
- dd.innerHTML=`<div class="card-hd" style="margin-bottom:8px"><h3 style="margin:0">💡 Sugestões</h3><button class="o" style="padding:3px 9px" onclick="sugToggle(false)">✕</button></div><div class="sug-tabs"><button class="${SUG_TAB==="enviar"?"on":""}" onclick="SUG_TAB='enviar';sugRender()">Enviar</button><button class="${SUG_TAB==="minhas"?"on":""}" onclick="SUG_TAB='minhas';sugRender()">${isAdmin()?"Recebidas":"Minhas"} (${ativas.length})</button></div>${body}`;
+ const bg=$("sug-mdl"),dd=$("sug-dd");if(!bg||!dd||bg.hidden)return;
+ const prevTxt=(!keepDraft&&$("sug-txt"))?$("sug-txt").value:"";
+ const prevArea=(!keepDraft&&$("sug-area"))?$("sug-area").value:"";
+ const curArea=prevArea||(SUG_AREAS.some(x=>x[0]===CUR_VIEW)?CUR_VIEW:"geral");
+ const areaLbl=k=>(SUG_AREAS.find(x=>x[0]===k)||[k,k])[1];
+ const fmtDt=ts=>{if(!ts)return"";const d=new Date(ts);return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
+ const tagId=x=>"#"+String(x.ts||"").slice(-3).padStart(3,"0");
+ const attHTML=x=>(x.files&&x.files.length)?`<div class="g" style="margin-top:6px">${x.files.map((f,i)=>`<button type="button" class="sug-att" onclick="sugOpenAtt('${x.id}',${i})">${(f.t||"").startsWith("image/")?"🖼️":"📎"} ${esc(f.n)}</button>`).join("")}</div>`:"";
+ let admSection="";
+ if(isAdmin()){
+  const counts={};SUG_STAGES.forEach(([k])=>counts[k]=0);
+  ativasAdmin.forEach(x=>{counts[sugNormSt(x.st)]++;});
+  const admList=ativasAdmin.filter(x=>sugNormSt(x.st)===SUG_ADM_ST);
+  const admStLbl=(SUG_STAGES.find(([k])=>k===SUG_ADM_ST)||["","Pendente"])[1];
+  admSection=`<div class="sug-sec">
+   <b style="font-size:13.5px">Sugestões para você tratar</b>
+   <div class="sug-pills">${SUG_STAGES.map(([k,l])=>`<button type="button" class="sug-pill${SUG_ADM_ST===k?" on":""}" onclick="SUG_ADM_ST='${k}';sugRender()">${l} <span class="cnt">${counts[k]}</span></button>`).join("")}</div>
+   ${admList.length?`<div style="display:flex;flex-direction:column;gap:8px">${admList.map(x=>{
+    const st=sugNormSt(x.st),[stLbl,stCls]=SUG_ST[st]||["Pendente","wa"];
+    return `<div style="padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
+     <div class="t" style="font-size:12px"><span><span class="pend-tag">${tagId(x)}</span> <span class="pend-tag">${esc(areaLbl(x.area))}</span> <b>${esc((x.author||"Usuário").split(" ")[0])}</b></span><span class="mu">${fmtDt(x.ts)}</span></div>
+     <div style="font-size:13px;margin:6px 0;white-space:pre-wrap">${esc(x.txt)}</div>
+     ${attHTML(x)}
+     <div class="g" style="margin-top:8px">
+      <select onchange="sugSetStage('${x.id}',this.value)" style="padding:5px 7px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px">${SUG_STAGES.map(([k,l])=>`<option value="${k}"${st===k?" selected":""}>${l}</option>`).join("")}</select>
+      <input id="sug-rep-${x.id}" value="${esc(x.reply||"")}" placeholder="Resposta para o usuário..." style="flex:1;min-width:120px;padding:5px 8px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px">
+      <button type="button" class="o" style="padding:4px 9px;font-size:12px" onclick="sugSetReply('${x.id}')">OK</button>
+     </div>
+    </div>`;
+   }).join("")}</div>`:`<p class="mu" style="font-size:12.5px;margin:4px 0">Nenhuma colaboração em “${admStLbl}”.</p>`}
+  </div>`;
+ }
+ const myAtivas=mineOnly.filter(x=>!x.arch),myArch=mineOnly.filter(x=>x.arch);
+ const myList=SUG_FILTER==="arch"?myArch:myAtivas;
+ const mySection=`<div class="sug-sec">
+  <div class="t" style="margin-bottom:8px"><b style="font-size:13.5px">Minhas colaborações</b><span class="g" style="margin:0"><button type="button" class="${SUG_FILTER==="ativas"?"":"o"}" style="padding:3px 8px;font-size:11.5px" onclick="SUG_FILTER='ativas';sugRender()">Ativas (${myAtivas.length})</button><button type="button" class="${SUG_FILTER==="arch"?"":"o"}" style="padding:3px 8px;font-size:11.5px" onclick="SUG_FILTER='arch';sugRender()">Arquivadas (${myArch.length})</button></span></div>
+  ${myList.length?`<div style="display:flex;flex-direction:column;gap:8px">${myList.map(x=>{
+   const st=sugNormSt(x.st),[stLbl,stCls]=SUG_ST[st]||["Pendente","wa"];
+   return `<div style="padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
+    <div class="t" style="font-size:12px"><span><span class="pend-tag">${tagId(x)}</span> <span class="b ${stCls}" style="font-size:11px">${stLbl}</span></span><span class="g" style="margin:0"><small class="mu">${fmtDt(x.ts)}</small><button type="button" class="o" style="padding:2px 8px;font-size:11.5px" onclick="sugArch('${x.id}',${x.arch?0:1})">${x.arch?"Restaurar":"Arquivar"}</button></span></div>
+    <div style="font-size:13px;margin:6px 0;white-space:pre-wrap">${esc(x.txt)}</div>
+    ${attHTML(x)}
+    ${x.reply?`<div style="font-size:12.5px;border-left:2px solid var(--pri);padding-left:8px;margin-top:6px"><b>Resposta:</b> ${esc(x.reply)}</div>`:""}
+   </div>`;
+  }).join("")}</div>`:`<p class="mu" style="font-size:12.5px;margin:4px 0">${SUG_FILTER==="arch"?"Nenhuma colaboração arquivada.":"Você ainda não enviou colaborações."}</p>`}
+ </div>`;
+ dd.innerHTML=`<div class="sug-hd">
+  <div style="display:flex;align-items:center;gap:10px"><div class="sug-hd-ic">💡</div><div><div style="font-weight:700;font-size:15px">Versão Beta</div><div style="font-size:12px;opacity:.82">Colabore com melhorias no painel</div></div></div>
+  <button type="button" style="background:none;color:#fff;padding:4px 8px;font-size:16px" onclick="sugToggle(false)">✕</button>
+ </div>
+ <div class="sug-bd">
+  <p class="mu" style="margin:0 0 12px;font-size:13px;line-height:1.45">O painel está em constante evolução. Encontrou algo que pode melhorar, um erro ou tem uma ideia? Conte para a gente — sua colaboração ajuda a construir um portal melhor para todos.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px"><label for="sug-txt" style="font-weight:600;font-size:13px">Sua sugestão</label><select id="sug-area" style="padding:4px 8px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px">${SUG_AREAS.map(([k,l])=>`<option value="${k}"${k===curArea?" selected":""}>${l}</option>`).join("")}</select></div>
+  <textarea id="sug-txt" rows="3" onpaste="sugPaste(event)" placeholder="Descreva sua ideia, melhoria ou problema..." style="width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:13.5px;resize:vertical"></textarea>
+  <div class="g" style="margin-top:8px"><input id="sug-files" type="file" multiple accept=".pdf,image/*,.zip" hidden onchange="sugAddFiles(this.files);this.value=''"><button type="button" class="o" style="padding:6px 11px;font-size:12.5px" onclick="$('sug-files').click()">📎 Anexar arquivos</button><small class="mu">PDF, imagem ou zip — até 5 arquivos, ou cole com Ctrl+V.</small></div>
+  <div id="sug-file-chips" class="g" style="margin-top:6px"></div>
+  <button type="button" style="width:100%;margin-top:10px;padding:10px;font-size:13.5px" onclick="sugSend()">Enviar sugestão</button>
+  ${admSection}
+  ${mySection}
+ </div>`;
+ if(prevTxt&&$("sug-txt"))$("sug-txt").value=prevTxt;
+ sugRenderChips();
 }
 const ADMIN_EMAIL="gabisantiagods3677@gmail.com";
 let ROLES={mods:[],perms:{verUsuarios:true,modForum:true}},UNSUB_ROLES=null,UNSUB_USR=null;
@@ -1219,7 +1332,7 @@ async function avDel(id,code){
 function avRender(){const el=$("avv");if(el)el.innerHTML=avCardHTML();}
 function avCardHTML(){
  const allAv=avList(),L=allAv.filter(a=>avDiff(a.d)>=-7),hiddenOld=allAv.length-L.length,due=avDue(),curCodes=new Set(smRows().map(c=>c.c));
- const opts=[...C.filter(c=>!c.x&&curCodes.has(c.c)),...C.filter(c=>!c.x&&!curCodes.has(c.c))].map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("");
+ const curRows=smRows(),opts=curRows.length?curRows.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join(""):'<option value="">Nenhuma disciplina em curso</option>';
  let nBtn="";
  if(typeof Notification!=="undefined"&&location.protocol!=="file:"){
   if(Notification.permission==="granted")nBtn=`<button class="o" onclick="avNotify(true)" title="Testar lembretes de hoje/amanhã">🔔 Notificações ativas</button>`;
