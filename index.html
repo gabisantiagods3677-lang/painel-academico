@@ -245,8 +245,12 @@ main{max-width:1040px;margin:auto}
 .cd{font-size:11px;padding:2px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);margin-right:6px}
 @media(max-width:760px){#smt thead{display:none}#smt,#smt tbody{display:block}
 #smt tr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 10px;border-top:1px solid var(--bd)}#smt tbody tr:first-child{border-top:0}
-#smt td{border:0;padding:0;display:flex;flex-direction:column;gap:2px;min-width:0!important}#smt td::before{content:attr(data-l);font-size:10px;color:var(--mu)}
-#smt td:first-child,#smt tr.ativ td{grid-column:1/-1}#smt td:first-child::before{content:none}#smt td[data-l="Situação"]{grid-column:span 2}#smt input{width:100%}}
+#smt td{border:0;padding:0;display:flex;flex-direction:column;gap:3px;min-width:0!important}#smt td::before{content:attr(data-l);font-size:10px;color:var(--mu)}
+#smt td:first-child,#smt tr.ativ td,#smt td[data-l="Ação"]{grid-column:1/-1}#smt td:first-child::before,#smt td[data-l="Ação"]::before{content:none}
+#smt td[data-l="Situação"]{grid-column:span 3;align-items:flex-start}
+#smt td[data-l="Ação"]{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px}
+#smt td[data-l="Ação"] button{width:auto;min-height:32px;padding:5px 10px}
+#smt input{width:100%;text-align:center;padding:7px 4px}}
 @media(max-width:639px){
  body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
  .hero{padding:15px 14px;border-radius:16px;flex-wrap:nowrap;align-items:center}
@@ -256,6 +260,9 @@ main{max-width:1040px;margin:auto}
  .hero-rt{flex-direction:column;align-items:flex-end;gap:5px;flex:none}
  .hero-badge{padding:4px 8px;font-size:11px}
  .kpis,.sum{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+ #smk{grid-template-columns:repeat(3,1fr)}
+ #smk .card{padding:10px 8px}
+ #smk small{font-size:10.5px;line-height:1.2;display:block}
  .card{padding:12px;border-radius:14px}
  .sum .card>b,.kpis .card>b{font-size:19px}
  .sem-name{font-size:14px;line-height:1.3}
@@ -420,7 +427,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=32,SESSION_TS=Date.now();
+const APP_BUILD=34,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1297,7 +1304,7 @@ function avNotify(manual){
   const kind=is1h?"h1":"d"+df,key=td+"_"+a.id+"_"+kind;
   if(!manual&&sent[key])return;
   const c=C.find(x=>x.c===a.c),tag=is1h?`Falta ${ml} min!`:df===0?"É hoje!":df===1?"Amanhã (1 dia)":"Em 3 dias";
-  try{new Notification(`${tag} · ${c?dName(c):a.c}`,{body:`${a.tp}: ${a.t} (${avFmt(a)})`});sent[key]=1;count++;}catch(e){}
+  notifyMsg(`${tag} · ${c?dName(c):a.c}`,`${a.tp}: ${a.t} (${avFmt(a)})`);sent[key]=1;count++;
  });
  lsSet("av_sent",JSON.stringify(sent));
  if(manual&&!due.length)toast("Notificações ativas! Nenhum lembrete pendente para o intervalo escolhido.");
@@ -1336,9 +1343,9 @@ function avCardHTML(){
  const curRows=smRows(),opts=curRows.length?curRows.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join(""):'<option value="">Nenhuma disciplina em curso</option>';
  let nBtn="";
  if(typeof Notification!=="undefined"&&location.protocol!=="file:"){
-  if(Notification.permission==="granted")nBtn=`<button class="o" onclick="avNotify(true)" title="Testar lembretes de hoje/amanhã">🔔 Notificações ativas</button>`;
-  else if(Notification.permission==="denied")nBtn=`<button class="o" onclick="avNotify(true)">🔕 Bloqueadas</button>`;
-  else nBtn=`<button onclick="avNotify(true)">🔔 Ativar notificações</button>`;
+  if(Notification.permission==="granted")nBtn=`<span class="g" style="margin:0"><button class="o" onclick="testNotif()">🔔 Testar notificação</button><button class="o" onclick="avNotify(true)" title="Verificar lembretes de hoje/amanhã">Ativas ✓</button></span>`;
+  else if(Notification.permission==="denied")nBtn=`<button class="o" onclick="testNotif()">🔕 Bloqueadas</button>`;
+  else nBtn=`<span class="g" style="margin:0"><button onclick="avNotify(true)">🔔 Ativar notificações</button><button class="o" onclick="testNotif()">Testar</button></span>`;
  }
  const alertBox=due.length?`<div class="av-alert"><span><b>Lembrete:</b> ${due.map(a=>{const df=avDiff(a.d),c=C.find(x=>x.c===a.c);return `${df===0?"Hoje":"Amanhã"} — ${esc(a.t)} (${esc(c?dName(c):a.c)})`;}).join(" · ")}</span></div>`:"";
  const rows=L.length?L.map(a=>{
@@ -1690,10 +1697,38 @@ function authUI(){const a=$("auth"),ls=$("login-screen");
  if($("out"))$("out").onclick=()=>{localBypass=false;lsSet("fb_was_in","0");fb.A.signOut(fb.au);};
  if(ls)ls.hidden=!!(user||localBypass);
 }
-function notifyMsg(title,body){
- if(typeof Notification!=="undefined"&&location.protocol!=="file:"&&Notification.permission==="granted"){
-  try{new Notification(title,{body});}catch(e){}
+async function notifyMsg(title,body,isTest){
+ if(typeof Notification==="undefined"||location.protocol==="file:"){
+  if(isTest)toast("Notificações funcionam apenas no link publicado (https://) ou app instalado.");
+  return false;
  }
+ if(Notification.permission!=="granted"){
+  if(isTest)toast("Permissão não concedida. Ative as notificações primeiro.");
+  return false;
+ }
+ const opts={body,icon:"icon-192.png",badge:"icon-192.png",tag:isTest?"teste-painel":undefined};
+ try{
+  if("serviceWorker"in navigator){
+   const reg=await navigator.serviceWorker.getRegistration();
+   if(reg&&reg.showNotification){await reg.showNotification(title,opts);return true;}
+  }
+  new Notification(title,opts);return true;
+ }catch(e){
+  if(isTest)toast("Erro ao notificar: "+(e.message||e));
+  return false;
+ }
+}
+async function testNotif(){
+ if(typeof Notification==="undefined"||location.protocol==="file:"){toast("Notificações não suportadas neste navegador/modo.");return;}
+ if(Notification.permission==="default"){
+  const res=await Notification.requestPermission().catch(()=>"denied");
+  avRender();notifBanner();
+  if(res!=="granted"){toast("Permissão negada no navegador.");return;}
+ }else if(Notification.permission==="denied"){
+  toast("Notificações bloqueadas nas configurações do site/app.");return;
+ }
+ const ok=await notifyMsg("🔔 Notificação de teste","Tudo certo! Os alertas de entregas, avisos e fóruns estão funcionando.",true);
+ if(ok)toast("Notificação de teste enviada!");
 }
 function syncDisc(code){
  if(!fb||!user||UNSUB[code])return;
