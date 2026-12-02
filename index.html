@@ -420,7 +420,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=31,SESSION_TS=Date.now();
+const APP_BUILD=32,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1784,16 +1784,16 @@ async function initFB(){if(!FB.apiKey)return authUI();
    try{
     const r=await F.getDoc(F.doc(db,"users",u.uid));
     loadedCloud=true;
-    if(r.exists()){S=JSON.parse(r.data().d||"{}");migrateOpt();lsSet("disc",JSON.stringify(S));}
+    if(r.exists()){S=JSON.parse(r.data().d||"{}");lsSet("disc",JSON.stringify(S));}
     else{
      let loc={};try{loc=JSON.parse(lsGet("disc")||"{}");}catch(e){}
      const hasLoc=Object.keys(loc).some(k=>!k.startsWith("_"))||(loc._comp&&loc._comp.length);
-     if(hasLoc){S=loc;migrateOpt();save(true);}
+     if(hasLoc){S=loc;save(true);}
      else{S={_cfg:{per:1,extra:0,onbDone:0},_fal:{},_comp:[],_avDone:{}};lsSet("disc",JSON.stringify(S));save();onbOpen(false);}
     }
    }catch(e){
     console.error(e);
-    try{S=JSON.parse(lsGet("disc")||"{}");migrateOpt();}catch(e2){S={};}
+    try{S=JSON.parse(lsGet("disc")||"{}");}catch(e2){S={};}
     toast("Nuvem indisponível ("+(e.code||e.message||"rede")+"). Tentando reconectar...");
    }
    authUI();render();syncAllActive();savePresence();
@@ -1802,7 +1802,7 @@ async function initFB(){if(!FB.apiKey)return authUI();
     const raw=snap.data().d||"{}";
     if(loadedCloud&&raw===lsGet("disc"))return;
     loadedCloud=true;
-    try{S=JSON.parse(raw);migrateOpt();lsSet("disc",raw);authUI();render();syncAllActive();savePresence();}catch(e){}
+    try{S=JSON.parse(raw);lsSet("disc",raw);authUI();render();syncAllActive();savePresence();}catch(e){}
    },console.error);
   });
  }catch(e){console.error(e);fb=null;authUI();}
@@ -1840,7 +1840,7 @@ async function syncNow(){
    const rem=JSON.parse(r.data().d||"{}");
    const remHas=Object.keys(rem).some(k=>!k.startsWith("_"))||(rem._comp&&rem._comp.length);
    const locHas=Object.keys(S).some(k=>!k.startsWith("_"))||(S._comp&&S._comp.length);
-   if(remHas){S=rem;migrateOpt();lsSet("disc",JSON.stringify(S));authUI();render();toast("Dados sincronizados da nuvem!");}
+   if(remHas){S=rem;lsSet("disc",JSON.stringify(S));authUI();render();toast("Dados sincronizados da nuvem!");}
    else if(locHas){save(true);toast("Dados locais enviados para a nuvem!");}
    else toast("Conta vazia na nuvem — importe do SIGAA para preencher.");
   }else{save(true);toast("Dados enviados para a nuvem!");}
