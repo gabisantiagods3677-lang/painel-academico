@@ -66,8 +66,6 @@ body{padding:0}
 .mi svg{width:16px;height:16px;flex:none;opacity:.75}
 .mi.on svg{opacity:1;color:var(--pri)}
 .top-sug{display:flex;justify-content:flex-end;margin-bottom:8px;position:relative}
-#sug-dd{position:absolute;top:calc(100% + 6px);right:0;z-index:55;width:min(380px,calc(100vw - 24px));background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:0 14px 36px rgba(15,23,42,.18)}
-#sug-dd[hidden]{display:none}
 .sug-tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:9px;margin-bottom:10px}
 .sug-tabs button{flex:1;background:none;color:var(--mu);padding:6px 8px;font-size:12.5px;border-radius:7px;font-weight:500}
 .sug-tabs button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -407,7 +405,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=22,SESSION_TS=Date.now();
+const APP_BUILD=23,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
