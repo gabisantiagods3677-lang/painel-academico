@@ -409,7 +409,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=25,SESSION_TS=Date.now();
+const APP_BUILD=26,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1012,7 +1012,7 @@ function sugRender(){
  dd.innerHTML=`<div class="card-hd" style="margin-bottom:8px"><h3 style="margin:0">💡 Sugestões</h3><button class="o" style="padding:3px 9px" onclick="sugToggle(false)">✕</button></div><div class="sug-tabs"><button class="${SUG_TAB==="enviar"?"on":""}" onclick="SUG_TAB='enviar';sugRender()">Enviar</button><button class="${SUG_TAB==="minhas"?"on":""}" onclick="SUG_TAB='minhas';sugRender()">${isAdmin()?"Recebidas":"Minhas"} (${ativas.length})</button></div>${body}`;
 }
 const ADMIN_EMAIL="gabisantiagods3677@gmail.com";
-let ROLES={mods:[],perms:{verUsuarios:true,modForum:true}},UNSUB_ROLES=null;
+let ROLES={mods:[],perms:{verUsuarios:true,modForum:true}},UNSUB_ROLES=null,UNSUB_USR=null;
 const isAdmin=()=>!!(user&&(user.email||"").toLowerCase()===ADMIN_EMAIL);
 const isMod=()=>!!(user&&!isAdmin()&&(ROLES.mods||[]).includes((user.email||"").toLowerCase()));
 const canSeeUsers=()=>isAdmin()||(isMod()&&ROLES.perms?.verUsuarios!==false);
@@ -1096,12 +1096,12 @@ async function perfPhoto(inp){
   const ctx=cv.getContext("2d"),min=Math.min(img.width,img.height),sx=(img.width-min)/2,sy=(img.height-min)/2;
   ctx.drawImage(img,sx,sy,min,min,0,0,sz,sz);URL.revokeObjectURL(url);
   (S._cfg=S._cfg||{}).photo=cv.toDataURL("image/jpeg",0.82);
-  save();savePresence();perfRender();hero();authUI();toast("Foto de perfil atualizada!");
+  save(true);perfRender();hero();authUI();toast("Foto de perfil atualizada!");
  };
  img.onerror=()=>{URL.revokeObjectURL(url);toast("Não foi possível carregar essa imagem.");};
  img.src=url;
 }
-function perfDelPhoto(){if(S._cfg)delete S._cfg.photo;save();savePresence();perfRender();hero();authUI();toast("Foto removida.");}
+function perfDelPhoto(){if(S._cfg)delete S._cfg.photo;save(true);perfRender();hero();authUI();toast("Foto removida.");}
 function perfRender(){
  const el=$("perfv");if(!el)return;
  const g=S._cfg||{};
@@ -1399,8 +1399,8 @@ function savePresence(){
  });
  PREV_ON=curSet;
 }
-function save(){lsSet("disc",JSON.stringify(S));
- if(fb&&user){clearTimeout(tm);tm=setTimeout(()=>{fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{d:JSON.stringify(S)}).catch(console.error);savePresence();},700);}}
+function save(now){const raw=JSON.stringify(S);lsSet("disc",raw);
+ if(fb&&user){clearTimeout(tm);const push=()=>{fb.F.setDoc(fb.F.doc(fb.db,"users",user.uid),{d:raw}).catch(console.error);savePresence();};if(now)push();else tm=setTimeout(push,700);}}
 async function saveRoles(){
  if(!fb||!isAdmin())return;
  try{await fb.F.setDoc(fb.F.doc(fb.db,"config","roles"),ROLES);}catch(e){toast("Erro ao salvar permissões: "+e.message);}
@@ -1631,12 +1631,19 @@ async function initFB(){if(!FB.apiKey)return authUI();
    if(UNSUB_ADM){UNSUB_ADM();UNSUB_ADM=null;ADMIN_LIST=[];}
    if(UNSUB_ROLES){UNSUB_ROLES();UNSUB_ROLES=null;ROLES={mods:[],perms:{verUsuarios:true,modForum:true}};}
    if(UNSUB_SUG){UNSUB_SUG();UNSUB_SUG=null;SUG_LIST=[];}
+   if(UNSUB_USR){UNSUB_USR();UNSUB_USR=null;}
    menu();authUI();stopSync();
    if(!u){S=JSON.parse(lsGet("disc")||"{}");render();return;}
    try{const r=await F.getDoc(F.doc(db,"users",u.uid));
     if(r.exists()){S=JSON.parse(r.data().d||"{}");migrateOpt();lsSet("disc",JSON.stringify(S));}
     else{S={_cfg:{per:1,extra:0,onbDone:0},_fal:{},_comp:[],_avDone:{}};lsSet("disc",JSON.stringify(S));save();onbOpen(false);}
     authUI();render();syncAllActive();savePresence();
+    UNSUB_USR=F.onSnapshot(F.doc(db,"users",u.uid),snap=>{
+     if(!snap.exists()||snap.metadata.hasPendingWrites)return;
+     const raw=snap.data().d||"{}";
+     if(raw===lsGet("disc"))return;
+     try{S=JSON.parse(raw);migrateOpt();lsSet("disc",raw);authUI();render();}catch(e){}
+    },console.error);
     const syncAdm=()=>{
      menu();
      if(canSeeUsers()&&!UNSUB_ADM){
