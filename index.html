@@ -446,7 +446,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=37,SESSION_TS=Date.now();
+const APP_BUILD=38,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -652,7 +652,7 @@ function forRender(){
  const avHTML=avs.length?avs.map(a=>{
   const df=avDiff(a.d),isUrg=!a.ok&&df>=0&&df<=3,icCls=a.ok?"ok":df<0?"past":isUrg?"urg":"info",icTxt=a.ok?"✓":isUrg?"!":"i";
   const rel=df===0?'<small class="no">(Hoje!)</small>':df===1?'<small class="no">(Amanhã · 1 dia)</small>':df<=3&&df>1?`<small class="no">(${df} dias)</small>`:df>3?`<small class="mu">(${df} dias)</small>`:'<small class="mu">(Passou)</small>';
-  return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}"><span class="av-ic ${icCls}">${icTxt}</span><div class="av-main"><div class="av-dt">${avFmt(a)} ${rel}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div><div class="av-act"><button class="o" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${isAtivo&&(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" onclick="avDel('${a.id}','${c.c}')">×</button>`:""}</div></div>`;
+  return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}"><span class="av-ic ${icCls}">${icTxt}</span><div class="av-main"><div class="av-dt">${avFmt(a)} ${rel}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div><div class="av-act"><a class="o" href="${avCalUrl(a)}" target="_blank" rel="noopener" title="Salvar no Google Agenda" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-size:12px">📅</a><button class="o" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${isAtivo&&(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" onclick="avDel('${a.id}','${c.c}')">×</button>`:""}</div></div>`;
  }).join(""):'<p class="mu" style="margin:4px 0 0;font-size:13px">Nenhum aviso ou atividade cadastrada para esta disciplina.</p>';
  const postsHTML=posts.length?posts.map(p=>`<div class="for-post">
   <div class="for-post-hd"><span>${p.author?`<b>${esc(p.author)}</b> · `:""}${esc(p.dt)}</span>${isAtivo&&(!fb||!user||p.uid===user.uid||canModForum())?`<button class="o" style="padding:1px 7px" onclick="forDel('${c.c}','${p.id}')">×</button>`:""}</div>
@@ -1505,6 +1505,25 @@ function avList(){
 }
 function avDiff(dStr){const[y,m,d]=dStr.split("-").map(Number),dt=new Date(y,m-1,d),now=new Date(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((dt-td)/86400000);}
 function avFmt(a){const[y,m,d]=a.d.split("-");return `${d}/${m}/${y}${a.h?" "+a.h:""}`;}
+function avCalUrl(a){
+ const c=C.find(x=>x.c===a.c),name=c?dName(c):a.c;
+ const title=`${a.tp}: ${a.t} (${name})`;
+ const ds=a.d.replace(/-/g,"");
+ let dates="";
+ if(a.h&&/^\d{2}:\d{2}$/.test(a.h)){
+  const[hh,mm]=a.h.split(":").map(Number);
+  const start=ds+"T"+String(hh).padStart(2,"0")+String(mm).padStart(2,"0")+"00";
+  const endDt=new Date(a.d+"T"+a.h+":00");endDt.setMinutes(endDt.getMinutes()+60);
+  const pad=n=>String(n).padStart(2,"0");
+  const end=`${endDt.getFullYear()}${pad(endDt.getMonth()+1)}${pad(endDt.getDate())}T${pad(endDt.getHours())}${pad(endDt.getMinutes())}00`;
+  dates=start+"/"+end;
+ }else{
+  const dt=new Date(a.d+"T12:00:00");dt.setDate(dt.getDate()+1);
+  const pad=n=>String(n).padStart(2,"0");
+  dates=ds+"/"+`${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}`;
+ }
+ return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&details=${encodeURIComponent("Painel Acadêmico · "+name)}`;
+}
 function avFreq(){return Object.assign({d3:false,d1:true,d0:true,h1:true},(S._cfg&&S._cfg.avFreq)||{});}
 function avSetFreq(k,v){const f=avFreq();f[k]=!!v;(S._cfg=S._cfg||{}).avFreq=f;save();avRender();dash();}
 function avMinLeft(a){if(!a.h)return null;const[y,m,d]=a.d.split("-").map(Number),[hh,mm]=a.h.split(":").map(Number);return Math.round((new Date(y,m-1,d,hh,mm)-new Date())/60000);}
@@ -1591,7 +1610,7 @@ function avCardHTML(){
   return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}">
    <span class="av-ic ${icCls}">${icTxt}</span>
    <div class="av-main"><div class="av-dt">${avFmt(a)} ${df>=0||a.ok?rel:'<small class="mu">(Passou)</small>'}</div><div><div class="av-disc">${esc(name)}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div></div>
-   <div class="av-act"><button class="o" title="${a.ok?"Reabrir":"Marcar como entregue"}" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" title="Remover" onclick="avDel('${a.id}','${a.c}')">×</button>`:""}</div>
+   <div class="av-act"><a class="o" href="${avCalUrl(a)}" target="_blank" rel="noopener" title="Salvar no Google Agenda" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-size:12px">📅</a><button class="o" title="${a.ok?"Reabrir":"Marcar como entregue"}" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" title="Remover" onclick="avDel('${a.id}','${a.c}')">×</button>`:""}</div>
   </div>`;
  }).join(""):'<p class="mu" style="margin:6px 0 0">Nenhuma entrega cadastrada.</p>';
  return `<div class="card" id="av-card" style="margin-bottom:14px">
@@ -1966,7 +1985,7 @@ async function testNotif(){
  }else if(Notification.permission==="denied"){
   toast("Notificações bloqueadas nas configurações do site/app.");return;
  }
- const ok=await notifyMsg("🔔 Notificação de teste","Tudo certo! Os alertas de entregas, avisos e fóruns estão funcionando.",true);
+ lsSet("av_muted","0");const ok=await notifyMsg("🔔 Notificação de teste","Tudo certo! Os alertas de entregas, avisos e fóruns estão funcionando.",true);
  if(ok)toast("Notificação de teste enviada!");
 }
 function syncDisc(code){
@@ -1987,7 +2006,7 @@ function syncDisc(code){
    }
   });
   lsSet(seenKey,String(Math.max(maxTs,Date.now())));
-  initAv=false;avRender();dash();forRender();
+  initAv=false;avRender();dash();forRender();avNotify(false);
  },console.error);
  const u2=F.onSnapshot(F.collection(db,"disciplinas",code,"forum"),snap=>{
   SHARED_FOR[code]=snap.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0));
@@ -2108,7 +2127,7 @@ async function checkUpdate(){
 menu();render();notifBanner();fbReady=initFB();setTimeout(()=>avNotify(false),800);setInterval(()=>avNotify(false),60000);setTimeout(checkUpdate,2500);
 try{$("tb").value=lsGet("theme")||"auto"}catch(e){}
 try{show(location.hash.slice(1));addEventListener("hashchange",()=>show(location.hash.slice(1)))}catch(e){}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&fb&&user)savePresence();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(fb&&user)savePresence();avNotify(false);}});
 setInterval(()=>{if(!document.hidden&&fb&&user)savePresence();if(CUR_VIEW==="admin"&&typeof admRender==="function")admRender();},120000);
 async function syncNow(){
  if(!fb||!user){toast("Entre com sua conta Google primeiro.");return;}
