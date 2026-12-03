@@ -442,11 +442,12 @@ main{max-width:1040px;margin:auto}
 </div>
 <div class="g" style="margin-top:0"><label style="cursor:pointer;border:1px dashed var(--bd);padding:6px 10px;border-radius:8px;background:var(--card)">📎 Certificado (PDF ou imagem)<input id="hc-cert" type="file" accept=".pdf,image/*" style="margin-left:6px;max-width:210px;font-size:12px"></label><button onclick="addC()">+ Adicionar atividade</button></div>
 <p class="mu" style="font-size:12px">Informe a carga horária que vale (não a do certificado). O curso exige 160h; confira os limites por categoria com a coordenação.</p></div></section>
+<section class="view" id="v-guia"><h2>Guia UFRN · Calendário e Regulamento</h2><div id="guiav"></div></section>
 <section class="view" id="v-ajuda"><h2>Ajuda e dúvidas frequentes</h2><div id="ajudav"></div></section>
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=39,SESSION_TS=Date.now();
+const APP_BUILD=40,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -550,7 +551,7 @@ function map(){let h="";
   h+="</div></div>";}
  $("mapv").innerHTML=h;}
 function setTheme(t){const r=document.documentElement;if(t=="light"||t=="dark")r.dataset.theme=t;else r.removeAttribute("data-theme");lsSet("theme",t)}
-const V=["inicio","semestre","faltas","avisos","foruns","tcc","mapa","notas","calc","importar","perfil","ajuda","admin","horas","indices"];
+const V=["inicio","semestre","faltas","avisos","foruns","tcc","mapa","notas","calc","importar","guia","perfil","ajuda","admin","horas","indices"];
 const ICO={
  inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
  semestre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
@@ -564,6 +565,7 @@ const ICO={
  calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/></svg>',
  indices:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
  importar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+ guia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
  perfil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
  ajuda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
@@ -571,7 +573,7 @@ const ICO={
 const G=[
  ["grp-p","","Principal",[["inicio","","Início"],["semestre","","Semestre"],["faltas","","Faltas"],["avisos","","Avisos"],["foruns","","Fóruns"]]],
  ["grp-c","","Meu Curso",[["mapa","","Mapa do curso"],["notas","","Disciplinas e notas"],["horas","","Complementares"],["tcc","","TCC"]]],
- ["grp-f","","Ferramentas",[["calc","","Calculadora de notas"],["indices","","Índices acadêmicos"],["importar","","Importar do SIGAA"]]],
+ ["grp-f","","Ferramentas",[["calc","","Calculadora de notas"],["indices","","Índices acadêmicos"],["importar","","Importar do SIGAA"],["guia","","Guia UFRN"]]],
  ["grp-u","","Conta",[["perfil","","Meu perfil"],["ajuda","","Ajuda"]]]
 ];
 let forCur="",forArchOpen=false,forLinks=[];
@@ -1017,7 +1019,7 @@ function impApply(){
 }
 function sideOpen(on){$("side").classList.toggle("on",!!on);$("side-bg").classList.toggle("on",!!on);}
 let CUR_VIEW="inicio",SUG_LIST=[],SUG_TAB="enviar",SUG_FILTER="ativas",SUG_STAGE="todas",UNSUB_SUG=null;
-const SUG_AREAS=[["inicio","Início"],["semestre","Semestre"],["faltas","Faltas"],["avisos","Avisos"],["foruns","Fóruns"],["tcc","TCC"],["mapa","Mapa do curso"],["notas","Disciplinas e notas"],["calc","Calculadora de notas"],["indices","Índices acadêmicos"],["importar","Importar do SIGAA"],["horas","Complementares"],["perfil","Meu perfil"],["ajuda","Ajuda"],["geral","Geral"],["nova","Nova função"]];
+const SUG_AREAS=[["inicio","Início"],["semestre","Semestre"],["faltas","Faltas"],["avisos","Avisos"],["foruns","Fóruns"],["tcc","TCC"],["mapa","Mapa do curso"],["notas","Disciplinas e notas"],["calc","Calculadora de notas"],["indices","Índices acadêmicos"],["importar","Importar do SIGAA"],["horas","Complementares"],["perfil","Meu perfil"],["guia","Guia UFRN"],["ajuda","Ajuda"],["geral","Geral"],["nova","Nova função"]];
 const SUG_ST={pendente:["Pendente","wa"],analise:["Em análise","pri"],dev:["Em desenvolvimento","pri"],finalizada:["Finalizada","ok"],descartada:["Descartada","mu"],desconsiderada:["Descartada","mu"]};
 const SUG_STAGES=[["pendente","Pendente"],["analise","Em análise"],["dev","Em desenvolvimento"],["finalizada","Finalizada"],["descartada","Descartada"]];
 let SUG_FILES=[],SUG_ADM_ST="pendente",SUG_PASTE_N=0;
@@ -1201,7 +1203,7 @@ function menu(){$("menu").innerHTML=G.map(([id,ic,lb,it])=>{const extra=(id==="g
 function go2(v){sideOpen(false);try{location.hash=v}catch(e){}show(v);}
 function show(v){if(!V.includes(v))v="inicio";CUR_VIEW=v;V.forEach(x=>$("v-"+x).classList.toggle("on",x==v));
  document.querySelectorAll("#menu .mi").forEach(b=>b.classList.toggle("on",b.id==="m-"+v));
- sideOpen(false);window.scrollTo(0,0);if(v=="calc")ccInit();if(v=="avisos")avRender();if(v=="foruns")forRender();if(v=="tcc")tccRender();if(v=="perfil")perfRender();if(v=="ajuda")ajudaRender();if(v=="admin")admRender();}
+ sideOpen(false);window.scrollTo(0,0);if(v=="calc")ccInit();if(v=="avisos")avRender();if(v=="foruns")forRender();if(v=="tcc")tccRender();if(v=="perfil")perfRender();if(v=="guia")guiaRender();if(v=="ajuda")ajudaRender();if(v=="admin")admRender();}
 function hoje(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fal(code){const F=S._fal||(S._fal={});return F[code]||(F[code]={t:0,l:[]})}
 function falLim(c){return Math.floor(c.h*1.2*.25)}
@@ -1910,6 +1912,146 @@ const FAQ_ITEMS=[
  {q:"Como enviar uma sugestão ou relatar um problema?",a:"Clique no botão 💡 Sugestões no canto superior direito da tela. Você acompanha o andamento (Pendente, Em desenvolvimento ou Finalizada) na aba Minhas.",tags:"sugestao ideia problema bug erro feedback"}
 ];
 const normTxt=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let GUIA_TAB="cal",CAL_FILTER="prox",REG_CAT="todas";
+const UFRN_CAL_DEF={
+ titulo:"Calendário Universitário 2026/2027",
+ res:"Res. 074/2025-CONSAD · Res. 129/2025-CONSEPE",
+ periods:[
+  {sem:"2026.2",ini:"10/08/26",fim:"19/12/26",con:"23/12/26",rec:"Recesso: 28/12/26 a 19/02/27 (8 sem.)"},
+  {sem:"2027.1",ini:"22/02/27",fim:"03/07/27",con:"10/07/27",rec:"Recesso: 12/07/27 a 30/07/27 (3 sem.)"},
+  {sem:"2027.2",ini:"02/08/27",fim:"11/12/27",con:"18/12/27",rec:""}
+ ],
+ events:[
+  {iso:"2026-10-30",dt:"30/10/2026",cat:"prazos",t:"Último dia para solicitar suspensão de curso (2026.2)"},
+  {iso:"2026-11-02",dt:"02/11/2026",cat:"feriados",t:"Dia de Finados – Feriado Nacional"},
+  {iso:"2026-11-09",dt:"09 a 20/11/2026",cat:"matricula",t:"Sugestão pelos alunos de turmas para o período de férias"},
+  {iso:"2026-11-15",dt:"15/11/2026",cat:"feriados",t:"Proclamação da República – Feriado Nacional"},
+  {iso:"2026-11-20",dt:"20/11/2026",cat:"feriados",t:"Dia Nacional da Consciência Negra – Feriado Nacional"},
+  {iso:"2026-11-21",dt:"21/11/2026",cat:"feriados",t:"Nossa Senhora da Apresentação – Feriado Municipal em Natal"},
+  {iso:"2026-11-27",dt:"27/11/2026",cat:"tcc",t:"Último dia para matrícula em TCC, Complementares e Estágio (2026.2)"},
+  {iso:"2026-11-30",dt:"30/11/2026",cat:"prazos",t:"Início do período de consolidação das turmas 2026.2"},
+  {iso:"2026-12-04",dt:"04/12/2026",cat:"prazos",t:"Desligamento por abandono de curso (sem matrícula em 2026.2)"},
+  {iso:"2026-12-15",dt:"15/12/2026",cat:"tcc",t:"Último dia para depósito do TCC finalizado em 2026.2 no Repositório"},
+  {iso:"2026-12-19",dt:"19/12/2026",cat:"prazos",t:"TÉRMINO DO PERÍODO LETIVO 2026.2 e consolidação parcial"},
+  {iso:"2026-12-21",dt:"21 a 29/12/2026",cat:"matricula",t:"Solicitação de matrícula no SIGAA para o período de férias"},
+  {iso:"2026-12-23",dt:"23/12/2026",cat:"prazos",t:"Último dia para consolidação final 2026.2 e registro de TCC/ACC/Estágio"},
+  {iso:"2026-12-25",dt:"25/12/2026",cat:"feriados",t:"Natal – Feriado Nacional (recesso de fim de ano após 28/12)"},
+  {iso:"2027-01-01",dt:"01/01/2027",cat:"feriados",t:"Confraternização Universal – Feriado Nacional"},
+  {iso:"2027-01-06",dt:"06/01/2027",cat:"feriados",t:"Dia de Santos Reis – Feriado Municipal em Natal"},
+  {iso:"2027-01-07",dt:"07 e 08/01/2027",cat:"matricula",t:"Matrícula extraordinária para o período de férias"},
+  {iso:"2027-01-11",dt:"11/01/2027",cat:"prazos",t:"Início do período letivo especial de férias"},
+  {iso:"2027-01-11",dt:"11 a 18/01/2027",cat:"matricula",t:"Solicitação de matrícula 2027.1 pelos alunos regulares no SIGAA"},
+  {iso:"2027-01-12",dt:"12/01 a 05/03/2027",cat:"tcc",t:"Sessões solenes de colação de grau dos concluintes de 2026.2"},
+  {iso:"2027-01-25",dt:"25 a 27/01/2027",cat:"matricula",t:"Processamento da matrícula 2027.1 dos alunos regulares"},
+  {iso:"2027-02-06",dt:"06/02/2027",cat:"prazos",t:"Término do período letivo especial de férias (consolidação até 13/02)"},
+  {iso:"2027-02-08",dt:"08 a 10/02/2027",cat:"feriados",t:"Carnaval e Quarta de Cinzas – Suspensão das atividades acadêmicas"},
+  {iso:"2027-02-22",dt:"22/02/2027",cat:"prazos",t:"INÍCIO DO PERÍODO LETIVO 2027.1 (e início do prazo de suspensão)"}
+ ]
+};
+const REG_ITEMS=[
+ {cat:"notas",art:"Arts. 113–117",t:"Aprovação direta e 4ª prova (Reposição)",d:"Aprova direto com média parcial ≥ 6,0 e nenhuma unidade < 4,0. Quem tem frequência ≥ 75% e média parcial ≥ 3,0 tem direito à reposição, que substitui a menor unidade (não pode fazer quem já passou direto nem quem faltou à reposição). Após a reposição, aprova com média final ≥ 5,0 e nota ≥ 4,0 na reposição."},
+ {cat:"notas",art:"Arts. 105–106, 118–119",t:"Prazos de divulgação de notas e anulação",d:"O docente deve lançar a nota da unidade no SIGAA até 1 dia útil antes da 1ª avaliação da unidade seguinte (se descumprir, cabe pedido de anulação em até 3 dias úteis). A reposição só pode ocorrer no mínimo 3 dias letivos após divulgação da média parcial e frequência (pedido de anulação em até 1 dia útil)."},
+ {cat:"notas",art:"Arts. 107 e 121",t:"Revisão de nota ou de frequência",d:"É possível solicitar revisão fundamentada na coordenação do curso em até 3 dias úteis após a vista da prova corrigida (ou do registro de frequência). Uma banca de 3 docentes da área analisa o pedido."},
+ {cat:"faltas",art:"Arts. 108–110, 120",t:"Frequência mínima (75%) e abono de faltas",d:"É obrigatório cumprir no mínimo 75% de frequência da carga horária presencial. Não existe abono comum de faltas (Art. 110); ausências justificadas seguem as regras de compensação/exercícios específicos previstos em lei."},
+ {cat:"faltas",art:"Arts. 112, 273–278",t:"Regime de Exercícios Específicos e guarda religiosa",d:"Compensa ausência às aulas presenciais mediante plano de estudos (mas não dispensa provas, feitas em até 30 dias após o retorno): gestante ou adotante (120 dias), pai (5 dias), incapacidade física/psíquica > 5 dias com atestado, participante de congresso/competição oficial (pedir 5 dias antes). Por motivo religioso (Art. 112), há prova substitutiva ou trabalho alternativo."},
+ {cat:"matricula",art:"Arts. 207, 215, 220–222",t:"Matrícula, limite de horas e prioridade",d:"O limite máximo semestral é de até 600h. Ordem de prioridade nas vagas: 1º nivelado; 2º pré-concluinte (> 90% integralizado, sem contar ACC); 3º não nivelado (atrasado) e optativas; 4º adiantando; 5º demais. Desempate pelo IEA. Na matrícula extraordinária não há prioridade nem exclusão de turmas."},
+ {cat:"matricula",art:"Arts. 224–226",t:"Trancamento de disciplina",d:"Só pode ser pedido até o cumprimento de 1/3 da carga horária da disciplina, apenas 1 única vez no mesmo componente, e só é efetivado 2 dias após a solicitação (dá para desistir nesse prazo). Atividades que não formam turma não podem ser trancadas."},
+ {cat:"matricula",art:"Arts. 87–88, 199–204",t:"Flexibilização de pré-requisito e Turma Específica",d:"Flexibilização permite cursar matéria com pré-requisito pendente no mesmo semestre (se já cursou o pré-requisito com assiduidade e nota ≠ 0, ou se faltar só essa matéria para concluir, máx. 1 por semestre). Turma específica (máx. 4 vagas) exige ≥ 75% do curso concluído, componente obrigatório e limite de 2 por semestre / 4 no curso."},
+ {cat:"vinculo",art:"Arts. 280–283",t:"Suspensão de curso (trancamento do semestre)",d:"Mantém o vínculo por até 4 períodos letivos (consecutivos ou não). Deve ser pedida em até 12 semanas do início do período, sem pendências na biblioteca, e efetiva em 5 dias. Não pode no 1º período, salvo motivo de saúde ou serviço militar."},
+ {cat:"vinculo",art:"Arts. 286–292",t:"Regime de Acompanhamento Acadêmico (RAA)",d:"Entra em RAA quem tiver: 2+ reprovações na mesma obrigatória, menos de 50% de aprovação no semestre anterior ou menos de 40% até a metade da duração padrão. A matrícula passa por orientação acadêmica e dá bônus de +50% no IEA para recuperar as obrigatórias prioritárias."},
+ {cat:"vinculo",art:"Arts. 294–302",t:"Cancelamento de vínculo (Abandono, Prazo e Desempenho)",d:"Ocorre por: não efetivar matrícula; 2 períodos seguidos sem integralizar carga horária; não concluir até o prazo máximo (prorrogável por até 2 semestres, Art. 300); ou ter menos de 40% integralizado ao fim da duração padrão (Art. 302)."},
+ {cat:"tcc",art:"Arts. 35, 62–83 · Contábeis 2025",t:"TCC, Estágio, Extensão e Aproveitamento",d:"TCC em Contábeis exige todas as obrigatórias concluídas (depósito no Repositório é obrigatório para colar grau). Estágio obrigatório exige 100% da CH; não obrigatório exige compatibilidade de horário. Extensão integra 10% do currículo (não impeditivo salvo se em obrigatória). Aproveitamento vale para disciplinas cursadas nos últimos 15 anos com ≥ 75% do conteúdo (Arts. 248–250)."}
+];
+function curUfrnCal(){return (ROLES&&ROLES.ufrnCal&&ROLES.ufrnCal.events&&ROLES.ufrnCal.events.length)?ROLES.ufrnCal:UFRN_CAL_DEF;}
+function guiaRender(){
+ const el=$("guiav");if(!el)return;
+ const cal=curUfrnCal();
+ const pct=integralPct(),obg=C.filter(c=>c.s<=8),obgDone=obg.filter(c=>calc(c).k==="ok").length;
+ const tabs=`<div class="sug-tabs" style="max-width:360px;margin-bottom:12px">
+  <button class="${GUIA_TAB==="cal"?"on":""}" onclick="GUIA_TAB='cal';guiaRender()">📅 Calendário UFRN</button>
+  <button class="${GUIA_TAB==="reg"?"on":""}" onclick="GUIA_TAB='reg';guiaRender()">📜 Regulamento</button>
+ </div>`;
+ if(GUIA_TAB==="cal"){
+  const perCards=`<div class="sum" style="margin-bottom:12px">${(cal.periods||[]).map(p=>`<div class="card"><small>Período ${esc(p.sem)}</small><b style="font-size:15px">${esc(p.ini)} a ${esc(p.fim)}</b><span class="kpi-sub">Consolidação: ${esc(p.con)}${p.rec?` · ${esc(p.rec)}`:""}</span></div>`).join("")}</div>`;
+  const admBox=isAdmin()?`<div class="card" style="margin-bottom:12px"><div class="t" style="flex-wrap:wrap;gap:8px"><div><b>Atualizar Calendário Anual (Admin)</b><br><small class="mu">Envie o PDF do novo Calendário Universitário da UFRN para atualizar para todos.</small></div><span class="g" style="margin:0"><input id="cal-pdf-in" type="file" accept=".pdf" hidden onchange="calUploadPDF(this.files[0]);this.value=''"><button type="button" onclick="$('cal-pdf-in').click()">📥 Enviar PDF</button>${ROLES&&ROLES.ufrnCal?`<button type="button" class="o" onclick="calReset()">Restaurar 2026/27</button>`:""}</span></div></div>`:"";
+  el.innerHTML=tabs+perCards+admBox+`<div class="card" style="margin-bottom:12px">
+   <div class="card-hd" style="margin-bottom:8px"><div><h3 style="margin:0">${esc(cal.titulo||"Calendário UFRN")}</h3><small class="mu">${esc(cal.res||"")}</small></div></div>
+   <div class="g" style="margin:0 0 8px"><input id="cal-q" type="search" placeholder="Buscar data ou evento (ex.: matrícula, TCC, feriado, recesso...)" oninput="calFilter(this.value)" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px"></div>
+   <div class="sug-pills" id="cal-pills"></div>
+  </div><div id="cal-list"></div>`;
+  calFilter("");
+ }else{
+  const marcos=`<div class="card" style="margin-bottom:12px">
+   <div class="card-hd" style="margin-bottom:6px"><div><h3 style="margin:0">Seus marcos no regulamento</h3><small class="mu">Integralização atual: <b>${pct}%</b> · Obrigatórias: <b>${obgDone}/${obg.length}</b></small></div></div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px">
+    <span class="b ${pct>=75?"ok":"mu"}">${pct>=75?"✓":"•"} Turma específica (≥ 75% · Art. 200)</span>
+    <span class="b ${pct>90?"ok":"mu"}">${pct>90?"✓":"•"} Pré-concluinte (> 90% · Art. 215)</span>
+    <span class="b ${obgDone>=obg.length?"ok":"mu"}">${obgDone>=obg.length?"✓":"•"} TCC Contábeis (${obgDone}/${obg.length} obrig.)</span>
+   </div>
+  </div>`;
+  el.innerHTML=tabs+marcos+`<div class="card" style="margin-bottom:12px">
+   <div class="g" style="margin:0 0 8px"><input id="reg-q" type="search" placeholder="Buscar regra por palavra-chave (ex.: reposição, falta, atestado, trancamento, RAA...)" oninput="regFilter(this.value)" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px"></div>
+   <div class="sug-pills" id="reg-pills"></div>
+  </div><div id="reg-list"></div>`;
+  regFilter("");
+ }
+}
+function calFilter(raw){
+ const box=$("cal-list"),pills=$("cal-pills"),cal=curUfrnCal(),td=hoje();
+ if(!box)return;
+ const cats=[["prox","Próximas datas"],["todos","Todos"],["matricula","Matrícula"],["prazos","Prazos"],["tcc","TCC / Colação"],["feriados","Feriados / Recesso"]];
+ if(pills)pills.innerHTML=cats.map(([k,l])=>`<button type="button" class="sug-pill${CAL_FILTER===k?" on":""}" onclick="CAL_FILTER='${k}';calFilter($('cal-q')?$('cal-q').value:'')">${l}</button>`).join("");
+ const q=normTxt((raw!=null?raw:($("cal-q")?$("cal-q").value:"")).trim()),terms=q?q.split(/\s+/):[];
+ let list=(cal.events||[]).slice().sort((a,b)=>(a.iso||"").localeCompare(b.iso||""));
+ if(CAL_FILTER==="prox")list=list.filter(x=>(x.iso||"")>=td);
+ else if(CAL_FILTER!=="todos")list=list.filter(x=>x.cat===CAL_FILTER);
+ if(terms.length)list=list.filter(x=>{const hay=normTxt(x.dt+" "+x.t+" "+x.cat);return terms.every(t=>hay.includes(t));});
+ const catLbl={matricula:"Matrícula",prazos:"Prazo",tcc:"TCC / Colação",feriados:"Feriado"};
+ const catCls={matricula:"pri",prazos:"wa",tcc:"ok",feriados:"mu"};
+ box.innerHTML=list.length?`<div class="card"><div style="display:flex;flex-direction:column;gap:8px">${list.map(x=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--bd)"><div><b style="font-size:13px;color:var(--pri)">${esc(x.dt)}</b><div style="font-size:13px;margin-top:2px">${esc(x.t)}</div></div><span class="b ${catCls[x.cat]||"mu"}" style="flex-shrink:0">${catLbl[x.cat]||x.cat}</span></div>`).join("")}</div></div>`:`<div class="card"><p class="mu" style="margin:0">Nenhum evento encontrado para este filtro.</p></div>`;
+}
+function regFilter(raw){
+ const box=$("reg-list"),pills=$("reg-pills");
+ if(!box)return;
+ const cats=[["todas","Todas"],["notas","Notas e 4ª prova"],["faltas","Faltas e atestados"],["matricula","Matrícula e trancamento"],["vinculo","Suspensão e RAA"],["tcc","TCC, Estágio e Extensão"]];
+ if(pills)pills.innerHTML=cats.map(([k,l])=>`<button type="button" class="sug-pill${REG_CAT===k?" on":""}" onclick="REG_CAT='${k}';regFilter($('reg-q')?$('reg-q').value:'')">${l}</button>`).join("");
+ const q=normTxt((raw!=null?raw:($("reg-q")?$("reg-q").value:"")).trim()),terms=q?q.split(/\s+/):[];
+ let list=REG_CAT==="todas"?REG_ITEMS:REG_ITEMS.filter(x=>x.cat===REG_CAT);
+ if(terms.length)list=list.filter(x=>{const hay=normTxt(x.t+" "+x.d+" "+x.art);return terms.every(t=>hay.includes(t));});
+ box.innerHTML=list.length?list.map(x=>`<details class="card" style="margin-bottom:8px;cursor:pointer"${terms.length?" open":""}><summary style="font-weight:600;font-size:13.5px;list-style-position:inside">${esc(x.t)} <small class="b pri" style="margin-left:6px;font-size:10.5px">${esc(x.art)}</small></summary><p class="mu" style="margin:8px 0 0;font-size:13px;line-height:1.55">${esc(x.d)}</p></details>`).join(""):`<div class="card"><p class="mu" style="margin:0">Nenhuma regra encontrada para esta busca.</p></div>`;
+}
+async function calUploadPDF(file){
+ if(!file||!isAdmin())return;
+ toast("Lendo PDF do calendário...");
+ try{
+  const txt=await impPdfText(file);
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const MONTHS={JANEIRO:"01",FEVEREIRO:"02","MARÇO":"03",MARCO:"03",ABRIL:"04",MAIO:"05",JUNHO:"06",JULHO:"07",AGOSTO:"08",SETEMBRO:"09",OUTUBRO:"10",NOVEMBRO:"11",DEZEMBRO:"12"};
+  let curYM="",events=[];
+  const resM=txt.match(/RESOLU[ÇC][ÃA]O\s*N[º°]\s*\d+\/\d{4}[^\n]*/i);
+  const yrM=txt.match(/CALEND[ÁA]RIO UNIVERSIT[ÁA]RIO\s*(\d{4})/i);
+  for(let i=0;i<lines.length;i++){
+   const l=lines[i];
+   const mh=l.match(/^(JANEIRO|FEVEREIRO|MAR[ÇC]O|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\/(\d{4})$/i);
+   if(mh){curYM=mh[2]+"-"+MONTHS[mh[1].toUpperCase()];continue;}
+   if(!curYM)continue;
+   const dm=l.match(/^(\d{2}(?:\s*(?:a|e)\s*\d{2}(?:\/\d{2}(?:\/\d{2,4})?)?)?)\s+(.+)$/i);
+   if(!dm)continue;
+   let body=dm[2];
+   while(i+1<lines.length&&!/^(\d{2}\s|JANEIRO|FEVEREIRO|MAR|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)/i.test(lines[i+1])){body+=" "+lines[i+1];i++;}
+   if(/Santa Cruz|Caic[óo]|Currais Novos|Maca[íi]ba/i.test(body))continue;
+   const day=dm[1].slice(0,2),[y,m]=curYM.split("-");
+   const iso=`${y}-${m}-${day}`,dt=`${dm[1]}/${m}/${y}`;
+   const cat=/Feriado|Recesso|Carnaval|Cinzas|Suspens[ãa]o das atividades/i.test(body)?"feriados":/Matr[íi]cula|Rematr[íi]cula/i.test(body)?"matricula":/TCC|Trabalho de Conclus[ãa]o|Cola[çc][ãa]o/i.test(body)?"tcc":"prazos";
+   events.push({iso,dt,cat,t:body});
+  }
+  if(!events.length){toast("Não consegui extrair eventos desse PDF.");return;}
+  ROLES=ROLES||{mods:[],perms:{verUsuarios:true,modForum:true}};
+  ROLES.ufrnCal={titulo:yrM?`Calendário Universitário ${yrM[1]}`:"Calendário UFRN",res:resM?resM[0]:"",periods:UFRN_CAL_DEF.periods,events};
+  await saveRoles();guiaRender();toast(`Calendário atualizado (${events.length} eventos)!`);
+ }catch(e){toast("Erro ao ler PDF: "+(e.message||e));}
+}
+async function calReset(){if(!isAdmin())return;if(ROLES)delete ROLES.ufrnCal;await saveRoles();guiaRender();toast("Calendário 2026/27 restaurado.");}
 function ajudaRender(){
  const el=$("ajudav");if(!el)return;
  if(!$("ajuda-q")){
@@ -2067,7 +2209,7 @@ async function initFB(){if(!FB.apiKey)return authUI();
      F.getDocs(F.collection(db,"presenca")).then(snap=>{ADMIN_LIST=snap.docs.map(d=>d.data());admRender();}).catch(e=>{ADM_ERR=e.message||e.code||"Erro";admRender();});
      UNSUB_ADM=F.onSnapshot(F.collection(db,"presenca"),snap=>{ADM_ERR="";ADMIN_LIST=snap.docs.map(d=>d.data());admRender();},err=>{ADM_ERR=err.message||err.code||"Erro";admRender();});
     }else if(!canSeeUsers()&&UNSUB_ADM){UNSUB_ADM();UNSUB_ADM=null;ADMIN_LIST=[];admRender();}
-    forRender();avRender();
+    forRender();avRender();if(CUR_VIEW==="guia"&&typeof guiaRender==="function")guiaRender();
    };
    UNSUB_ROLES=F.onSnapshot(F.doc(db,"config","roles"),snap=>{
     ROLES=snap.exists()?snap.data():{mods:[],perms:{verUsuarios:true,modForum:true}};
