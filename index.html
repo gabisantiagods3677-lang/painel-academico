@@ -446,7 +446,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=38,SESSION_TS=Date.now();
+const APP_BUILD=39,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1430,7 +1430,7 @@ function userName(){return fullName().split(" ")[0];}
 function userCourse(){return (S._cfg&&S._cfg.curso)||"Ciências Contábeis · UFRN";}
 function userPhoto(){return (S._cfg&&S._cfg.photo)||(user&&user.photoURL)||"";}
 function avtHTML(cls){const ph=userPhoto(),ini=esc((userName()[0]||"E").toUpperCase());return ph?`<img class="${cls}" src="${esc(ph)}" referrerpolicy="no-referrer" alt="${esc(userName())}" onerror="this.outerHTML='<span class=\'${cls}\'>${ini}</span>'">`:`<span class="${cls}">${ini}</span>`;}
-function hero(){const h=new Date().getHours(),ok=C.filter(c=>calc(c).k=="ok").length,due=avDue().length;$("hero").innerHTML=`<div class="hero-lf">${avtHTML("avt")}<div style="min-width:0"><h1>${h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}, ${esc(userName())}!</h1><small>${esc(userCourse())} · Semestre ${esc(semName())}</small></div></div><div class="hero-rt"><button class="bell-btn" onclick="go2('avisos')" title="${due?due+" aviso(s) para hoje ou amanhã":"Abrir avisos e entregas"}" aria-label="Avisos">🔔${due?`<span class="bell-dot">${due}</span>`:""}</button><span class="hero-badge">${ok} de ${C.length} concluídas</span></div>`;}
+function hero(){const h=new Date().getHours(),ok=C.filter(c=>calc(c).k=="ok").length,due=avDue().length;$("hero").innerHTML=`<div class="hero-lf">${avtHTML("avt")}<div style="min-width:0"><h1>${h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}, ${esc(userName())}!</h1><small>${esc(userCourse())} · Semestre ${esc(semName())}</small></div></div><div class="hero-rt"><button class="bell-btn" onclick="go2('avisos')" title="${due?due+" aviso(s) para hoje ou amanhã":"Abrir avisos e entregas"}" aria-label="Avisos">🔔${due?`<span class="bell-dot">${due}</span>`:""}</button><span class="hero-badge">${ok} de ${C.length} concluídas · ${integralPct()}%</span></div>`;}
 function perfSet(k,v){(S._cfg=S._cfg||{})[k]=String(v).trim();save();hero();authUI();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
 async function perfPhoto(inp){
  const f=inp&&inp.files&&inp.files[0];if(!f)return;
@@ -1682,12 +1682,23 @@ function idx(){const g=S._cfg||{},per=g.per??6,ext=g.extra??180;let aw=0,ap=0,rw
   if(r.fin==null)return;rw+=r.fin*c.h;rn+=c.h;if(r.ch){ap+=c.h;aw+=r.fin*c.h}else rep+=c.h});
  const MC=ap?aw/ap:0,autoIRA=rn?rw/rn:0,manIRA=num(g.ira),IRA=manIRA!=null?manIRA:autoIRA,IECH=ap/((ap+rep+cur+ext)||1),esp=300*per,IEPL=esp?ap/esp:0;
  return{MC,IRA,IECH,IEPL,IEA:MC*IECH*IEPL,ISPL:esp?(ap+cur)/esp:0,ap,rep,cur,ext,esp};}
+function integralPct(){
+ let pct=0;
+ C.forEach(c=>{
+  const r=calc(c);
+  if(r.ch){
+   if(c.c==="ATIV"||c.c==="MONO")pct+=5;
+   else pct+=c.h>=60?2:1;
+  }
+ });
+ return Math.min(100,pct);
+}
 function summary(){let ch=0,na=0,cu=0;
  C.forEach(c=>{const r=calc(c);if(r.ch){ch+=r.ch;if(!c.x)na++}if(r.k=="pri")cu++});
- const x=idx(),f2=v=>v.toFixed(2).replace(".",","),f4=v=>v.toFixed(4).replace(".",","),ss=smSummary(),hc=(S._comp||[]).reduce((a,y)=>a+y.h,0);
- $("sum").innerHTML=`<div class="card"><small>Carga horária</small><b>${ch}h <small>/ 3000h</small></b><div class="bar"><i style="width:${Math.min(100,ch/30)}%"></i></div><span class="kpi-sub">${na} disciplinas aprovadas</span></div>
+ const x=idx(),pct=integralPct(),f2=v=>v.toFixed(2).replace(".",","),f4=v=>v.toFixed(4).replace(".",","),ss=smSummary(),hc=(S._comp||[]).reduce((a,y)=>a+y.h,0);
+ $("sum").innerHTML=`<div class="card"><div class="t"><small>Integralização</small><span class="b pri" style="font-size:11px">${pct}%</span></div><b>${ch}h <small>/ 3000h</small></b><div class="bar"><i style="width:${pct}%"></i></div><span class="kpi-sub">${na} disciplinas aprovadas</span></div>
  <div class="card"><small>Índices (MC)</small><b>${f2(x.MC)}</b><span class="kpi-sub">IRA ${f2(x.IRA)} · IEA ${f2(x.IEA)}</span></div>
- <div class="card"><small>Semestre 2026.2</small><b>${cu} em curso</b><span class="kpi-sub">Média parcial ${ss.mp}${ss.at?" · "+ss.at+" em atenção":""}</span></div>
+ <div class="card"><small>Semestre ${esc(semName())}</small><b>${cu} em curso</b><span class="kpi-sub">Média parcial ${ss.mp}${ss.at?" · "+ss.at+" em atenção":""}</span></div>
  <div class="card"><small>Complementares</small><b>${hc}h <small>/ 160h</small></b><div class="bar"><i style="width:${Math.min(100,hc/1.6)}%;background:var(--ok)"></i></div><span class="kpi-sub">${hc>=160?"Meta atingida":"Faltam "+(160-hc)+"h"}</span></div>`;
  $("ixv").innerHTML=[["MC",x.MC],["IRA",x.IRA],["IECH",x.IECH],["IEPL",x.IEPL],["IEA",x.IEA],["ISPL",x.ISPL]].map(([n,v])=>`<div class="card"><small>${n}</small><b>${f4(v)}</b></div>`).join("");dash();}
 function paint(c){
