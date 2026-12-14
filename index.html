@@ -309,6 +309,14 @@ main{max-width:1040px;margin:auto}
 .u-stat-card{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
 .u-stat-card small{display:block;color:var(--mu);font-size:11.5px}
 .u-stat-card b{font-size:16px;color:var(--tx)}
+
+#whatsnew-dd{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:1250;width:min(380px,calc(100vw - 24px));max-height:78vh;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.24);padding:14px;animation:wnIn .18s ease-out}
+#whatsnew-dd[hidden]{display:none}
+@keyframes wnIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.wn-ver{padding:8px 0;border-top:1px solid var(--bd)}
+.wn-ver:first-child{border-top:0;padding-top:2px}
+.wn-ver ul{margin:4px 0 0 16px;padding:0;font-size:12.5px;line-height:1.45;color:var(--tx)}
+.wn-ver li{margin-bottom:2px}
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
  <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
@@ -329,6 +337,7 @@ main{max-width:1040px;margin:auto}
  <div class="mdl-box" style="max-width:480px" role="dialog" aria-modal="true"><div id="cod-mdl-c"></div></div>
 </div>
 <div id="u-dd" hidden role="menu"></div>
+<div id="whatsnew-dd" hidden role="dialog" aria-label="Últimas atualizações"></div>
 <div id="u-mdl" class="mdl-bg" hidden onclick="if(event.target===this)closeUnitModal()">
  <div class="mdl-box" style="max-width:520px" role="dialog" aria-modal="true"><div id="u-mdl-c"></div></div>
 </div>
@@ -422,7 +431,7 @@ main{max-width:1040px;margin:auto}
 <p class="mu" style="font-size:12px">É uma simulação: o que você digita aqui não altera as notas salvas. Deixe a U3 em branco para ver quanto precisa tirar.</p></section>
 <section class="view" id="v-importar"><div class="card-hd" style="margin-bottom:10px"><h2 style="margin:0">Importar dados do SIGAA</h2><button class="o" style="border-radius:99px" onclick="onbOpen(true)">📖 Ver tutorial</button></div>
 <div class="card" style="margin-bottom:12px">
- <div class="card-hd"><div><h3>Enviar PDFs ou colar texto do SIGAA</h3><small>Suporta: Relatório de Notas, Histórico Escolar, Atestado de Matrícula, Índices e Complementares</small></div></div>
+ <div class="card-hd"><div><h3>Enviar PDFs ou colar texto do SIGAA</h3><small>Suporta: Relatório de Notas, Notas da Turma Virtual, Histórico Escolar, Atestado de Matrícula, Índices e Complementares</small></div></div>
  <div class="g" style="margin-top:0">
   <input id="imp-files" type="file" accept=".pdf,.txt" multiple style="flex:1;min-width:200px;font-size:13px">
   <button onclick="impReadFiles()">Ler PDF(s)</button>
@@ -469,7 +478,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=42,SESSION_TS=Date.now();
+const APP_BUILD=44,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -761,11 +770,11 @@ async function impLoadPdfJs(){
  window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
  return window.pdfjsLib;
 }
-async function impPdfText(file){
+async function impPdfRows(file){
  const pdfjs=await impLoadPdfJs();
  const buf=await file.arrayBuffer();
  const doc=await pdfjs.getDocument({data:buf}).promise;
- const pages=[];
+ const allRows=[];
  for(let i=1;i<=doc.numPages;i++){
   const pg=await doc.getPage(i),ct=await pg.getTextContent();
   const rows=[];
@@ -777,9 +786,74 @@ async function impPdfText(file){
    row.items.push({x:it.transform[4],str});
   });
   rows.sort((a,b)=>b.y-a.y);
-  pages.push(rows.map(r=>r.items.sort((a,b)=>a.x-b.x).map(x=>x.str).join(" ")).join("\n"));
+  rows.forEach(r=>{r.items.sort((a,b)=>a.x-b.x);allRows.push(r);});
  }
- return pages.join("\n");
+ return allRows;
+}
+function parseTurmaNotasRows(rows){
+ const lines=rows.map(r=>r.items.map(x=>x.str).join(" "));
+ const hdrIdx=lines.findIndex(l=>/Unid\.\s*1/i.test(l)&&/Unid\.\s*2/i.test(l));
+ if(hdrIdx<0)return null;
+ let code="",name="",sem="";
+ for(let i=0;i<=hdrIdx;i++){
+  const m=lines[i].match(/^([A-Z]{2,5}\d{3,4}[A-Z]?)\s*-\s*(.+?)\s*\(\d+h\)(?:.*\((\d{4}\.\d)\))?/i);
+  if(m){code=m[1].toUpperCase();name=impTitle(m[2].trim());if(m[3])sem=m[3];break;}
+ }
+ if(!code)return null;
+ let subRow=null,subIdx=-1;
+ for(let i=hdrIdx+1;i<Math.min(rows.length,hdrIdx+5);i++){
+  const notas=rows[i].items.filter(it=>/^Nota$/i.test(it.str));
+  if(notas.length>=3){subRow=rows[i];subIdx=i;break;}
+ }
+ if(!subRow)return null;
+ const cols=[];let uIdx=0;const uKeys=["a","b","c"];
+ for(const it of subRow.items){
+  if(uIdx>2)break;
+  const isN=/^Nota$/i.test(it.str);
+  cols.push({x:it.x,str:it.str,uk:uKeys[uIdx],isNota:isN});
+  if(isN)uIdx++;
+ }
+ const hdrItems=rows[hdrIdx].items;
+ const falCol=hdrItems.find(it=>/^Faltas$/i.test(it.str));
+ const stuRow=rows.slice(subIdx+1).find(r=>r.items.some(it=>/^\d{8,13}\b/.test(it.str)));
+ if(!stuRow)return null;
+ const used=new Set(),vals={},notas={};let faltas=null;
+ const lastColX=cols[cols.length-1].x;
+ for(const it of stuRow.items){
+  const tk=it.str.trim();
+  if(/^\d{8,13}\b/.test(tk))continue;
+  if(falCol&&Math.abs(it.x-falCol.x)<=24&&/^\d+$/.test(tk)){faltas=parseInt(tk,10);continue;}
+  if(it.x>lastColX+22)continue;
+  if(!/^\d+(?:[.,]\d+)?$/.test(tk))continue;
+  let best=-1,bestD=1e9;
+  cols.forEach((c,idx)=>{if(used.has(idx))return;const d=Math.abs(it.x-c.x);if(d<bestD){bestD=d;best=idx;}});
+  if(best>=0&&bestD<=28){
+   used.add(best);
+   const col=cols[best];
+   if(col.isNota)notas[col.uk]=tk.replace(".",",");
+   else vals[best]=tk.replace(".",",");
+  }
+ }
+ const units={};
+ uKeys.forEach(uk=>{
+  const subCols=cols.map((c,idx)=>({...c,idx})).filter(c=>c.uk===uk&&!c.isNota);
+  if(!subCols.length)return;
+  const items=subCols.map(c=>({n:c.str,v:vals[c.idx]||"",p:"1",m:""}));
+  const filledNums=items.map(x=>num(x.v)).filter(v=>v!=null);
+  const nVal=num(notas[uk]);
+  let guessMode="pond";
+  if(nVal!=null&&filledNums.length){
+   const s=filledNums.reduce((a,b)=>a+b,0),avgV=s/filledNums.length;
+   if(Math.abs(Math.min(10,s)-nVal)<=0.15)guessMode="sum";
+   else if(Math.abs(avgV-nVal)<=0.15)guessMode="arit";
+  }
+  units[uk]={mode:guessMode,items,nota:notas[uk]||""};
+ });
+ return{code,name,sem,units,notas,faltas};
+}
+async function impPdfText(file){
+ const rows=await impPdfRows(file);
+ return rows.map(r=>r.items.map(x=>x.str).join(" ")).join("\n");
 }
 async function impReadFiles(){
  const inp=$("imp-files"),files=inp?Array.from(inp.files):[];
@@ -787,21 +861,26 @@ async function impReadFiles(){
  $("imp-prev").innerHTML='<div class="card"><p class="mu">Lendo arquivo(s)...</p></div>';
  try{
   const texts=[];
+  const turmaNotas=[];
   for(const f of files){
-   if(f.name.toLowerCase().endsWith(".pdf"))texts.push(await impPdfText(f));
-   else texts.push(await f.text());
+   if(f.name.toLowerCase().endsWith(".pdf")){
+    const rows=await impPdfRows(f);
+    const tn=parseTurmaNotasRows(rows);
+    if(tn)turmaNotas.push(tn);
+    else texts.push(rows.map(r=>r.items.map(x=>x.str).join(" ")).join("\n"));
+   }else texts.push(await f.text());
   }
   const full=texts.join("\n\n");
   $("imp-txt").value=full;
-  impParse(full);
+  impParse(full,turmaNotas);
  }catch(e){
   $("imp-prev").innerHTML=`<div class="card"><p class="no">${esc(e.message)} Você também pode copiar e colar o texto do PDF na caixa acima.</p></div>`;
  }
 }
 function impParseText(){const t=$("imp-txt").value.trim();if(!t){toast("Cole o texto ou selecione um PDF primeiro.");return;}impParse(t);}
-function impParse(raw){
- const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
- const res={docs:[],user:null,sem:null,per:null,extra:null,grades:{},names:{},profs:{},hrs:{},locs:{},fal:{},on:{},ativ:null,indices:null,comp:null};
+function impParse(raw,turmaNotas){
+ const lines=(raw||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ const res={docs:[],user:null,sem:null,per:null,extra:null,grades:{},names:{},profs:{},hrs:{},locs:{},fal:{},on:{},ativ:null,indices:null,comp:null,units:{}};
  const isNotas=lines.some(l=>/Relat[óo]rio de Notas/i.test(l)||/Unidade\.\s*1/i.test(l));
  const isHist=lines.some(l=>/Hist[óo]rico Escolar/i.test(l)||/Componentes Curriculares Cursados/i.test(l));
  const isIdx=lines.some(l=>/[ÍI]ndices Acad[êe]micos/i.test(l)&&lines.some(x=>/^MC\b/i.test(x)));
@@ -968,6 +1047,17 @@ function impParse(raw){
   }
  }
 
+ if(turmaNotas&&turmaNotas.length){
+  res.docs.push("Notas da Turma Virtual");
+  turmaNotas.forEach(tn=>{
+   if(tn.sem&&!res.sem)res.sem=tn.sem;
+   if(tn.name)res.names[tn.code]=tn.name;
+   if(tn.faltas!=null)res.fal[tn.code]=tn.faltas;
+   const g=res.grades[tn.code]=(res.grades[tn.code]||{on:true});
+   Object.entries(tn.notas||{}).forEach(([uk,nv])=>{if(nv)g[uk]=nv;});
+   res.units[tn.code]=tn.units;
+  });
+ }
  IMP_DATA=res;
  const nG=Object.keys(res.grades).length,nP=Object.keys(res.profs).length,nOn=Object.values(res.grades).filter(x=>x.on).length||Object.keys(res.on).length;
  if(!res.docs.length&&!nG&&!nP&&!res.indices&&!(res.comp&&res.comp.length)){
@@ -987,6 +1077,7 @@ function impParse(raw){
   ${idxHTML}
   ${nG?`<details open style="margin-top:10px"><summary>Disciplinas que serão importadas (${nG})</summary><div style="max-height:240px;overflow-y:auto;padding:0 12px 10px">${Object.entries(res.grades).map(([code,g])=>{const cObj=C.find(x=>x.c===(code==="CON4303"?"OPT1":code==="CON4903"?"MONO":code));const nm=res.names[code]||(cObj?dName(cObj):code);const pts=[g.a!=null?"U1: "+g.a:"",g.b!=null?"U2: "+g.b:"",g.c!=null?"U3: "+g.c:"",g.r!=null?"4ª: "+g.r:"",g.a==null&&g.fin!=null?"Média: "+g.fin:""].filter(Boolean).join(" · ");return `<div class="t" style="padding:5px 0;border-top:1px solid var(--bd);font-size:12.5px"><span><b>${esc(nm)}</b> <small class="mu">${esc(code)}</small>${res.profs[code]?`<br><small class="mu">${esc(res.profs[code])}</small>`:""}</span><span style="text-align:right"><span class="b ${g.on?"pri":"ok"}">${g.on?"Em curso":"Concluída"}</span>${pts?`<br><small class="mu">${esc(pts)}</small>`:""}</span></div>`;}).join("")}</div></details>`:""}
   ${res.comp&&res.comp.length?`<details open style="margin-top:8px"><summary>Horas complementares (${res.comp.length} atividades · ${res.comp.reduce((a,x)=>a+x.h,0)}h)</summary><div style="max-height:200px;overflow-y:auto;padding:0 12px 10px">${res.comp.map(x=>`<div class="t" style="padding:5px 0;border-top:1px solid var(--bd);font-size:12.5px"><span><b>${esc(x.n)}</b> <small class="mu">(${esc(x.c)})</small></span><b>${x.h}h</b></div>`).join("")}</div></details>`:""}
+  ${Object.keys(res.units||{}).length?`<details open style="margin-top:8px"><summary>Composição de notas da Turma Virtual (${Object.keys(res.units).length})</summary><div style="padding:4px 12px 10px">${Object.entries(res.units).map(([code,uMap])=>{const cObj=C.find(x=>x.c===code);const nm=res.names[code]||(cObj?dName(cObj):code);return `<div style="padding:6px 0;border-top:1px solid var(--bd);font-size:12.5px"><b>${esc(nm)}</b> <small class="mu">${esc(code)}</small>${Object.entries(uMap).map(([uk,ud])=>`<div class="t" style="margin-top:5px;gap:8px;flex-wrap:wrap"><span><b>${UNIT_LBL[uk]}:</b> ${ud.items.map(it=>`${esc(it.n)}${it.v?` (${esc(it.v)})`:""}`).join(" · ")}${ud.nota?` → <b>${esc(ud.nota)}</b>`:""}</span><select data-imp-um="${esc(code)}-${uk}" onchange="if(IMP_DATA&&IMP_DATA.units['${code}']&&IMP_DATA.units['${code}']['${uk}'])IMP_DATA.units['${code}']['${uk}'].mode=this.value" style="padding:3px 7px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px"><option value="sum"${ud.mode==="sum"?" selected":""}>Somatório (até 10)</option><option value="pond"${ud.mode==="pond"?" selected":""}>Média Ponderada</option><option value="arit"${ud.mode==="arit"?" selected":""}>Média Aritmética</option></select></div>`).join("")}</div>`;}).join("")}<small class="mu" style="display:block;margin-top:4px">O PDF não informa o método, pesos nem máximo de pontos — escolha o método acima e ajuste os pesos/máximos depois na disciplina.</small></div></details>`:""}
   <p class="mu" style="font-size:12px;margin:8px 0 0">Confira os itens acima e clique em <b>✓ Aplicar no painel</b> para importar tudo.</p>
  </div>`;
 }
@@ -1034,6 +1125,21 @@ function impApply(){
  Object.entries(d.fal).forEach(([code,f])=>{
   const target=mapCode(code),cur=fal(target);
   if(f>cur.t){cur.t=f;}
+ });
+ Object.entries(d.units||{}).forEach(([code,uMap])=>{
+  const target=mapCode(code);
+  S[target]=S[target]||{};S[target].u=S[target].u||{};
+  Object.entries(uMap).forEach(([uk,ud])=>{
+   const prev=S[target].u[uk];
+   const prevMap=new Map(((prev&&prev.items)||[]).map(x=>[String(x.n||"").trim().toUpperCase(),x]));
+   const items=ud.items.map(it=>{
+    const old=prevMap.get(String(it.n||"").trim().toUpperCase());
+    return{n:it.n,v:it.v||(old?old.v:""),p:old?old.p:"1",m:old?old.m:""};
+   });
+   S[target].u[uk]={mode:ud.mode||"pond",par:(prev&&prev.par)||"lancadas",items};
+   const calcRes=calcUnitComp(S[target].u[uk]);
+   if(calcRes.val!=null)S[target][uk]=f1(calcRes.val);
+  });
  });
  save();render();syncAllActive();
  toast("Dados do SIGAA importados com sucesso!");
@@ -1407,6 +1513,10 @@ function renderUnitModal(){
   </div>
   <div class="g" style="margin:0 0 10px">${modeBtns}</div>
   ${isPond?`<div style="display:flex;gap:6px;margin-bottom:10px"><input id="u-fml-in" placeholder="Colar fórmula do SIGAA: ex. ((REC * 30) + (ARED * 35) + (PROV * 35))/100" style="flex:1;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px"><button type="button" class="o" style="padding:6px 10px;font-size:12px" onclick="importSigaaFormula()">Importar</button></div>`:""}
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:7px 10px;border:1px dashed var(--bd);border-radius:8px;background:var(--bg)">
+   <small class="mu" style="flex:1;min-width:170px">Tem o PDF de notas da Turma Virtual? Importe siglas e notas de U1/U2/U3:</small>
+   <label class="o" style="cursor:pointer;padding:5px 10px;font-size:12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-weight:600">📥 Importar PDF da Turma<input type="file" accept=".pdf" hidden onchange="importUnitPdf(this.files[0]);this.value=''"></label>
+  </div>
   <div class="u-row-grid${isArit?" arit":""}" style="font-size:11.5px;color:var(--mu);font-weight:600;margin-bottom:4px">
    <span>Sigla / Avaliação</span><span>Nota</span>${isPond?"<span>Peso</span>":isSum?"<span>Máx. pts</span>":""}<span></span>
   </div>
@@ -1450,6 +1560,32 @@ function importSigaaFormula(){
  syncUnitValue(CUR_UNIT.code,CUR_UNIT.uk);
  renderUnitModal();
  toast(`${uc.items.length} avaliações importadas da fórmula!`);
+}
+async function importUnitPdf(file){
+ if(!file||!CUR_UNIT)return;
+ try{
+  const rows=await impPdfRows(file);
+  const tn=parseTurmaNotasRows(rows);
+  if(!tn){toast("Não encontrei tabela de notas da Turma Virtual neste PDF.");return;}
+  const{code,uk}=CUR_UNIT;
+  S[code]=S[code]||{};S[code].u=S[code].u||{};
+  let importedUnits=0;
+  Object.entries(tn.units||{}).forEach(([uKey,ud])=>{
+   const prev=S[code].u[uKey];
+   const prevMap=new Map(((prev&&prev.items)||[]).map(x=>[String(x.n||"").trim().toUpperCase(),x]));
+   const items=ud.items.map(it=>{
+    const old=prevMap.get(String(it.n||"").trim().toUpperCase());
+    return{n:it.n,v:it.v||(old?old.v:""),p:old?old.p:"1",m:old?old.m:""};
+   });
+   const mode=(prev&&prev.mode)||ud.mode||"pond";
+   S[code].u[uKey]={mode,par:(prev&&prev.par)||"lancadas",items};
+   syncUnitValue(code,uKey);
+   importedUnits++;
+  });
+  if(tn.faltas!=null){const cur=fal(code);if(tn.faltas>cur.t)cur.t=tn.faltas;}
+  save();renderUnitModal();
+  toast(importedUnits?`Notas importadas (${importedUnits} unidade(s))! Confira o método e pesos/máximos.`:"Nenhuma subavaliação encontrada.");
+ }catch(e){toast("Erro ao ler PDF: "+(e.message||"tente novamente"));}
 }
 function semCalc(code){const el=$("sm-"+code+"-md");if(!el)return;const c=C.find(x=>x.c==code),o=semInfo(c),w=(k,h)=>$("sm-"+code+"-"+k).innerHTML=h;
  const md=o.mf!=null?o.mf:o.mp;
@@ -2498,5 +2634,35 @@ async function syncNow(){
   savePresence();
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
+const APP_CHANGELOG=[
+ {v:44,dt:"14/12/2026",items:["Menu suspenso automático com as últimas atualizações sempre que o app for atualizado"]},
+ {v:43,dt:"14/12/2026",items:["Importação de PDF de notas da Turma Virtual (U1, U2, U3 e faltas) direto no editor da unidade ou em Importar do SIGAA"]},
+ {v:42,dt:"14/12/2026",items:["Composição de notas por unidade (Somatório até 10, Média Ponderada e Média Aritmética) com menu suspenso em U1, U2 e U3"]},
+ {v:41,dt:"03/12/2026",items:["Melhorias no cache do PWA e leitura de horários mistos com sábado (Seg–Sex)"]},
+ {v:40,dt:"03/12/2026",items:["Nova aba Guia UFRN com Calendário Acadêmico e Regulamento da Graduação"]}
+];
+function openWhatsNew(prevBuild){
+ const el=$("whatsnew-dd");if(!el)return;
+ const prev=Number(prevBuild||0);
+ const list=APP_CHANGELOG.slice(0,4);
+ el.innerHTML=`<div class="card-hd" style="margin-bottom:8px"><div><h3 style="margin:0;font-size:15px">✨ Últimas atualizações</h3><small class="mu">Versão atual: v${APP_BUILD}</small></div><button type="button" class="o" style="padding:3px 9px" onclick="closeWhatsNew()">✕</button></div>
+  <div>${list.map(c=>`<div class="wn-ver"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><b style="font-size:13px">v${c.v} · <span class="mu" style="font-weight:500">${esc(c.dt)}</span></b>${c.v>prev?'<span class="b pri" style="font-size:10.5px">Novo</span>':""}</div><ul>${c.items.map(it=>`<li>${esc(it)}</li>`).join("")}</ul></div>`).join("")}</div>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" style="padding:6px 14px;font-size:12.5px" onclick="closeWhatsNew()">Entendi</button></div>`;
+ el.hidden=false;
+}
+function closeWhatsNew(){
+ const el=$("whatsnew-dd");if(el)el.hidden=true;
+ lsSet("seen_build",String(APP_BUILD));
+}
+document.addEventListener("click",e=>{const el=$("whatsnew-dd");if(el&&!el.hidden&&!e.target.closest("#whatsnew-dd")&&!e.target.closest("[data-wn-btn]"))closeWhatsNew();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWhatsNew();});
+(function checkWhatsNew(){
+ const raw=lsGet("seen_build"),prev=raw?parseInt(raw,10):0;
+ if(prev<APP_BUILD){
+  const hasData=Object.keys(S).some(k=>!k.startsWith("_"))||(S._comp&&S._comp.length);
+  if(prev>0||hasData)setTimeout(()=>openWhatsNew(prev),500);
+  else lsSet("seen_build",String(APP_BUILD));
+ }
+})();
 if("serviceWorker"in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script></body></html>
