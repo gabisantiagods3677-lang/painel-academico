@@ -291,6 +291,24 @@ main{max-width:1040px;margin:auto}
  .mb{max-width:none;padding:5px 4px;border-radius:7px;font-size:9px;line-height:1.15;gap:2px}
  .mb small{font-size:7.5px}
 }
+
+.u-comp-wrap{margin-top:3px;display:flex;justify-content:center}
+.u-comp-btn{padding:1px 7px!important;font-size:10.5px!important;line-height:1.4;border-radius:99px!important;background:var(--bg)!important;color:var(--mu)!important;border:1px solid var(--bd)!important;font-weight:600;cursor:pointer;white-space:nowrap}
+.u-comp-btn:hover{border-color:var(--pri)!important;color:var(--pri)!important}
+.u-comp-btn.on{background:color-mix(in srgb,var(--pri) 12%,var(--card))!important;color:var(--pri)!important;border-color:color-mix(in srgb,var(--pri) 40%,var(--bd))!important}
+#u-dd{position:fixed;z-index:1200;min-width:210px;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:5px;display:flex;flex-direction:column;gap:2px}
+#u-dd[hidden]{display:none}
+#u-dd button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent!important;color:var(--tx)!important;border:0!important;border-radius:8px!important;padding:8px 10px!important;font-size:13px!important;font-weight:500;cursor:pointer}
+#u-dd button:hover{background:var(--bg)!important;color:var(--pri)!important}
+#u-dd button.act{background:color-mix(in srgb,var(--pri) 12%,var(--card))!important;color:var(--pri)!important;font-weight:700}
+#u-dd .u-dd-sep{height:1px;background:var(--bd);margin:3px 4px}
+.u-row-grid{display:grid;grid-template-columns:1.2fr .85fr .85fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.u-row-grid.arit{grid-template-columns:1.5fr .9fr auto}
+.u-row-grid input{width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px}
+.u-stat-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0}
+.u-stat-card{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.u-stat-card small{display:block;color:var(--mu);font-size:11.5px}
+.u-stat-card b{font-size:16px;color:var(--tx)}
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
  <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
@@ -309,6 +327,10 @@ main{max-width:1040px;margin:auto}
 </div>
 <div id="cod-mdl" class="mdl-bg" hidden onclick="if(event.target===this)closeCodModal()">
  <div class="mdl-box" style="max-width:480px" role="dialog" aria-modal="true"><div id="cod-mdl-c"></div></div>
+</div>
+<div id="u-dd" hidden role="menu"></div>
+<div id="u-mdl" class="mdl-bg" hidden onclick="if(event.target===this)closeUnitModal()">
+ <div class="mdl-box" style="max-width:520px" role="dialog" aria-modal="true"><div id="u-mdl-c"></div></div>
 </div>
 <div id="onb-bg" hidden>
  <div class="onb-card" role="dialog" aria-modal="true" aria-labelledby="onb-title">
@@ -447,7 +469,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=40,SESSION_TS=Date.now();
+const APP_BUILD=42,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1252,6 +1274,183 @@ function advSemConfirm(nxt){
 }
 function closeSemAdvModal(){const bg=$("sem-adv-mdl");if(bg)bg.hidden=true;}
 function consolidar(code,ev){if(ev)ev.stopPropagation();const c=C.find(x=>x.c==code);if(!c||!podeConsolidar(c))return;set(code,"on",false);toast(dName(c)+" consolidada! Já consta como cursada no mapa do curso.");if(smRows().length===0)openSemAdvModal();}
+const UNIT_MODE_LBL={sum:"Somatório (até 10)",pond:"Média Ponderada (pesos)",arit:"Média Aritmética"};
+const UNIT_MODE_SHORT={sum:"Soma",pond:"Peso",arit:"Média"};
+const UNIT_LBL={a:"Unidade 1",b:"Unidade 2",c:"Unidade 3"};
+let CUR_UNIT=null;
+function unitCfg(code,uk){const u=(S[code]&&S[code].u)||{};return u[uk]&&u[uk].mode?u[uk]:null;}
+function calcUnitComp(uc){
+ if(!uc||!uc.items||!uc.items.length)return{val:null,lancadas:null,comZero:null,filled:0,total:0,sumMax:0,sumDoneMax:0,sumW:0,doneW:0};
+ const items=uc.items,total=items.length;
+ let filled=0,sumV=0,sumMax=0,sumDoneMax=0,sumW=0,doneW=0,sumWV=0;
+ items.forEach(it=>{
+  const v=num(it.v),w=Math.max(0,num(it.p)??1),mx=Math.max(0,num(it.m)??0);
+  if(mx>0)sumMax+=mx;
+  sumW+=w;
+  if(v!=null){
+   filled++;sumV+=v;doneW+=w;sumWV+=v*w;
+   if(mx>0)sumDoneMax+=mx;
+  }
+ });
+ if(!filled)return{val:null,lancadas:null,comZero:null,filled:0,total,sumMax,sumDoneMax,sumW,doneW};
+ let lancadas=null,comZero=null;
+ if(uc.mode==="sum"){
+  lancadas=Math.min(10,Math.max(0,sumV));
+  comZero=lancadas;
+ }else if(uc.mode==="pond"){
+  lancadas=doneW?Math.min(10,Math.max(0,sumWV/doneW)):null;
+  comZero=sumW?Math.min(10,Math.max(0,sumWV/sumW)):null;
+ }else{
+  lancadas=Math.min(10,Math.max(0,sumV/filled));
+  comZero=Math.min(10,Math.max(0,sumV/total));
+ }
+ const useZero=uc.mode!=="sum"&&uc.par==="zero";
+ const rawVal=useZero?comZero:lancadas;
+ const val=rawVal!=null?Math.round(rawVal*10)/10:null;
+ return{val,lancadas,comZero,filled,total,sumMax,sumDoneMax,sumW,doneW};
+}
+function closeUnitMenu(){const dd=$("u-dd");if(dd)dd.hidden=true;}
+document.addEventListener("click",e=>{const dd=$("u-dd");if(dd&&!dd.hidden&&!e.target.closest("#u-dd")&&!e.target.closest(".u-comp-btn"))closeUnitMenu();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeUnitMenu();closeUnitModal();}});
+function toggleUnitMenu(code,uk,btn,ev){
+ if(ev)ev.stopPropagation();
+ const dd=$("u-dd");if(!dd)return;
+ const same=!dd.hidden&&dd.dataset.c===code&&dd.dataset.k===uk;
+ if(same){closeUnitMenu();return;}
+ const uc=unitCfg(code,uk),curMode=uc?uc.mode:"unica";
+ dd.dataset.c=code;dd.dataset.k=uk;
+ dd.innerHTML=`
+  <button type="button" class="${curMode==="unica"?"act":""}" onclick="setUnitMode('${code}','${uk}','unica')"><span>📝 Nota única</span>${curMode==="unica"?"<span>✓</span>":""}</button>
+  <button type="button" class="${curMode==="sum"?"act":""}" onclick="setUnitMode('${code}','${uk}','sum')"><span>➕ Somatório (até 10)</span>${curMode==="sum"?"<span>✓</span>":""}</button>
+  <button type="button" class="${curMode==="pond"?"act":""}" onclick="setUnitMode('${code}','${uk}','pond')"><span>⚖️ Média Ponderada</span>${curMode==="pond"?"<span>✓</span>":""}</button>
+  <button type="button" class="${curMode==="arit"?"act":""}" onclick="setUnitMode('${code}','${uk}','arit')"><span>➗ Média Aritmética</span>${curMode==="arit"?"<span>✓</span>":""}</button>
+  ${uc?`<div class="u-dd-sep"></div>
+  <button type="button" onclick="closeUnitMenu();openUnitModal('${code}','${uk}')"><span>✏️ Editar avaliações (${uc.items.length})</span></button>
+  <button type="button" style="color:var(--no)!important" onclick="clearUnitComp('${code}','${uk}')"><span>🗑️ Limpar composição</span></button>`:""}`;
+ const r=btn.getBoundingClientRect();
+ dd.hidden=false;
+ const dw=dd.offsetWidth||215,dh=dd.offsetHeight||200;
+ let left=Math.min(window.innerWidth-dw-8,Math.max(8,r.left));
+ let top=r.bottom+4;
+ if(top+dh>window.innerHeight-8)top=Math.max(8,r.top-dh-4);
+ dd.style.left=left+"px";dd.style.top=top+"px";
+}
+function setUnitMode(code,uk,mode){
+ closeUnitMenu();
+ if(mode==="unica"){
+  if(S[code]&&S[code].u){delete S[code].u[uk];if(!Object.keys(S[code].u).length)delete S[code].u;}
+  save();semRender();renderListSafe();return;
+ }
+ S[code]=S[code]||{};S[code].u=S[code].u||{};
+ const prev=S[code].u[uk];
+ if(!prev||!prev.items||!prev.items.length){
+  S[code].u[uk]={mode,par:"lancadas",items:[{n:"AT1",v:"",p:"1",m:""},{n:"AT2",v:"",p:"1",m:""}]};
+ }else{
+  prev.mode=mode;
+ }
+ syncUnitValue(code,uk);
+ openUnitModal(code,uk);
+}
+function clearUnitComp(code,uk){
+ closeUnitMenu();
+ if(S[code]&&S[code].u){delete S[code].u[uk];if(!Object.keys(S[code].u).length)delete S[code].u;}
+ set(code,uk,"");
+ if(CUR_UNIT&&CUR_UNIT.code===code&&CUR_UNIT.uk===uk)closeUnitModal();
+ semRender();renderListSafe();
+}
+function renderListSafe(){if(typeof renderList==="function")renderList();}
+function syncUnitValue(code,uk){
+ const uc=unitCfg(code,uk);if(!uc)return;
+ const res=calcUnitComp(uc);
+ const valStr=res.val!=null?f1(res.val):"";
+ set(code,uk,valStr);
+ const b=$("ucb-"+code+"-"+uk);
+ if(b){b.className="u-comp-btn on";b.textContent=`${UNIT_MODE_SHORT[uc.mode]} (${uc.items.length})`;}
+}
+function openUnitModal(code,uk){
+ const c=C.find(x=>x.c===code);if(!c)return;
+ CUR_UNIT={code,uk};
+ renderUnitModal();
+ $("u-mdl").hidden=false;
+}
+function closeUnitModal(){const m=$("u-mdl");if(m)m.hidden=true;CUR_UNIT=null;semRender();renderListSafe();}
+function renderUnitModal(){
+ if(!CUR_UNIT)return;
+ const{code,uk}=CUR_UNIT,c=C.find(x=>x.c===code),uc=unitCfg(code,uk);
+ if(!c||!uc)return;
+ const res=calcUnitComp(uc),isPond=uc.mode==="pond",isSum=uc.mode==="sum",isArit=uc.mode==="arit";
+ const modeBtns=["sum","pond","arit"].map(m=>`<button type="button" class="${uc.mode===m?"":"o"}" style="padding:5px 10px;font-size:12px" onclick="switchUnitModalMode('${m}')">${UNIT_MODE_SHORT[m]}</button>`).join("");
+ const rowsHTML=uc.items.map((it,idx)=>`<div class="u-row-grid${isArit?" arit":""}">
+  <input value="${esc(it.n||"")}" placeholder="Sigla (ex: AV1)" oninput="editUnitItem(${idx},'n',this.value)">
+  <input inputmode="decimal" value="${esc(String(it.v??""))}" placeholder="Nota" oninput="editUnitItem(${idx},'v',this.value)">
+  ${isPond?`<input inputmode="decimal" value="${esc(String(it.p??"1"))}" placeholder="Peso" oninput="editUnitItem(${idx},'p',this.value)">`:""}
+  ${isSum?`<input inputmode="decimal" value="${esc(String(it.m??""))}" placeholder="Máx. (opc.)" oninput="editUnitItem(${idx},'m',this.value)">`:""}
+  <button type="button" class="o" style="padding:5px 8px;color:var(--no)" title="Remover" onclick="delUnitItem(${idx})">✕</button>
+ </div>`).join("");
+ const statsHTML=isSum
+  ?`<div class="u-stat-box">
+     <div class="u-stat-card"><small>Soma acumulada (máx. 10)</small><b>${res.lancadas!=null?f1(res.lancadas):"–"}</b></div>
+     <div class="u-stat-card"><small>Avaliações lançadas</small><b>${res.filled} / ${res.total}</b>${res.sumMax?`<span class="mu" style="font-size:11px;display:block">Liberado: ${f1(res.sumDoneMax)} / ${f1(res.sumMax)} pts</span>`:""}</div>
+    </div>`
+  :`<div class="u-stat-box">
+     <div class="u-stat-card"><small>Só lançadas (ritmo atual)</small><b>${res.lancadas!=null?f1(res.lancadas):"–"}</b><span class="mu" style="font-size:11px;display:block">${res.filled} de ${res.total} itens</span></div>
+     <div class="u-stat-card"><small>Com 0 nas faltantes (mínimo)</small><b>${res.comZero!=null?f1(res.comZero):"–"}</b><span class="mu" style="font-size:11px;display:block">${isPond?`Pesos: ${res.doneW}/${res.sumW}`:`Itens: ${res.filled}/${res.total}`}</span></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin-bottom:10px">
+     <span class="mu">Alimentar ${UNIT_LBL[uk]} com:</span>
+     <label style="cursor:pointer"><input type="radio" name="upar" ${uc.par!=="zero"?"checked":""} onchange="setUnitPar('lancadas')"> Só lançadas</label>
+     <label style="cursor:pointer"><input type="radio" name="upar" ${uc.par==="zero"?"checked":""} onchange="setUnitPar('zero')"> Mínimo com zeros</label>
+    </div>`;
+ $("u-mdl-c").innerHTML=`<div class="card-hd" style="margin-bottom:8px">
+   <div><h3 style="margin:0">🧮 ${UNIT_LBL[uk]} · ${esc(shortDiscName(dName(c)))}</h3><small class="mu">${UNIT_MODE_LBL[uc.mode]}</small></div>
+   <button type="button" class="o" style="padding:3px 9px" onclick="closeUnitModal()">✕</button>
+  </div>
+  <div class="g" style="margin:0 0 10px">${modeBtns}</div>
+  ${isPond?`<div style="display:flex;gap:6px;margin-bottom:10px"><input id="u-fml-in" placeholder="Colar fórmula do SIGAA: ex. ((REC * 30) + (ARED * 35) + (PROV * 35))/100" style="flex:1;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px"><button type="button" class="o" style="padding:6px 10px;font-size:12px" onclick="importSigaaFormula()">Importar</button></div>`:""}
+  <div class="u-row-grid${isArit?" arit":""}" style="font-size:11.5px;color:var(--mu);font-weight:600;margin-bottom:4px">
+   <span>Sigla / Avaliação</span><span>Nota</span>${isPond?"<span>Peso</span>":isSum?"<span>Máx. pts</span>":""}<span></span>
+  </div>
+  <div id="u-rows" style="max-height:240px;overflow-y:auto;padding-right:2px">${rowsHTML}</div>
+  <div style="margin:8px 0"><button type="button" class="o" style="padding:5px 10px;font-size:12.5px" onclick="addUnitItem()">+ Adicionar avaliação</button></div>
+  <div id="u-stats">${statsHTML}</div>
+  <div class="g" style="justify-content:space-between;margin-top:10px">
+   <button type="button" class="o" style="color:var(--no)" onclick="clearUnitComp('${code}','${uk}')">🗑️ Limpar composição</button>
+   <button type="button" onclick="closeUnitModal()">Concluir</button>
+  </div>`;
+}
+function switchUnitModalMode(m){if(!CUR_UNIT)return;const uc=unitCfg(CUR_UNIT.code,CUR_UNIT.uk);if(!uc)return;uc.mode=m;syncUnitValue(CUR_UNIT.code,CUR_UNIT.uk);renderUnitModal();}
+function setUnitPar(p){if(!CUR_UNIT)return;const uc=unitCfg(CUR_UNIT.code,CUR_UNIT.uk);if(!uc)return;uc.par=p;syncUnitValue(CUR_UNIT.code,CUR_UNIT.uk);renderUnitModal();}
+function addUnitItem(){if(!CUR_UNIT)return;const uc=unitCfg(CUR_UNIT.code,CUR_UNIT.uk);if(!uc)return;uc.items.push({n:"AT"+(uc.items.length+1),v:"",p:"1",m:""});syncUnitValue(CUR_UNIT.code,CUR_UNIT.uk);renderUnitModal();}
+function delUnitItem(idx){if(!CUR_UNIT)return;const uc=unitCfg(CUR_UNIT.code,CUR_UNIT.uk);if(!uc)return;uc.items.splice(idx,1);if(!uc.items.length)uc.items.push({n:"AT1",v:"",p:"1",m:""});syncUnitValue(CUR_UNIT.code,CUR_UNIT.uk);renderUnitModal();}
+function editUnitItem(idx,field,val){
+ if(!CUR_UNIT)return;
+ const uc=unitCfg(CUR_UNIT.code,CUR_UNIT.uk);if(!uc||!uc.items[idx])return;
+ uc.items[idx][field]=val;
+ syncUnitValue(CUR_UNIT.code,CUR_UNIT.uk);
+ const res=calcUnitComp(uc),isSum=uc.mode==="sum",isPond=uc.mode==="pond",st=$("u-stats");
+ if(st){
+  if(isSum){
+   st.innerHTML=`<div class="u-stat-box"><div class="u-stat-card"><small>Soma acumulada (máx. 10)</small><b>${res.lancadas!=null?f1(res.lancadas):"–"}</b></div><div class="u-stat-card"><small>Avaliações lançadas</small><b>${res.filled} / ${res.total}</b>${res.sumMax?`<span class="mu" style="font-size:11px;display:block">Liberado: ${f1(res.sumDoneMax)} / ${f1(res.sumMax)} pts</span>`:""}</div></div>`;
+  }else{
+   const cards=st.querySelectorAll(".u-stat-card");
+   if(cards[0])cards[0].innerHTML=`<small>Só lançadas (ritmo atual)</small><b>${res.lancadas!=null?f1(res.lancadas):"–"}</b><span class="mu" style="font-size:11px;display:block">${res.filled} de ${res.total} itens</span>`;
+   if(cards[1])cards[1].innerHTML=`<small>Com 0 nas faltantes (mínimo)</small><b>${res.comZero!=null?f1(res.comZero):"–"}</b><span class="mu" style="font-size:11px;display:block">${isPond?`Pesos: ${res.doneW}/${res.sumW}`:`Itens: ${res.filled}/${res.total}`}</span>`;
+  }
+ }
+}
+function importSigaaFormula(){
+ if(!CUR_UNIT)return;
+ const inp=$("u-fml-in"),uc=unitCfg(CUR_UNIT.code,CUR_UNIT.uk);if(!inp||!uc)return;
+ const txt=inp.value.trim();if(!txt){toast("Cole a linha de cálculo do SIGAA.");return;}
+ const matches=[...txt.matchAll(/([A-Za-zÀ-ÿ0-9_]+)\s*\*\s*([0-9]+(?:[.,][0-9]+)?)/g)];
+ if(!matches.length){toast("Não encontrei pares (SIGLA * PESO) na fórmula.");return;}
+ const prevMap=new Map((uc.items||[]).map(x=>[String(x.n||"").trim().toUpperCase(),x.v||""]));
+ uc.items=matches.map(m=>({n:m[1],v:prevMap.get(m[1].toUpperCase())||"",p:m[2].replace(".",","),m:""}));
+ uc.mode="pond";
+ syncUnitValue(CUR_UNIT.code,CUR_UNIT.uk);
+ renderUnitModal();
+ toast(`${uc.items.length} avaliações importadas da fórmula!`);
+}
 function semCalc(code){const el=$("sm-"+code+"-md");if(!el)return;const c=C.find(x=>x.c==code),o=semInfo(c),w=(k,h)=>$("sm-"+code+"-"+k).innerHTML=h;
  const md=o.mf!=null?o.mf:o.mp;
  w("md",md==null?"–":`<b>${f1(md)}</b>`);
@@ -1283,7 +1482,7 @@ function shortDiscName(name){
   .replace(/\bIntermedi[áa]ria\b/gi,"Interm.");
  return s.length>22?s.slice(0,21)+"…":s;
 }
-function inferTurno(hr){const m=String(hr||"").toUpperCase().match(/[2-6]+([MTN])[1-6]+/);return m?m[1]:"";}
+function inferTurno(hr){const m=String(hr||"").toUpperCase().match(/[2-7]+([MTN])[1-6]+/);return m?m[1]:"";}
 function parseSigaaHorarios(raw){
  const s=String(raw||"").trim();
  const reg=[],seenReg=new Set();
@@ -1294,8 +1493,10 @@ function parseSigaaHorarios(raw){
   if(dm&&dm[1]===dm[2])continue;
   const codes=ch.replace(/\([^)]*\)/g,"").trim().split(/\s+/).filter(Boolean);
   for(const tok of codes){
-   const m=tok.toUpperCase().match(/^([2-6]+)([MTN])([1-6]+)$/);
+   const m=tok.toUpperCase().match(/^([2-7]+)([MTN])([1-6]+)$/);
    if(!m)continue;
+   const slots=SIGAA_SLOTS[m[2]];
+   if(!slots||!m[3].split("").every(n=>slots[+n]))continue;
    const norm=m[1]+m[2]+m[3];
    if(!seenReg.has(norm)){seenReg.add(norm);reg.push(norm);}
   }
@@ -1303,9 +1504,9 @@ function parseSigaaHorarios(raw){
  return{reg,raw:s};
 }
 function fmtOneCode(tok){
- const m=String(tok||"").toUpperCase().match(/^([2-6]+)([MTN])([1-6]+)$/);
+ const m=String(tok||"").toUpperCase().match(/^([2-7]+)([MTN])([1-6]+)$/);
  if(!m)return tok;
- const days=[...new Set(m[1].split(""))].map(d=>SIGAA_DAYS[d]).filter(Boolean).join("/");
+ const days=[...new Set(m[1].split(""))].map(d=>SIGAA_DAYS[d]||(d==="7"?"Sáb":"")).filter(Boolean).join("/");
  const slots=SIGAA_SLOTS[m[2]],nums=m[3].split("").map(Number).filter(n=>slots&&slots[n]);
  if(!days||!nums.length)return tok;
  const ini=slots[Math.min(...nums)][0],fim=slots[Math.max(...nums)][1];
@@ -1390,7 +1591,7 @@ function smK(){const s=smSummary();
 function semRender(){const L=smRows();
  const cand=C.filter(c=>!c.x&&!(S[c.c]||{}).on),pendC=cand.filter(c=>calc(c).k!="ok"),doneC=cand.filter(c=>calc(c).k=="ok");
  $("sm-add").innerHTML='<option value="">Escolher disciplina…</option>'+pendC.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("")+(doneC.length?`<optgroup label="Já concluídas (reabrir)">${doneC.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("")}</optgroup>`:"");
- const inp=(c,k,l)=>`<td data-l="${l}"><input inputmode="decimal" data-k="${c.c}-${k}" value="${esc(String((S[c.c]||{})[k]??""))}" oninput="set('${c.c}','${k}',this.value)"></td>`;
+ const inp=(c,k,l)=>{const uc=k!=="r"?unitCfg(c.c,k):null;const lbl=uc?`${UNIT_MODE_SHORT[uc.mode]} (${uc.items.length})`:"▾ Compor";return `<td data-l="${l}"><input inputmode="decimal" data-k="${c.c}-${k}" value="${esc(String((S[c.c]||{})[k]??""))}"${uc?` readonly title="Calculado pela composição — clique para editar" onclick="openUnitModal('${c.c}','${k}')"`:""} oninput="set('${c.c}','${k}',this.value)">${k!=="r"?`<div class="u-comp-wrap"><button type="button" id="ucb-${c.c}-${k}" class="u-comp-btn${uc?" on":""}" onclick="toggleUnitMenu('${c.c}','${k}',this,event)">${lbl}</button></div>`:""}</td>`;};
  $("smt").innerHTML='<thead><tr>'+["Disciplina","U1","U2","U3","4ª prova","Média","Situação","Ação"].map(h=>`<th>${h}</th>`).join("")+'</tr></thead><tbody>'+
  L.map(c=>{const ef=effHorario(c.c),hr=ef.hr,loc=ef.loc;return `<tr id="sm-row-${c.c}"><td><b>${esc(dName(c))}</b><br><small class="mu">${c.c} · ${c.h}h${ef.tur?" · "+TURNO_LBL[ef.tur]:""}${loc?" · "+esc(loc):""}</small><div><button type="button" class="o" style="padding:1px 7px;font-size:11px;margin-top:3px" onclick="openHrModal('${c.c}')">${hr?"🕒 "+esc(fmtHorario(hr,true)):"+ Horário / Sala"}</button></div></td>${inp(c,"a","U1")}${inp(c,"b","U2")}${inp(c,"c","U3")}${inp(c,"r","4ª prova")}<td data-l="Média" id="sm-${c.c}-md"></td><td data-l="Situação" id="sm-${c.c}-st"></td><td data-l="Ação" style="white-space:nowrap"><span id="sm-${c.c}-con"></span><button class="o" style="padding:3px 7px" title="Abrir fórum" onclick="openForum('${c.c}',event)">💬</button> <button class="o" style="padding:3px 7px" title="Abrir nas notas" onclick="go('${c.c}')">✏️</button> <button class="o" style="padding:3px 7px" title="Remover do semestre" onclick="set('${c.c}','on',false)">🗑️</button></td></tr>`;}).join("")+
  (S.ATIV&&S.ATIV.d?'<tr class="ativ"><td><b>Atividades complementares</b><br><small class="mu">CON4901 · 160h</small></td><td colspan="5"><small>Integralizado · carga horária validada</small></td><td><span class="b ok">Aprovado</span></td><td><small>✓ Concluída</small></td></tr>':"")+'</tbody>';
@@ -1407,9 +1608,9 @@ function semRender(){const L=smRows();
   L.forEach(c=>{
    const ef=effHorario(c.c),p=parseSigaaHorarios(ef.hr);
    p.reg.forEach(tok=>{
-    const m=tok.match(/^([2-6]+)([MTN])([1-6]+)$/);if(!m)return;
-    const pairs=[...new Set(m[3].split("").map(n=>m[2]+pairOf(+n)))];
-    m[1].split("").forEach(d=>pairs.forEach(sk=>{
+    const m=tok.match(/^([2-7]+)([MTN])([1-6]+)$/);if(!m)return;
+    const pairs=[...new Set(m[3].split("").filter(n=>SIGAA_SLOTS[m[2]]&&SIGAA_SLOTS[m[2]][+n]).map(n=>m[2]+pairOf(+n)))];
+    m[1].split("").filter(d=>d!=="7").forEach(d=>pairs.forEach(sk=>{
      grid[sk]=grid[sk]||{};
      const arr=(grid[sk][d]=grid[sk][d]||[]);
      if(!arr.some(x=>x.c===c.c))arr.push({c:c.c,n:dName(c),sn:shortDiscName(dName(c)),loc:ef.loc});
@@ -1856,7 +2057,7 @@ function discEditHTML(c,prefix){
  const e=S[c.c]||{},r=calc(c),bid=prefix==="dm"?"dm-b-"+c.c:"b-"+c.c;
  let body=`<div class="t"><span><b>${esc(dName(c))}</b> <small>${c.c} · ${c.h}h</small></span><span class="b ${r.k}" id="${bid}">${esc(r.st)}</span></div>`;
  body+=c.x?`<div class="g"><label><input type="checkbox" ${e.d?"checked":""} onchange="set('${c.c}','d',this.checked)"> Concluída</label></div>`
- :`<div class="g">${["a","b","c","r"].map((k,i)=>`<input inputmode="decimal" data-k="${c.c}-${k}" placeholder="${i<3?"U"+(i+1):"Rep."}" value="${esc(String(e[k]??""))}" oninput="set('${c.c}','${k}',this.value)">`).join("")}<label><input type="checkbox" data-on="${c.c}" ${e.on?"checked":""} onchange="set('${c.c}','on',this.checked)"> cursando</label></div>`;
+ :`<div class="g">${["a","b","c","r"].map((k,i)=>{const uc=i<3?unitCfg(c.c,k):null;return `<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px"><input inputmode="decimal" data-k="${c.c}-${k}" placeholder="${i<3?"U"+(i+1):"Rep."}" value="${esc(String(e[k]??""))}"${uc?" readonly onclick=\"openUnitModal('"+c.c+"','"+k+"')\"":""} oninput="set('${c.c}','${k}',this.value)">${i<3?`<button type="button" class="u-comp-btn${uc?" on":""}" onclick="toggleUnitMenu('${c.c}','${k}',this,event)">${uc?UNIT_MODE_SHORT[uc.mode]:"▾"}</button>`:""}</span>`;}).join("")}<label><input type="checkbox" data-on="${c.c}" ${e.on?"checked":""} onchange="set('${c.c}','on',this.checked)"> cursando</label></div>`;
  if(c.s===9)body+=`<div class="g"><input class="p" data-opt="${c.c}" placeholder="Nome da optativa (ex: Contabilidade Ambiental)" value="${esc(e.name||"")}" oninput="set('${c.c}','name',this.value)"></div>`;
  body+=`<div class="g"><input class="p" data-p="${c.c}" placeholder="Professor(a)" value="${esc(e.p||"")}" oninput="set('${c.c}','p',this.value)"></div>`;
  if(!c.x)body+=`<div class="g"><input class="p" style="flex:1;min-width:140px" data-hr="${c.c}" placeholder="Horário (ex: 26N34)" value="${esc(e.hr||"")}" onchange="set('${c.c}','hr',this.value.trim())"><input class="p" style="width:95px" data-loc="${c.c}" placeholder="Local (VC4)" value="${esc(e.loc||"")}" onchange="set('${c.c}','loc',this.value.trim())"></div>`;
