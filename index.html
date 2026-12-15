@@ -62,6 +62,7 @@ body{padding:0}
 .onb-step small{font-size:12px;line-height:1.35;display:block}
 .onb-tut{background:var(--bg);border:1px dashed var(--pri);border-radius:12px;padding:12px;margin-bottom:14px;text-align:left;font-size:12.5px;line-height:1.45}
 .onb-tut[hidden]{display:none}
+.onb-priv{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 12px;margin:0 0 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 11%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 35%,var(--bd));font-size:12.5px;line-height:1.4;color:var(--tx)}
 .tut-img{width:100%;max-width:440px;border-radius:8px;border:1px solid var(--bd);margin:6px 0 10px;display:block}
 .mi svg{width:16px;height:16px;flex:none;opacity:.75}
 .mi.on svg{opacity:1;color:var(--pri)}
@@ -406,6 +407,7 @@ main{max-width:1040px;margin:auto}
    <div class="onb-step"><span class="onb-ic">🗓️</span><div><b>2. Confira o Semestre e Faltas</b><small>Acompanhe médias parciais, metas da U3 e o limite de 25% de faltas por disciplina.</small></div></div>
    <div class="onb-step"><span class="onb-ic">🔔</span><div><b>3. Ative Notificações e Fóruns</b><small>Receba lembretes de entregas e troque avisos e materiais com colegas da turma.</small></div></div>
   </div>
+  <div class="onb-priv"><span style="font-size:18px;line-height:1.2">🔒</span><div><b>Privacidade garantida:</b> ninguém consegue ver suas notas, faltas ou disciplinas cursadas — esses dados ficam privados só na sua conta.</div></div>
   <div style="margin-bottom:12px"><button type="button" class="o" style="padding:5px 12px;font-size:12.5px;border-radius:99px" onclick="onbTutToggle()">📖 Ver tutorial de como baixar no SIGAA</button></div>
   <div class="onb-tut" id="onb-tut" hidden>
    <b>Como baixar os PDFs no SIGAA (UFRN):</b>
@@ -437,6 +439,7 @@ main{max-width:1040px;margin:auto}
     </div>
    </details>
   </div>
+  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu);margin-bottom:12px;cursor:pointer"><input type="checkbox" id="onb-never"> Não mostrar novamente</label>
   <div class="onb-acts">
    <button class="o" onclick="onbClose()">Começar sem importar</button>
    <button onclick="onbClose('importar')">Importar PDFs do SIGAA</button>
@@ -534,7 +537,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=58,SESSION_TS=Date.now();
+const APP_BUILD=61,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1743,7 +1746,7 @@ function openCodModal(){
 }
 function closeCodModal(){if($("cod-mdl"))$("cod-mdl").hidden=true;}
 let CUR_HR_CODE="";
-const EQUIV_CODES={CON5403:"CON4408",CON5601:"CON4801",CON5702:"CON4302",CON5404:"CON4201",CON5405:"CON4202"};
+const EQUIV_CODES={CON5403:"CON4408",CON5601:"CON4801",CON5702:"CON4302",CON5404:"CON4201",CON5405:"CON4202",DPR0052:"DPR0039"};
 const EQUIV_REV={CON4408:"CON5403",CON4801:"CON5601",CON4302:"CON5702",CON4201:"CON5404",CON4202:"CON5405"};
 function normDiscName(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
 function resolveOfferDisc(origCode,info){
@@ -2979,9 +2982,18 @@ function render(){
  comp();map();semRender();falRender();avRender();forRender();tccRender();perfRender();sugRender();
  const g=S._cfg||{};if($("sem-cfg"))$("sem-cfg").value=g.sem||"2026.2";if($("usr-cfg"))$("usr-cfg").value=g.user||"";if($("sm-yr"))$("sm-yr").textContent=semName();$("per").value=g.per??6;$("ext").value=g.extra??180;if($("ira-cfg"))$("ira-cfg").value=g.ira!=null&&g.ira!==""?String(g.ira).replace(".",","):"";summary();
 }
-function onbOpen(showTut){$("onb-bg").hidden=false;if(showTut)$("onb-tut").hidden=false;}
+let ONB_SHOWN_SESSION=false;
+function hasAnyCourseData(){
+ return Object.keys(S).some(k=>!k.startsWith("_")&&S[k]&&(S[k].on||(S[k].a!=null&&S[k].a!=="")||(S[k].b!=null&&S[k].b!=="")||(S[k].c!=null&&S[k].c!=="")||(S[k].r!=null&&S[k].r!=="")||(S[k].fin!=null&&S[k].fin!=="")||S[k].d))||(S._comp&&S._comp.length>0);
+}
+function checkEmptyOnb(){
+ if(ONB_SHOWN_SESSION||hasAnyCourseData()||(S._cfg&&S._cfg.onbNever)||lsGet("onb_never")==="1")return;
+ const ls=$("login-screen");if(ls&&!ls.hidden)return;
+ onbOpen(false);
+}
+function onbOpen(showTut){ONB_SHOWN_SESSION=true;if($("onb-never"))$("onb-never").checked=!!((S._cfg&&S._cfg.onbNever)||lsGet("onb_never")==="1");$("onb-bg").hidden=false;if(showTut)$("onb-tut").hidden=false;}
 function onbTutToggle(){$("onb-tut").hidden=!$("onb-tut").hidden;}
-function onbClose(dest){$("onb-bg").hidden=true;(S._cfg=S._cfg||{}).onbDone=1;save();if(dest)go2(dest);}
+function onbClose(dest){ONB_SHOWN_SESSION=true;$("onb-bg").hidden=true;S._cfg=S._cfg||{};S._cfg.onbDone=1;if($("onb-never")&&$("onb-never").checked){S._cfg.onbNever=1;lsSet("onb_never","1");}save();if(dest)go2(dest);}
 let localBypass=false,fbReady=null;
 async function doGoogleLogin(){
  const btn=$("login-g");if(btn)btn.textContent="Conectando...";
@@ -2999,7 +3011,7 @@ async function doGoogleLogin(){
  }finally{if(btn)btn.textContent="Entrar com Google";}
 }
 function authUI(){const a=$("auth"),ls=$("login-screen");
- if(!fb){a.innerHTML="<small>Modo local (sem login)</small>";if(ls)ls.hidden=true;return;}
+ if(!fb){a.innerHTML="<small>Modo local (sem login)</small>";if(ls)ls.hidden=true;setTimeout(checkEmptyOnb,200);return;}
  a.innerHTML=user?`<span style="display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0" onclick="go2('perfil')">${avtHTML("avt-sm")}<small style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(userName())}</small></span> <button class="o" id="out">Sair</button>`:`<button id="in" onclick="doGoogleLogin()">Entrar com Google</button>`;
  if($("out"))$("out").onclick=()=>{localBypass=false;lsSet("fb_was_in","0");fb.A.signOut(fb.au);};
  if(ls)ls.hidden=!!(user||localBypass);
@@ -3142,7 +3154,7 @@ async function initFB(){if(!FB.apiKey)return authUI();
     try{S=JSON.parse(lsGet("disc")||"{}");}catch(e2){S={};}
     toast("Nuvem indisponível ("+(e.code||e.message||"rede")+"). Tentando reconectar...");
    }
-   authUI();render();syncAllActive();savePresence();
+   authUI();render();syncAllActive();savePresence();checkEmptyOnb();
    UNSUB_USR=F.onSnapshot(F.doc(db,"users",u.uid),snap=>{
     if(!snap.exists()||snap.metadata.hasPendingWrites)return;
     const raw=snap.data().d||"{}";
@@ -3194,6 +3206,9 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:61,items:[{ic:"✅",t:"Opção Não mostrar novamente",d:"Adicionada a caixa Não mostrar novamente no aviso de boas-vindas para quem preferir dispensá-lo de vez."}]},
+ {v:60,items:[{ic:"🔒",t:"Aviso de privacidade na entrada",d:"Quem entra no painel sem disciplinas importadas agora vê o aviso de boas-vindas reforçando que suas notas, faltas e matérias cursadas são 100% privadas."}]},
+ {v:59,items:[{ic:"🔄",t:"Equivalência DPR0052 ↔ DPR0039",d:"Direito Empresarial para Administração (DPR0052) agora é reconhecida como equivalente a Elementos do Direito Empresarial (DPR0039) no Simulador, na Oferta 2027.1 e na importação."}]},
  {v:58,items:[{ic:"🔄",t:"Equivalências de Métodos Quantitativos e Pesquisa",d:"Métodos de Pesquisa em Contabilidade (CON5702) e Métodos Quantitativos I e II (CON5404/CON5405) agora são reconhecidas como equivalentes às obrigatórias do Mapa (CON4302, CON4201 e CON4202)."}]},
  {v:57,items:[{ic:"📚",t:"Simulador organizado por semestre",d:"As disciplinas da Oferta 2027.1 no Simulador de Grade agora são agrupadas por período (1º ao 8º) e Optativas, em vez de ordem alfabética."}]},
  {v:55,items:[{ic:"🎯",t:"Filtro de optativas no Simulador",d:"Adicionada a opção Só optativas no Simulador de Grade para listar apenas as disciplinas optativas ofertadas em 2027.1."}]},
