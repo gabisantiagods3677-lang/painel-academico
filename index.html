@@ -337,6 +337,18 @@ main{max-width:1040px;margin:auto}
 .u-stat-card small{display:block;color:var(--mu);font-size:11.5px}
 .u-stat-card b{font-size:16px;color:var(--tx)}
 
+#print-grade{display:none}
+@media print{
+ body{background:#fff!important;color:#0f172a!important}
+ body.printing-grade>*:not(#print-grade){display:none!important}
+ body.printing-grade #print-grade{display:block!important;padding:10px 0;font-family:system-ui,-apple-system,sans-serif}
+ .pg-hd{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+ .pg-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px}
+ .pg-tbl th,.pg-tbl td{border:1px solid #cbd5e1;padding:6px 7px;text-align:left;vertical-align:top}
+ .pg-tbl th{background:#eff6ff;color:#1e3a8a;font-weight:700}
+ .pg-cell{background:#eff6ff;border-left:3px solid #2563eb;padding:3px 5px;border-radius:4px;margin-bottom:3px;font-weight:600}
+ .pg-cell small{display:block;font-weight:400;color:#475569;font-size:10px}
+}
 #whatsnew-dd{position:fixed;inset:0;z-index:1250;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:wnFade .18s ease-out}
 #whatsnew-dd[hidden]{display:none}
 @keyframes wnFade{from{opacity:0}to{opacity:1}}
@@ -376,6 +388,10 @@ main{max-width:1040px;margin:auto}
 <div id="u-mdl" class="mdl-bg" hidden onclick="if(event.target===this)closeUnitModal()">
  <div class="mdl-box" style="max-width:520px" role="dialog" aria-modal="true"><div id="u-mdl-c"></div></div>
 </div>
+<div id="hx-mdl" class="mdl-bg" hidden onclick="if(event.target===this)closeHxModal()">
+ <div class="mdl-box" style="max-width:640px" role="dialog" aria-modal="true"><div id="hx-mdl-c"></div></div>
+</div>
+<div id="print-grade"></div>
 <div id="of27-mdl" class="mdl-bg" hidden onclick="if(event.target===this)closeOferta27Modal()">
  <div class="mdl-box" style="max-width:680px" role="dialog" aria-modal="true"><div id="of27-mdl-c"></div></div>
 </div>
@@ -517,7 +533,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=52,SESSION_TS=Date.now();
+const APP_BUILD=55,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1726,8 +1742,8 @@ function openCodModal(){
 }
 function closeCodModal(){if($("cod-mdl"))$("cod-mdl").hidden=true;}
 let CUR_HR_CODE="";
-const EQUIV_CODES={CON5403:"CON4408"};
-const EQUIV_REV={CON4408:"CON5403"};
+const EQUIV_CODES={CON5403:"CON4408",CON5601:"CON4801"};
+const EQUIV_REV={CON4408:"CON5403",CON4801:"CON5601"};
 function normDiscName(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
 function resolveOfferDisc(origCode,info){
  const nn=normDiscName(info&&info.n);
@@ -1845,7 +1861,7 @@ function renderOferta27Modal(){
   <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:8px;cursor:pointer"><input type="checkbox" ${OF27_PEND?"checked":""} onchange="OF27_PEND=this.checked;renderOferta27Modal()"> Ocultar já concluídas</label>
   <div style="max-height:58vh;overflow-y:auto;padding-right:4px">${listHTML}</div>`;
 }
-let SIM_Q="",SIM_TUR="",SIM_PEND=true,SIM_ONLY=false;
+let SIM_Q="",SIM_TUR="",SIM_PEND=true,SIM_ONLY=false,SIM_OPT=false;
 function simMap(){
  const raw=(S._sim27&&typeof S._sim27==="object")?S._sim27:{};
  const clean={};
@@ -1947,6 +1963,7 @@ function simRender(){
    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:8px;font-size:12.5px">
     <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="sim-pend" type="checkbox" ${SIM_PEND?"checked":""} onchange="SIM_PEND=this.checked;simRenderList()"> Ocultar já concluídas</label>
     <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="sim-only" type="checkbox" ${SIM_ONLY?"checked":""} onchange="SIM_ONLY=this.checked;simRenderList()"> Só selecionadas</label>
+    <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input id="sim-opt" type="checkbox" ${SIM_OPT?"checked":""} onchange="SIM_OPT=this.checked;simRenderList()"> Só optativas</label>
    </div>
    <div id="sim-list"></div>
   </div>
@@ -1955,6 +1972,7 @@ function simRender(){
  if($("sim-tur"))$("sim-tur").value=SIM_TUR;
  if($("sim-pend"))$("sim-pend").checked=SIM_PEND;
  if($("sim-only"))$("sim-only").checked=SIM_ONLY;
+ if($("sim-opt"))$("sim-opt").checked=SIM_OPT;
  simRenderTop();simRenderGrid();simRenderList();
 }
 function simRenderTop(){
@@ -1980,7 +1998,7 @@ function simRenderGrid(){
   return `<td>${items.length?items.map(it=>`<button type="button" class="hr-cell${conf?" sim-conf":""}" title="${esc(it.n)} (${esc(it.tm.t)}) — toque para remover" onclick="simToggle('${it.code}',${it.idx})">${conf?"⚠️ ":""}${esc(it.sn)}<small>${esc(it.tm.t)}${it.tm.loc&&it.tm.loc!=="A definir"?" · "+esc(it.tm.loc):""} · ✕</small></button>`).join(""):`<span class="mu" style="opacity:.45">—</span>`}</td>`;
  }).join("")}</tr>`).join("")}</tbody></table></div>`:`<p class="mu" style="margin:6px 0 0;font-size:13px">Nenhuma turma presencial selecionada ainda. Escolha turmas abaixo para montar sua grade.</p>`;
  const eadHTML=d.ead.length?`<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><small class="mu" style="font-weight:600">EAD:</small>${d.ead.map(it=>`<span class="sim-chip">${esc(shortDiscName(it.info.n))} (${esc(it.tm.t)}) <button type="button" title="Remover" onclick="simToggle('${it.code}',${it.idx})">✕</button></span>`).join("")}</div>`:"";
- gb.innerHTML=`<div class="card"><div class="card-hd" style="margin-bottom:4px"><div><h3 style="margin:0">🗓️ Grade simulada</h3><small class="mu">Seg a Sex · toque em um bloco para remover da simulação</small></div><button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="openCodModal()">ℹ️ Códigos</button></div>${tblHTML}${eadHTML}</div>`;
+ gb.innerHTML=`<div class="card"><div class="card-hd" style="margin-bottom:4px"><div><h3 style="margin:0">🗓️ Grade simulada</h3><small class="mu">Seg a Sex · toque em um bloco para remover da simulação</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="openHxModal('sim')">📅 Emitir / Agenda</button><button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="openCodModal()">ℹ️ Códigos</button></div></div>${tblHTML}${eadHTML}</div>`;
 }
 function simRenderList(){
  const lb=$("sim-list");if(!lb)return;
@@ -1988,6 +2006,8 @@ function simRenderList(){
  const q=SIM_Q.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
  const entries=Object.entries(OFERTA_2027_1).filter(([code,info])=>{
   const cObj=resolveOfferDisc(code,info),eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
+  const isOpt=!cObj||/^OPT/.test(cObj.c);
+  if(SIM_OPT&&!isOpt)return false;
   if(SIM_ONLY&&m[code]==null)return false;
   if(SIM_PEND&&!SIM_ONLY&&cObj&&calc(cObj).k==="ok")return false;
   const hay=(code+" "+eq+" "+info.n+" "+info.turmas.map(t=>t.p+" "+t.hr+" "+t.loc).join(" ")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -2098,10 +2118,202 @@ function semRender(){const L=smRows();
   const tblHTML=activeSlots.length?`<div class="hr-wrap"><table class="hr-tbl"><thead><tr><th>Horário</th>${days.map(d=>`<th class="${d===todayDay?"today":""}">${SIGAA_DAYS[d]}</th>`).join("")}</tr></thead><tbody>${activeSlots.map(sl=>`<tr><td>${sl.lbl}</td>${days.map(d=>{const items=(grid[sl.k]&&grid[sl.k][d])||[];return `<td class="${d===todayDay?"today":""}">${items.length?items.map(it=>`<button type="button" class="hr-cell" title="${esc(it.n)} — toque para editar horário/sala" onclick="openHrModal('${it.c}')">${esc(it.sn)}${it.loc?`<small>${esc(it.loc)}</small>`:""}</button>`).join(" "):'<span class="mu" style="opacity:.45">—</span>'}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`:"";
   const freeTextList=L.filter(c=>{const ef=effHorario(c.c);const p=parseSigaaHorarios(ef.hr);return ef.hr&&!p.reg.length;});
   const freeHTML=freeTextList.length?`<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">${freeTextList.map(c=>{const ef=effHorario(c.c);return `<div style="font-size:12.5px">• <b>${esc(shortDiscName(dName(c)))}:</b> ${esc(ef.hr)}${ef.loc?" · "+esc(ef.loc):""}</div>`;}).join("")}</div>`:"";
-  hb.innerHTML=`<div class="card-hd" style="margin-bottom:4px"><div><h3 style="margin:0">🕒 Horários do semestre ${esc(semName())}</h3><small class="mu">${L.some(c=>effHorario(c.c).hr)?"Seg a Sex · blocos de 50 min (toque na matéria para editar horário ou sala)":"Toque em + Horário / Sala em qualquer disciplina acima ou importe o Atestado de Matrícula"}</small></div><button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="openCodModal()">ℹ️ Entender códigos</button></div>${tblHTML}${freeHTML}`;
+  hb.innerHTML=`<div class="card-hd" style="margin-bottom:4px"><div><h3 style="margin:0">🕒 Horários do semestre ${esc(semName())}</h3><small class="mu">${L.some(c=>effHorario(c.c).hr)?"Seg a Sex · blocos de 50 min (toque na matéria para editar horário ou sala)":"Toque em + Horário / Sala em qualquer disciplina acima ou importe o Atestado de Matrícula"}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="openHxModal('sem')">📅 Emitir / Agenda</button><button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="openCodModal()">ℹ️ Entender códigos</button></div></div>${tblHTML}${freeHTML}`;
  }
 }
 function smAdd(){const v=$("sm-add").value;if(v)set(v,"on",true);}
+let HX_MODE="sem",HX_START="",HX_WEEKS=18;
+const ICS_DAYS={"2":"MO","3":"TU","4":"WE","5":"TH","6":"FR","7":"SA"};
+function hxDefaultStart(mode){
+ const is27=mode==="sim"||semName()==="2027.1";
+ if(is27)return "2027-02-22";
+ const d=new Date(),day=d.getDay(),diff=(day===0?1:(day===6?2:1-day));
+ d.setDate(d.getDate()+diff);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function hxItems(mode){
+ if(mode==="sim"){
+  return Object.entries(simMap()).map(([code,idx])=>{
+   const info=OFERTA_2027_1[code],tm=info.turmas[idx];
+   return {code,name:info.n,turma:tm.t,hr:tm.hr,loc:tm.loc&&tm.loc!=="A definir"?tm.loc:"",prof:tm.p&&tm.p!=="A definir"?tm.p:""};
+  });
+ }
+ return smRows().map(c=>{
+  const ef=effHorario(c.c),e=S[c.c]||{};
+  return {code:c.c,name:dName(c),turma:"",hr:ef.hr||"",loc:ef.loc||"",prof:e.p||""};
+ });
+}
+function hxExpandTokens(hr){
+ const p=parseSigaaHorarios(hr),blocks=[];
+ p.reg.forEach(tok=>{
+  const m=tok.match(/^([2-7]+)([MTN])([1-6]+)$/);if(!m)return;
+  const slots=SIGAA_SLOTS[m[2]],nums=[...new Set(m[3].split("").map(Number).filter(n=>slots&&slots[n]))].sort((a,b)=>a-b);
+  if(!nums.length)return;
+  const days=[...new Set(m[1].split("").filter(d=>d>="2"&&d<="6"))];
+  if(!days.length)return;
+  let grp=[nums[0]];
+  const groups=[];
+  for(let i=1;i<nums.length;i++){
+   if(nums[i]===nums[i-1]+1)grp.push(nums[i]);
+   else{groups.push(grp);grp=[nums[i]];}
+  }
+  groups.push(grp);
+  groups.forEach(g=>{
+   blocks.push({days,turn:m[2],s:slots[g[0]].s,e:slots[g[g.length-1]].e,tok});
+  });
+ });
+ return blocks;
+}
+function hxFirstDateForDays(startIso,days){
+ const [y,m,d]=startIso.split("-").map(Number);
+ const base=new Date(y,m-1,d);
+ const wanted=new Set(days.map(Number));
+ for(let i=0;i<7;i++){
+  const cur=new Date(base);cur.setDate(base.getDate()+i);
+  const sigaaDay=cur.getDay()+1;
+  if(wanted.has(sigaaDay))return cur;
+ }
+ return base;
+}
+function hxFmtIcsDt(dt,hhmm){
+ const [hh,mm]=hhmm.split(":");
+ return dt.getFullYear()+String(dt.getMonth()+1).padStart(2,"0")+String(dt.getDate()).padStart(2,"0")+"T"+hh+mm+"00";
+}
+function hxGCalUrl(item,blk){
+ const startIso=HX_START||hxDefaultStart(HX_MODE);
+ const weeks=Math.max(1,Math.min(30,parseInt(HX_WEEKS,10)||18));
+ const dt=hxFirstDateForDays(startIso,blk.days);
+ const dates=hxFmtIcsDt(dt,blk.s)+"/"+hxFmtIcsDt(dt,blk.e);
+ const byday=blk.days.map(d=>ICS_DAYS[d]).filter(Boolean).join(",");
+ const count=weeks*blk.days.length;
+ const title=item.name+(item.turma?` (${item.turma})`:"");
+ const details=[item.code,item.prof?"Prof.: "+item.prof:"","Painel Acadêmico UFRN"].filter(Boolean).join(" · ");
+ const recur=`RRULE:FREQ=WEEKLY;BYDAY=${byday};COUNT=${count}`;
+ return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&ctz=America/Fortaleza&recur=${encodeURIComponent(recur)}&location=${encodeURIComponent(item.loc||"UFRN")}&details=${encodeURIComponent(details)}`;
+}
+function hxDownloadIcs(){
+ const items=hxItems(HX_MODE);
+ const startIso=HX_START||hxDefaultStart(HX_MODE);
+ const weeks=Math.max(1,Math.min(30,parseInt(HX_WEEKS,10)||18));
+ const events=[];
+ const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
+ const escIcs=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+ items.forEach((it,idx)=>{
+  const blks=hxExpandTokens(it.hr);
+  blks.forEach((b,bi)=>{
+   const dt=hxFirstDateForDays(startIso,b.days);
+   const byday=b.days.map(d=>ICS_DAYS[d]).filter(Boolean).join(",");
+   const count=weeks*b.days.length;
+   const title=it.name+(it.turma?` (${it.turma})`:"");
+   const details=[it.code,it.prof?"Prof.: "+it.prof:"","Painel Acadêmico UFRN"].filter(Boolean).join(" · ");
+   events.push([
+    "BEGIN:VEVENT",
+    `UID:ufrn-${HX_MODE}-${it.code}-${idx}-${bi}-${Date.now()}@painel`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=America/Fortaleza:${hxFmtIcsDt(dt,b.s)}`,
+    `DTEND;TZID=America/Fortaleza:${hxFmtIcsDt(dt,b.e)}`,
+    `RRULE:FREQ=WEEKLY;BYDAY=${byday};COUNT=${count}`,
+    `SUMMARY:${escIcs(title)}`,
+    it.loc?`LOCATION:${escIcs(it.loc)}`:"",
+    `DESCRIPTION:${escIcs(details)}`,
+    "END:VEVENT"
+   ].filter(Boolean).join("\r\n"));
+  });
+ });
+ if(!events.length){toast("Nenhuma disciplina com horário SIGAA (ex.: 24M12) para exportar.");return;}
+ const ics=[
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "PRODID:-//Painel Academico UFRN//Horarios//PT",
+  "CALSCALE:GREGORIAN",
+  "X-WR-CALNAME:Aulas UFRN " + (HX_MODE==="sim"?"2027.1":semName()),
+  "X-WR-TIMEZONE:America/Fortaleza",
+  ...events,
+  "END:VCALENDAR"
+ ].join("\r\n");
+ const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download=`horarios-${(HX_MODE==="sim"?"2027-1":semName()).replace(/[^a-zA-Z0-9]+/g,"-")}.ics`;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast("Arquivo .ics baixado! Importe no Google Agenda ou no calendário do celular.");
+}
+function hxPrintGrade(){
+ const items=hxItems(HX_MODE);
+ if(!items.length){toast("Nenhuma disciplina para emitir.");return;}
+ const semLbl=HX_MODE==="sim"?"Simulação 2027.1":semName();
+ const grid={};
+ const blockDefs=[
+  {k:"M12",lbl:"07:00–08:40"},{k:"M34",lbl:"08:50–10:30"},{k:"M56",lbl:"10:40–12:20"},
+  {k:"T12",lbl:"13:00–14:40"},{k:"T34",lbl:"14:50–16:30"},{k:"T56",lbl:"16:40–18:20"},
+  {k:"N12",lbl:"18:40–20:20"},{k:"N34",lbl:"20:30–22:10"}
+ ];
+ const pairOf=n=>n<=2?"12":n<=4?"34":"56";
+ items.forEach(it=>{
+  parseSigaaHorarios(it.hr).reg.forEach(tok=>{
+   const m=tok.match(/^([2-7]+)([MTN])([1-6]+)$/);if(!m)return;
+   const pairs=[...new Set(m[3].split("").filter(n=>SIGAA_SLOTS[m[2]]&&SIGAA_SLOTS[m[2]][+n]).map(n=>m[2]+pairOf(+n)))];
+   m[1].split("").filter(d=>d!=="7").forEach(d=>pairs.forEach(sk=>{
+    grid[sk]=grid[sk]||{};(grid[sk][d]=grid[sk][d]||[]).push(it);
+   }));
+  });
+ });
+ const activeSlots=blockDefs.filter(sl=>grid[sl.k]);
+ const days=["2","3","4","5","6"];
+ const pg=$("print-grade");
+ pg.innerHTML=`<div class="pg-hd">
+   <div><h2 style="margin:0;font-size:18px;color:#1e3a8a">Comprovante de Horários · ${esc(semLbl)}</h2><div style="font-size:12px;color:#475569">${esc(fullName())} · ${esc(userCourse())}</div></div>
+   <div style="font-size:11px;color:#64748b">Emitido em ${new Date().toLocaleDateString("pt-BR")}</div>
+  </div>
+  ${activeSlots.length?`<table class="pg-tbl"><thead><tr><th>Horário</th>${days.map(d=>`<th>${SIGAA_DAYS[d]}</th>`).join("")}</tr></thead><tbody>${activeSlots.map(sl=>`<tr><td style="white-space:nowrap;font-weight:600">${sl.lbl}</td>${days.map(d=>{const arr=(grid[sl.k]&&grid[sl.k][d])||[];return `<td>${arr.map(it=>`<div class="pg-cell">${esc(shortDiscName(it.name))}${it.loc?`<small>${esc(it.loc)}</small>`:""}</div>`).join("")||"—"}</td>`;}).join("")}</tr>`).join("")}</tbody></table>`:""}
+  <table class="pg-tbl"><thead><tr><th>Código</th><th>Disciplina</th><th>Turma</th><th>Horário</th><th>Local</th><th>Professor</th></tr></thead><tbody>${items.map(it=>`<tr><td>${esc(it.code)}</td><td><b>${esc(it.name)}</b></td><td>${esc(it.turma||"—")}</td><td>${esc(it.hr==="EAD"?"EAD":fmtHorario(it.hr)||"—")}</td><td>${esc(it.loc||"—")}</td><td>${esc(it.prof||"—")}</td></tr>`).join("")}</tbody></table>`;
+ closeHxModal();
+ document.body.classList.add("printing-grade");
+ setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("printing-grade"),600);},80);
+}
+function openHxModal(mode){
+ HX_MODE=mode||"sem";
+ HX_START=hxDefaultStart(HX_MODE);
+ renderHxModal();
+ $("hx-mdl").hidden=false;
+}
+function closeHxModal(){if($("hx-mdl"))$("hx-mdl").hidden=true;}
+function renderHxModal(){
+ const el=$("hx-mdl-c");if(!el)return;
+ const items=hxItems(HX_MODE);
+ const semLbl=HX_MODE==="sim"?"Simulação 2027.1":"Semestre "+semName();
+ const withSigaa=items.map(it=>({it,blks:hxExpandTokens(it.hr)})).filter(x=>x.blks.length);
+ el.innerHTML=`<div class="card-hd" style="margin-bottom:8px">
+   <div><h3 style="margin:0">📅 Emitir horários e Google Agenda</h3><small class="mu">${esc(semLbl)} · ${items.length} disciplina(s)</small></div>
+   <button type="button" class="o" style="padding:3px 9px" onclick="closeHxModal()">✕</button>
+  </div>
+  <div class="g" style="margin:0 0 10px">
+   <label style="flex:1;min-width:150px;font-size:12px;font-weight:600">Início das aulas
+    <input type="date" value="${esc(HX_START)}" onchange="HX_START=this.value;renderHxModal()" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+   </label>
+   <label style="width:120px;font-size:12px;font-weight:600">Semanas
+    <input type="number" min="1" max="30" value="${HX_WEEKS}" onchange="HX_WEEKS=this.value;renderHxModal()" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+   </label>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+   <button type="button" onclick="hxPrintGrade()">🖨️ Imprimir / Salvar PDF</button>
+   <button type="button" class="o" onclick="hxDownloadIcs()">📥 Baixar .ics (todas as aulas)</button>
+   <a class="o" href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:7px 11px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:var(--pri)">🔗 Importar no Google Agenda</a>
+  </div>
+  <div style="border-top:1px solid var(--bd);padding-top:10px">
+   <b style="font-size:13px">Ou adicione aula por aula direto no Google Agenda:</b>
+   <div style="max-height:42vh;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px">
+    ${withSigaa.length?withSigaa.map(({it,blks})=>blks.map(b=>{
+     const dLbl=b.days.map(d=>SIGAA_DAYS[d]).join("/");
+     return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);font-size:12.5px">
+      <div style="flex:1;min-width:190px"><b>${esc(it.name)}</b>${it.turma?` <small class="mu">(${esc(it.turma)})</small>`:""}<br><small class="mu">${dLbl} · ${b.s}–${b.e}${it.loc?" · "+esc(it.loc):""}</small></div>
+      <a href="${hxGCalUrl(it,b)}" target="_blank" rel="noopener" style="padding:5px 10px;border-radius:8px;background:var(--pri);color:#fff;text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap">📅 + Google Agenda</a>
+     </div>`;
+    }).join("")).join(""):'<p class="mu" style="margin:6px 0;font-size:12.5px">Nenhuma disciplina com horário presencial no padrão SIGAA (ex.: 24M12) selecionada.</p>'}
+   </div>
+  </div>`;
+}
 function semName(){return (S._cfg&&S._cfg.sem)||"2026.2";}
 function fullName(){return (S._cfg&&S._cfg.user)||(user&&(user.displayName||user.email))||"Estudante";}
 function userName(){return fullName().split(" ")[0];}
@@ -2975,6 +3187,9 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:55,items:[{ic:"🎯",t:"Filtro de optativas no Simulador",d:"Adicionada a opção Só optativas no Simulador de Grade para listar apenas as disciplinas optativas ofertadas em 2027.1."}]},
+ {v:54,items:[{ic:"🔄",t:"Equivalência CON5601 ↔ CON4801",d:"Prática Contábil I (CON5601) agora é reconhecida como equivalente a Prática Empresarial I (CON4801) na Oferta 2027.1, no Simulador e na importação do SIGAA."}]},
+ {v:53,items:[{ic:"📅",t:"Emitir horários e Google Agenda",d:"Novo botão 📅 Emitir / Agenda no Semestre e no Simulador para imprimir/salvar PDF da grade, baixar arquivo .ics completo ou enviar cada aula recorrente direto para o Google Agenda."}]},
  {v:52,items:[{ic:"🔗",t:"Vínculo pelo nome da disciplina",d:"A Oferta 2027.1 e o Simulador de Grade agora reconhecem as disciplinas do Mapa do Curso pelo nome (independente de mudança de código na nova estrutura), ocultando corretamente todas as já concluídas."}]},
  {v:51,items:[{ic:"📱",t:"Ajuste do Semestre no celular",d:"Cards de resumo, barra de adicionar disciplina, tabela de notas e botões de ação reorganizados para caber sem cortes em telas pequenas."}]},
  {v:50,items:[{ic:"📜",t:"Histórico completo nas novidades",d:"Agora você pode clicar em Ler mais no aviso de atualizações para ver também todas as novidades anteriores."}]},
