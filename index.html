@@ -625,7 +625,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=84,SESSION_TS=Date.now();
+const APP_BUILD=85,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1102,12 +1102,12 @@ function impParse(raw,turmaNotas){
    const l=lines[i];
    const sm=l.match(/^(20\d\d\.[12])\b/);
    if(sm){curHSem=sm[1];pendingProfs=[];}
-   if(cm&&!res.names[cm[1]]){const nmSrc=(sm?l.slice(sm[0].length):((lines[i-1]||"")+" "+l)).replace(/(?:Dr\.?|Dra\.?|MSc\.?|Prof\.?|Profa\.?)\s+[A-ZÀ-Ú\s]+\(\d+h\).*/i,"").replace(/\*?\s*\b[A-Z]{3}\d{4}\b.*/,"").replace(/^20\d\d\.[12]\s*/,"").trim();if(nmSrc&&nmSrc.length>3)res.names[cm[1]]=impTitle(nmSrc);}
    let pm;profRe.lastIndex=0;
    while((pm=profRe.exec(l))!==null){pendingProfs.push(impTitle(pm[1].trim()));}
    const codeM=l.match(/([A-Z]{3}\d{4})/),stM=l.match(/(?:^|\s|\d)(APRN|APR|CANC|TRANC|MATR|REPMF|REPNF|REPN|REPF|REP|DISP|CUMP|TRANS|INCORP)(?=\s|[A-Z]{3}\d{4}|$)/);const cm=(codeM&&stM)?[l,codeM[1],stM[1]]:null;
    if(cm){
     const[,code,st]=cm;
+    if(!res.names[code]){const nmSrc=(sm?l.slice(sm[0].length):((lines[i-1]||"")+" "+l)).replace(/(?:Dr\.?|Dra\.?|MSc\.?|Prof\.?|Profa\.?)\s+[A-ZÀ-Ú\s]+\(\d+h\).*/i,"").replace(/\*?\s*\b[A-Z]{3}\d{4}\b.*/,"").replace(/^20\d\d\.[12]\s*/,"").trim();if(nmSrc&&nmSrc.length>3)res.names[code]=impTitle(nmSrc);}
     if(code==="CON4901"&&(st==="APR"||st==="CUMP")){res.ativ=1;pendingProfs=[];continue;}
     if(st==="MATR"){
      res.on[code]=1;
@@ -3340,6 +3340,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:85,items:[{ic:"🛠️",t:"Correção na importação de PDFs do SIGAA",d:"Corrigido o erro \"Cannot access 'cm' before initialization\" ao ler ou analisar o Histórico Escolar do SIGAA."}]},
  {v:84,items:[{ic:"📱",t:"Topo mobile só com o ícone",d:"O texto PAINEL ACADÊMICO foi removido da barra superior no celular, deixando apenas o ícone do aplicativo."}]},
  {v:83,items:[{ic:"📱",t:"Enquadramento exato no celular",d:"Barra superior compactada (ícone do app + atalhos sem estourar a largura), campo de certificado ajustado e card do tutorial centralizado sem precisar pinçar a tela."}]},
  {v:82,items:[{ic:"✅",t:"Tutorial exibido apenas 1 vez",d:"O tutorial de cada função agora é marcado como visto imediatamente ao abrir e sincronizado na sua conta, não voltando a aparecer mesmo se você pular."}]},
