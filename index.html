@@ -147,6 +147,7 @@ body{padding:0}
 .mi{background:transparent;color:#EEF3F9;border:1.5px solid transparent;box-shadow:none;padding:5.5px 11px;border-radius:12px;white-space:nowrap;font-size:13.5px;font-weight:600;text-align:left;display:flex;align-items:center;gap:10px;width:100%}
 .mi:hover{background:rgba(255,255,255,.11);transform:none;box-shadow:none}
 .mi.on{background:#FCFDFE;color:#17253B;font-weight:700;border-color:#17253B;box-shadow:2.5px 2.5px 0px #C05C7E}
+.side-sep{height:1px;background:rgba(255,255,255,.14);margin:4px 6px;flex:none}
 .mi-badge{margin-left:auto;background:var(--pri);color:#FCFDFE;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;border:1.5px solid #17253B}
 .side-ft{display:flex;flex-direction:column;gap:6px}
 .side-ft #auth{display:none}
@@ -625,7 +626,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=85,SESSION_TS=Date.now();
+const APP_BUILD=87,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -934,15 +935,28 @@ async function impPdfRows(file){
    const y=Math.round(it.transform[5]/3)*3;
    let row=rows.find(r=>Math.abs(r.y-y)<=3);
    if(!row){row={y,items:[]};rows.push(row);}
-   row.items.push({x:it.transform[4],str});
+   row.items.push({x:it.transform[4],w:it.width||0,str});
   });
   rows.sort((a,b)=>b.y-a.y);
   rows.forEach(r=>{r.items.sort((a,b)=>a.x-b.x);allRows.push(r);});
  }
  return allRows;
 }
+function impJoinRow(items){
+ let out="";
+ for(let i=0;i<items.length;i++){
+  const cur=items[i],prev=items[i-1];
+  if(i>0){
+   const gap=cur.x-(prev.x+(prev.w||0));
+   const smallCap=/^[A-ZÀ-Ú]$/.test(prev.str)&&/^[A-ZÀ-Ú]{2,}/.test(cur.str)&&gap<4.5;
+   if(!smallCap&&gap>1.2)out+=" ";
+  }
+  out+=cur.str;
+ }
+ return out;
+}
 function parseTurmaNotasRows(rows){
- const lines=rows.map(r=>r.items.map(x=>x.str).join(" "));
+ const lines=rows.map(r=>impJoinRow(r.items));
  const hdrIdx=lines.findIndex(l=>/Unid\.\s*1/i.test(l)&&/Unid\.\s*2/i.test(l));
  if(hdrIdx<0)return null;
  let code="",name="",sem="";
@@ -1004,7 +1018,7 @@ function parseTurmaNotasRows(rows){
 }
 async function impPdfText(file){
  const rows=await impPdfRows(file);
- return rows.map(r=>r.items.map(x=>x.str).join(" ")).join("\n");
+ return rows.map(r=>impJoinRow(r.items)).join("\n");
 }
 async function impReadFiles(){
  const inp=$("imp-files"),files=inp?Array.from(inp.files):[];
@@ -1018,7 +1032,7 @@ async function impReadFiles(){
     const rows=await impPdfRows(f);
     const tn=parseTurmaNotasRows(rows);
     if(tn)turmaNotas.push(tn);
-    else texts.push(rows.map(r=>r.items.map(x=>x.str).join(" ")).join("\n"));
+    else texts.push(rows.map(r=>impJoinRow(r.items)).join("\n"));
    }else texts.push(await f.text());
   }
   const full=texts.join("\n\n");
@@ -1482,7 +1496,7 @@ const canModForum=()=>isAdmin()||(isMod()&&ROLES.perms?.modForum!==false);
 const SIDE_MAIN=[["inicio","Início"],["semestre","Semestre"],["simulador","Simular grade"],["faltas","Faltas"],["avisos","Avisos"],["foruns","Fóruns"],["mapa","Mapa do curso"],["horas","Horas complementares"],["tcc","TCC"],["calc","Calculadora de notas"],["guia","Guia UFRN"],["notas","Disciplinas e notas"],["indices","Índices acadêmicos"],["ajuda","Ajuda e dúvidas"],["menu","Menu"]];
 function menu(){
  const due=typeof avDue==="function"?avDue().length:0;
- $("menu").innerHTML=SIDE_MAIN.map(([v,l])=>`<button class="mi" id="m-${v}" onclick="go2('${v}')">${ICO[v]||""}<span>${l}</span>${v==="avisos"&&due?`<span class="mi-badge">${due}</span>`:""}</button>`).join("");
+ $("menu").innerHTML=SIDE_MAIN.map(([v,l])=>`<button class="mi" id="m-${v}" onclick="go2('${v}')">${ICO[v]||""}<span>${l}</span>${v==="avisos"&&due?`<span class="mi-badge">${due}</span>`:""}</button>`+(["foruns","guia","indices"].includes(v)?'<div class="side-sep"></div>':"")).join("");
 }
 function go2(v){sideOpen(false);try{location.hash=v}catch(e){}show(v);}
 function show(v){if(!V.includes(v))v="inicio";CUR_VIEW=v;V.forEach(x=>$("v-"+x).classList.toggle("on",x==v));
@@ -3340,6 +3354,8 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:87,items:[{ic:"📄",t:"Leitura de PDFs do SIGAA aprimorada",d:"Ajustada a junção de letras maiúsculas espaçadas (small-caps) na leitura de PDFs no celular."}]},
+ {v:86,items:[{ic:"➖",t:"Separadores no menu lateral",d:"Adicionadas linhas sutis de separação entre os grupos de funções no menu lateral."}]},
  {v:85,items:[{ic:"🛠️",t:"Correção na importação de PDFs do SIGAA",d:"Corrigido o erro \"Cannot access 'cm' before initialization\" ao ler ou analisar o Histórico Escolar do SIGAA."}]},
  {v:84,items:[{ic:"📱",t:"Topo mobile só com o ícone",d:"O texto PAINEL ACADÊMICO foi removido da barra superior no celular, deixando apenas o ícone do aplicativo."}]},
  {v:83,items:[{ic:"📱",t:"Enquadramento exato no celular",d:"Barra superior compactada (ícone do app + atalhos sem estourar a largura), campo de certificado ajustado e card do tutorial centralizado sem precisar pinçar a tela."}]},
