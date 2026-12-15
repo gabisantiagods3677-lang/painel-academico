@@ -533,7 +533,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=55,SESSION_TS=Date.now();
+const APP_BUILD=56,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -2159,7 +2159,7 @@ function hxExpandTokens(hr){
   }
   groups.push(grp);
   groups.forEach(g=>{
-   blocks.push({days,turn:m[2],s:slots[g[0]].s,e:slots[g[g.length-1]].e,tok});
+   blocks.push({days,turn:m[2],s:slots[g[0]][0],e:slots[g[g.length-1]][1],tok});
   });
  });
  return blocks;
