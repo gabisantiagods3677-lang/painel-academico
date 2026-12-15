@@ -534,7 +534,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=57,SESSION_TS=Date.now();
+const APP_BUILD=58,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1743,8 +1743,8 @@ function openCodModal(){
 }
 function closeCodModal(){if($("cod-mdl"))$("cod-mdl").hidden=true;}
 let CUR_HR_CODE="";
-const EQUIV_CODES={CON5403:"CON4408",CON5601:"CON4801"};
-const EQUIV_REV={CON4408:"CON5403",CON4801:"CON5601"};
+const EQUIV_CODES={CON5403:"CON4408",CON5601:"CON4801",CON5702:"CON4302",CON5404:"CON4201",CON5405:"CON4202"};
+const EQUIV_REV={CON4408:"CON5403",CON4801:"CON5601",CON4302:"CON5702",CON4201:"CON5404",CON4202:"CON5405"};
 function normDiscName(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
 function resolveOfferDisc(origCode,info){
  const nn=normDiscName(info&&info.n);
@@ -3194,6 +3194,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:58,items:[{ic:"🔄",t:"Equivalências de Métodos Quantitativos e Pesquisa",d:"Métodos de Pesquisa em Contabilidade (CON5702) e Métodos Quantitativos I e II (CON5404/CON5405) agora são reconhecidas como equivalentes às obrigatórias do Mapa (CON4302, CON4201 e CON4202)."}]},
  {v:57,items:[{ic:"📚",t:"Simulador organizado por semestre",d:"As disciplinas da Oferta 2027.1 no Simulador de Grade agora são agrupadas por período (1º ao 8º) e Optativas, em vez de ordem alfabética."}]},
  {v:55,items:[{ic:"🎯",t:"Filtro de optativas no Simulador",d:"Adicionada a opção Só optativas no Simulador de Grade para listar apenas as disciplinas optativas ofertadas em 2027.1."}]},
  {v:54,items:[{ic:"🔄",t:"Equivalência CON5601 ↔ CON4801",d:"Prática Contábil I (CON5601) agora é reconhecida como equivalente a Prática Empresarial I (CON4801) na Oferta 2027.1, no Simulador e na importação do SIGAA."}]},
