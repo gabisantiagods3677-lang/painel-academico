@@ -263,14 +263,18 @@ main{max-width:1040px;margin:auto}
 #smt td{padding:6px 4px;border-top:1px solid var(--bd);vertical-align:middle}#smt td:first-child{min-width:150px;padding-left:8px}
 #smt input{width:46px;padding:6px 2px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
 .cd{font-size:11px;padding:2px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);margin-right:6px}
-@media(max-width:760px){#smt thead{display:none}#smt,#smt tbody{display:block}
-#smt tr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 10px;border-top:1px solid var(--bd)}#smt tbody tr:first-child{border-top:0}
+@media(min-width:761px){#smt td[data-l="Ação"]{white-space:nowrap}}
+@media(max-width:760px){.smt-wrap{overflow-x:hidden!important}
+#smt thead{display:none}#smt,#smt tbody{display:block;width:100%}
+#smt tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 10px;border-top:1px solid var(--bd)}#smt tbody tr:first-child{border-top:0}
 #smt td{border:0;padding:0;display:flex;flex-direction:column;gap:3px;min-width:0!important}#smt td::before{content:attr(data-l);font-size:10px;color:var(--mu)}
 #smt td:first-child,#smt tr.ativ td,#smt td[data-l="Ação"]{grid-column:1/-1}#smt td:first-child::before,#smt td[data-l="Ação"]::before{content:none}
+#smt td:first-child button{max-width:100%;white-space:normal;text-align:left;line-height:1.3}
 #smt td[data-l="Situação"]{grid-column:span 3;align-items:flex-start}
-#smt td[data-l="Ação"]{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding-top:4px}
+#smt .b{white-space:normal;text-align:left;line-height:1.25}
+#smt td[data-l="Ação"]{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--bd);white-space:normal}
 #smt td[data-l="Ação"] button{width:auto;min-height:32px;padding:5px 10px}
-#smt input{width:100%;text-align:center;padding:7px 4px}}
+#smt input{width:100%;min-width:0;box-sizing:border-box;text-align:center;padding:7px 4px}}
 @media(max-width:639px){
  body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
  .hero{padding:14px;border-radius:16px;flex-direction:column;align-items:stretch;gap:10px}
@@ -282,9 +286,15 @@ main{max-width:1040px;margin:auto}
  .hero-badge{padding:5px 10px;font-size:11.5px;white-space:normal;text-align:center}
  .bell-btn{width:34px;height:34px;font-size:16px;flex-shrink:0}
  .kpis,.sum{grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 12px}
- #smk{grid-template-columns:repeat(3,1fr)}
- #smk .card{padding:10px 8px}
- #smk small{font-size:10.5px;line-height:1.2;display:block}
+ #v-semestre h2{font-size:18px;line-height:1.25}
+ #smk{grid-template-columns:repeat(2,1fr)}
+ #smk .card{padding:10px 12px}
+ #smk .card:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #smk .card:last-child b{margin-top:0}
+ #smk small{font-size:11px;line-height:1.25;display:block}
+ .sm-toolbar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ .sm-toolbar #sm-add{grid-column:1/-1;width:100%;max-width:none!important}
+ .sm-toolbar button{width:100%;text-align:center;padding:8px 10px;font-size:12.5px}
  .card{padding:12px;border-radius:14px}
  .card-hd{gap:6px}
  .card-actions{width:100%}
@@ -294,7 +304,7 @@ main{max-width:1040px;margin:auto}
  .sem-name{font-size:13.5px;line-height:1.3}
  .sem-grades{grid-template-columns:repeat(4,1fr);gap:4px}
  .pill{font-size:11px;padding:4px 3px}
- .u-comp-btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10px!important;padding:2px 5px!important}
+ .u-comp-btn{width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;font-size:10px!important;padding:2px 4px!important}
  .wn-hero,.wn-body,.wn-foot{padding-left:16px;padding-right:16px}
  .av-dt{white-space:normal}
  .per-grid{grid-template-columns:1fr 1fr;gap:8px 10px}
@@ -340,7 +350,8 @@ main{max-width:1040px;margin:auto}
 .wn-item-ic{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--pri) 14%,var(--card));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .wn-item b{display:block;font-size:14.5px;margin-bottom:2px;color:var(--tx)}
 .wn-item p{margin:0;font-size:13.5px;line-height:1.45;color:var(--mu)}
-.wn-foot{padding:14px 24px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;background:var(--card)}
+.wn-foot{padding:14px 24px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card)}
+.wn-sep{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin:6px 2px 0}
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
  <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
@@ -442,8 +453,8 @@ main{max-width:1040px;margin:auto}
 <section class="view on" id="v-inicio"><div class="hero" id="hero"></div><div class="kpis" id="sum"></div><div id="dashv"></div></section>
 <section class="view" id="v-semestre"><h2>Disciplinas matriculadas em <span id="sm-yr">2026.2</span></h2>
 <div class="sum" id="smk"></div>
-<div class="g" style="margin-bottom:10px"><select id="sm-add" style="padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;max-width:240px"></select><button onclick="smAdd()">+ Adicionar disciplina</button><button type="button" class="o" onclick="openOferta27Modal()">🗓️ Oferta 2027.1</button></div>
-<div style="overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)"><table id="smt"></table></div>
+<div class="g sm-toolbar" style="margin-bottom:10px"><select id="sm-add" style="padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;max-width:240px"></select><button onclick="smAdd()">+ Adicionar disciplina</button><button type="button" class="o" onclick="openOferta27Modal()">🗓️ Oferta 2027.1</button></div>
+<div class="smt-wrap" style="overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)"><table id="smt"></table></div>
 <div class="card" id="sm-horarios" style="margin-top:12px"></div>
 <p class="mu" style="font-size:12px">A situação é uma projeção só das notas (as faltas ficam na aba Faltas): vale o que o SIGAA consolidar no fim do semestre.</p></section>
 <section class="view" id="v-simulador"></section>
@@ -506,7 +517,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=49,SESSION_TS=Date.now();
+const APP_BUILD=52,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -1717,6 +1728,17 @@ function closeCodModal(){if($("cod-mdl"))$("cod-mdl").hidden=true;}
 let CUR_HR_CODE="";
 const EQUIV_CODES={CON5403:"CON4408"};
 const EQUIV_REV={CON4408:"CON5403"};
+function normDiscName(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+function resolveOfferDisc(origCode,info){
+ const nn=normDiscName(info&&info.n);
+ if(nn){
+  const byName=C.find(x=>!x.x&&(normDiscName(dName(x))===nn||normDiscName(x.n)===nn));
+  if(byName)return byName;
+ }
+ const eq=EQUIV_CODES[origCode];
+ if(eq){const byEq=C.find(x=>x.c===eq);if(byEq)return byEq;}
+ return C.find(x=>x.c===origCode)||null;
+}
 const OFERTA_2027_1={"CON4107":{"n":"Análise das Demonstrações Contábeis","turmas":[{"t":"T01","p":"Adilson de Lima Tavares","hr":"24M12","loc":"VC3"},{"t":"T02","p":"Adilson de Lima Tavares","hr":"24N12","loc":"VC3"}]},"CON4702":{"n":"Análise de Custos","turmas":[{"t":"T01","p":"Edzana Roberta Ferreira da Cunha Vieira Lucena","hr":"35M34","loc":"VC3"},{"t":"T02","p":"Edzana Roberta Ferreira da Cunha Vieira Lucena","hr":"35N12","loc":"VC3"}]},"CON4203":{"n":"Análise de Dados Contabeis","turmas":[{"t":"T01","p":"Raimundo Marciano de Freitas Neto","hr":"35M34","loc":"VE3"},{"t":"T02","p":"Raimundo Marciano de Freitas Neto","hr":"35N34","loc":"VE3"}]},"CON4604":{"n":"Análise Financeira Governamental","turmas":[{"t":"T01","p":"Luis Manuel Esteves da Rocha Vieira","hr":"24M12","loc":"VC4"},{"t":"T02","p":"Luis Manuel Esteves da Rocha Vieira","hr":"35N12","loc":"VC4"}]},"CON4502":{"n":"Auditoria Empresarial","turmas":[{"t":"T01","p":"Felipe da Silva Moreira","hr":"35M12","loc":"VC4"},{"t":"T02","p":"Daniel Augusto Celestino Ferreira","hr":"24N34","loc":"VC4"}]},"CON4605":{"n":"Auditoria Governamental","turmas":[{"t":"T01","p":"Caio Lucas Rocha de Carvalho","hr":"24M12","loc":"VF2"},{"t":"T02","p":"Levy Ruanderson Ferreira da Silva","hr":"46N12","loc":"VF2"}]},"CON5411":{"n":"Avaliação de Empresas","turmas":[{"t":"T01","p":"Adilson de Lima Tavares","hr":"24M34","loc":"A definir"}]},"CON4105":{"n":"Contabilidade Avançada","turmas":[{"t":"T01","p":"Anailson Marcio Gomes","hr":"4M12 6M34","loc":"VC2"},{"t":"T02","p":"Anailson Marcio Gomes","hr":"35N12","loc":"VC2"}]},"CON5101":{"n":"Contabilidade Básica I","turmas":[{"t":"T01","p":"Gilmara Mendes da Costa Borges","hr":"35M12","loc":"VG1"},{"t":"T02","p":"Erminio Jose Araujo de Carvalho","hr":"35N12","loc":"VG1"}]},"CON5102":{"n":"Contabilidade Básica II","turmas":[{"t":"T01","p":"Diogo Henrique Silva de Lima","hr":"24M34","loc":"VG2"},{"t":"T02","p":"Diogo Henrique Silva de Lima","hr":"35N12","loc":"VG2"}]},"CON4701":{"n":"Contabilidade de Custos","turmas":[{"t":"T01","p":"Alexandro Barbosa","hr":"24M34","loc":"VC2"},{"t":"T02","p":"Alexandro Barbosa","hr":"2N12 4N34","loc":"VC2"}]},"CON4712":{"n":"Contabilidade de Interesse Social","turmas":[{"t":"T01","p":"Jose Dionisio Gomes da Silva","hr":"35N34","loc":"A definir"}]},"CON4603":{"n":"Contabilidade Governamental","turmas":[{"t":"T01","p":"Daniel Augusto Celestino Ferreira","hr":"35M12","loc":"VC3"},{"t":"T02","p":"Luis Manuel Esteves da Rocha Vieira","hr":"35N34","loc":"VC3"}]},"CON5103":{"n":"Contabilidade Intermediária I","turmas":[{"t":"T01","p":"Joana Darc Medeiros Martins","hr":"35M12","loc":"VG3"},{"t":"T02","p":"Joana Darc Medeiros Martins","hr":"35N12","loc":"VG3"}]},"CON4104":{"n":"Contabilidade Intermediária II","turmas":[{"t":"T01","p":"Atelmo Ferreira de Oliveira","hr":"24M34","loc":"VG4"},{"t":"T02","p":"Atelmo Ferreira de Oliveira","hr":"35N12","loc":"VG4"}]},"CON5106":{"n":"Contabilidade Tributária","turmas":[{"t":"T01","p":"Picter da Silva Inoue","hr":"35M34","loc":"VF1"},{"t":"T02","p":"Picter da Silva Inoue","hr":"24N34","loc":"VF1"}]},"CON4703":{"n":"Controladoria Empresarial","turmas":[{"t":"T01","p":"Daniele da Rocha Carvalho","hr":"24M34","loc":"VC4"},{"t":"T02","p":"Daniele da Rocha Carvalho","hr":"24N12","loc":"VC4"}]},"CON4606":{"n":"Controladoria Governamental","turmas":[{"t":"T01","p":"Jose Dionisio Gomes da Silva","hr":"46M56","loc":"VH3"},{"t":"T02","p":"Jose Dionisio Gomes da Silva","hr":"35N12","loc":"VH3"}]},"CON5406":{"n":"Desenvolvimento Sustentável: Aspectos Ambiental, Social e Governança Corporativa (ASG)","turmas":[{"t":"T01","p":"Mauricio Correa da Silva","hr":"EAD","loc":"EAD/AVAMANDACARU"}]},"DPR0038":{"n":"Direito e Legislação Trabalhista","turmas":[{"t":"T01","p":"Marcelo Henrique de Sousa Torres","hr":"5M1234","loc":"A definir"},{"t":"T02","p":"Juliana Maria Rocha Pinheiro Bezerra da Silva e Higor Kalliano Fernandes Queiroz de Sousa","hr":"46N12","loc":"A definir"}]},"DPR0052":{"n":"Direito Empresarial para Administração","turmas":[{"t":"T03","p":"A definir","hr":"4M1234","loc":"A definir"}]},"CON5413":{"n":"Educação Financeira","turmas":[{"t":"T01","p":"Amanda Borges de Albuquerque Assuncao","hr":"36M56","loc":"A definir"}]},"CON5301":{"n":"Elementos Administrativos e Tributários","turmas":[{"t":"T01","p":"Edmilson Jovino de Oliveira","hr":"EAD","loc":"EAD/AVAMANDACARU"}]},"CON4601":{"n":"Elementos de Administração Pública","turmas":[{"t":"T01","p":"Edmilson Jovino de Oliveira","hr":"35M12","loc":"VG4"},{"t":"T02","p":"Daniel Augusto Celestino Ferreira","hr":"5N34 6N12","loc":"VG4"}]},"DPR0039":{"n":"Elementos de Direito Empresarial","turmas":[{"t":"T01","p":"Juliana Maria Rocha Pinheiro Bezerra da Silva e Higor Kalliano Fernandes Queiroz de Sousa","hr":"46N34","loc":"A definir"}]},"CON4709":{"n":"Empreendedorismo para Contadores","turmas":[{"t":"T01","p":"Maxwell dos Santos Celestino","hr":"35N12","loc":"A definir"}]},"CON4303":{"n":"Ética Geral e Profissional","turmas":[{"t":"T01","p":"Adriana Isabel Backes Steppan","hr":"24M56","loc":"VF2"},{"t":"T02","p":"Adriana Isabel Backes Steppan","hr":"24T56","loc":"VF2"}]},"CON5412":{"n":"Finanças Comportamentais","turmas":[{"t":"T01","p":"Clayton Levy Lima de Melo","hr":"35M34","loc":"A definir"}]},"CON4407":{"n":"Finanças Corporativas","turmas":[{"t":"T01","p":"Giovanna Tonetto Segantini","hr":"35M34","loc":"VC4"},{"t":"T02","p":"Giovanna Tonetto Segantini","hr":"35N34","loc":"VC4"}]},"CON5701":{"n":"História da Contabilidade","turmas":[{"t":"T01","p":"Mauricio Correa da Silva","hr":"EAD","loc":"EAD/AVAMANDACARU"},{"t":"T02","p":"Mauricio Correa da Silva","hr":"EAD","loc":"EAD/AVAMANDACARU"}]},"ADM0001":{"n":"Introducao a Administracao","turmas":[{"t":"T03","p":"A definir","hr":"36M56","loc":"A definir"},{"t":"T04","p":"Bruna Goncalves de Oliveira","hr":"46N12","loc":"A definir"}]},"CON4501":{"n":"Introdução À Auditoria","turmas":[{"t":"T01","p":"Felipe da Silva Moreira","hr":"24M34","loc":"VC3"},{"t":"T02","p":"Felipe da Silva Moreira","hr":"2N34 6N12","loc":"VC3"}]},"ECO0001":{"n":"Introducao a Economia I","turmas":[{"t":"T01","p":"Paulo Henrique da Silva Medeiros","hr":"25N34","loc":"A definir"},{"t":"T02","p":"Maria da Luz Gois Campos","hr":"36M34","loc":"A definir"}]},"CON5403":{"n":"Introdução Ao Mercado de Capitais","turmas":[{"t":"T01","p":"Renato Henrique Gurgel Mota","hr":"36M12","loc":"VF1"},{"t":"T02","p":"Isaac Barros Dias Freire","hr":"2N12 4N34","loc":"VF1"}]},"CON5402":{"n":"Matemática Elementar","turmas":[{"t":"T01","p":"Ridalvo Medeiros Alves de Oliveira","hr":"EAD","loc":"EAD/AVAMANDACARU"},{"t":"T02","p":"Ridalvo Medeiros Alves de Oliveira","hr":"EAD","loc":"EAD"}]},"CON5401":{"n":"Matemática Financeira","turmas":[{"t":"T01","p":"Amanda Borges de Albuquerque Assuncao","hr":"36M34","loc":"VG1"},{"t":"T02","p":"Amanda Borges de Albuquerque Assuncao","hr":"35N34","loc":"VG1"}]},"MAT0040":{"n":"Matematica para Ciencias Contabeis","turmas":[{"t":"T01","p":"A definir","hr":"35T56","loc":"A definir"}]},"CON5702":{"n":"Métodos de Pesquisa em Contabilidade","turmas":[{"t":"T01","p":"Thaiseany de Freitas Rego","hr":"26M34","loc":"VG3"},{"t":"T02","p":"Levy Ruanderson Ferreira da Silva","hr":"35N34","loc":"VG3"}]},"CON5404":{"n":"Métodos Quantitativos Aplicados À Contabilidade I","turmas":[{"t":"T01","p":"Diogo Henrique Silva de Lima","hr":"24M56","loc":"VF1"},{"t":"T02","p":"Isaac Barros Dias Freire","hr":"36N34","loc":"VF1"}]},"CON5405":{"n":"Métodos Quantitativos Aplicados À Contabilidade II","turmas":[{"t":"T01","p":"Ivan Alves do Nascimento","hr":"26M12","loc":"VH1"},{"t":"T02","p":"Ivan Alves do Nascimento","hr":"46N12","loc":"VH1"}]},"CON4704":{"n":"Orçamento Empresarial","turmas":[{"t":"T01","p":"Edzana Roberta Ferreira da Cunha Vieira Lucena","hr":"4M34 5M12","loc":"VF2"},{"t":"T02","p":"Thaiseany de Freitas Rego","hr":"35N12","loc":"VF2"}]},"CON4602":{"n":"Orçamento Público","turmas":[{"t":"T01","p":"Edmilson Jovino de Oliveira","hr":"35M34","loc":"VC2"},{"t":"T02","p":"Levy Ruanderson Ferreira da Silva","hr":"26N34","loc":"VC2"}]},"CON4503":{"n":"Perícia Contábil","turmas":[{"t":"T01","p":"Erivan Ferreira Borges","hr":"26M34","loc":"VF2"},{"t":"T02","p":"Erivan Ferreira Borges","hr":"26N34","loc":"VF2"}]},"CON5601":{"n":"Prática Contábil I","turmas":[{"t":"T01","p":"Daniel Pinto Negreiros","hr":"4M1234","loc":"A definir"},{"t":"T02","p":"Augusto César Silva Gonçalves","hr":"2N12 6N34","loc":"IF3"}]},"LET0301":{"n":"Pratica de Leitura e Producao de Textos I","turmas":[{"t":"T06","p":"Erica Reviglio Iliovitz","hr":"5M3456","loc":"A definir"},{"t":"T07","p":"Erica Reviglio Iliovitz","hr":"2N1234","loc":"A definir"}]},"CON4801":{"n":"Prática Empresarial I","turmas":[{"t":"T01","p":"Daniel Pinto Negreiros","hr":"6M1234","loc":"IF3"},{"t":"T02","p":"Picter da Silva Inoue","hr":"24N12","loc":"VE3"}]},"CON4802":{"n":"Prática Empresarial II","turmas":[{"t":"T01","p":"Augusto César Silva Gonçalves","hr":"35M12","loc":"VH1"},{"t":"T02","p":"Augusto César Silva Gonçalves","hr":"35N34","loc":"VH1"}]},"CON4803":{"n":"Prática Empresarial III","turmas":[{"t":"T01","p":"Caio Lucas Rocha de Carvalho","hr":"6M1234","loc":"VE3"},{"t":"T02","p":"Caio Lucas Rocha de Carvalho","hr":"46N34","loc":"VE3"}]},"CON4804":{"n":"Prática Governamental","turmas":[{"t":"T01","p":"Mauricio Correa da Silva","hr":"6M1234","loc":"LAB.GOV"},{"t":"T02","p":"Mauricio Correa da Silva","hr":"6N1234","loc":"LAB.GOV"}]},"PSI0100":{"n":"Psicologia Aplicada a Ciencias Contabeis","turmas":[{"t":"T01","p":"A definir","hr":"24T56","loc":"A definir"}]},"CON4301":{"n":"Teoria da Contabilidade","turmas":[{"t":"T01","p":"A definir","hr":"46T56","loc":"A definir"}]}};
 function oferta27Turnos(hr){if(!hr)return"";if(hr==="EAD")return"EAD";const m=hr.match(/[2-7]+([MTN])[1-6]+/);return m?m[1]:"";}
 function oferta27SlotsSet(hr){
@@ -1741,8 +1763,8 @@ function oferta27Conflict(code,hr){
 function applyOferta27Turma(origCode,tIdx,addToSem,silent){
  const info=OFERTA_2027_1[origCode];if(!info||!info.turmas[tIdx])return;
  const tm=info.turmas[tIdx];
- const eqCode=EQUIV_CODES[origCode]||origCode;
- let target=C.find(x=>x.c===eqCode)?eqCode:"";
+ const cMatch=resolveOfferDisc(origCode,info);
+ let target=cMatch?cMatch.c:"";
  if(!target){
   const optSlots=["OPT1","OPT2","OPT3","OPT4","OPT5"];
   target=optSlots.find(sl=>S[sl]&&S[sl].name&&S[sl].name.toUpperCase()===info.n.toUpperCase())
@@ -1771,8 +1793,8 @@ function renderOferta27Modal(){
  const el=$("of27-mdl-c");if(!el)return;
  const q=OF27_Q.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const entries=Object.entries(OFERTA_2027_1).filter(([code,info])=>{
-  const eq=EQUIV_CODES[code]||code;
-  const cObj=C.find(x=>x.c===eq);
+  const cObj=resolveOfferDisc(code,info);
+  const eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
   if(OF27_PEND&&cObj&&calc(cObj).k==="ok")return false;
   const hay=(code+" "+info.n+" "+info.turmas.map(t=>t.p+" "+t.hr+" "+t.loc).join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(q&&!hay.includes(q))return false;
@@ -1780,8 +1802,8 @@ function renderOferta27Modal(){
   return true;
  });
  const listHTML=entries.length?entries.map(([code,info])=>{
-  const eq=EQUIV_CODES[code]||code;
-  const cObj=C.find(x=>x.c===eq);
+  const cObj=resolveOfferDisc(code,info);
+  const eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
   const stBadge=cObj?(calc(cObj).k==="ok"?'<span class="b ok">Concluída</span>':(S[eq]&&S[eq].on?'<span class="b pri">No semestre</span>':"")):'<span class="b mu">Optativa</span>';
   const turmas=info.turmas.filter(t=>!OF27_TUR||oferta27Turnos(t.hr)===OF27_TUR);
   return `<div style="padding:10px 0;border-top:1px solid var(--bd)">
@@ -1880,7 +1902,7 @@ function simBuildData(){
  let totalH=0,totalPct=0;
  entries.forEach(([code,idx])=>{
   const info=OFERTA_2027_1[code],tm=info.turmas[idx];
-  const eq=EQUIV_CODES[code]||code,cObj=C.find(x=>x.c===eq);
+  const cObj=resolveOfferDisc(code,info),eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
   const h=cObj?cObj.h:60;
   totalH+=h;totalPct+=(h>=60?2:1);
   if(tm.hr==="EAD"){ead.push({code,idx,info,tm});return;}
@@ -1965,7 +1987,7 @@ function simRenderList(){
  const m=simMap();
  const q=SIM_Q.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
  const entries=Object.entries(OFERTA_2027_1).filter(([code,info])=>{
-  const eq=EQUIV_CODES[code]||code,cObj=C.find(x=>x.c===eq);
+  const cObj=resolveOfferDisc(code,info),eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
   if(SIM_ONLY&&m[code]==null)return false;
   if(SIM_PEND&&!SIM_ONLY&&cObj&&calc(cObj).k==="ok")return false;
   const hay=(code+" "+eq+" "+info.n+" "+info.turmas.map(t=>t.p+" "+t.hr+" "+t.loc).join(" ")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -1974,7 +1996,7 @@ function simRenderList(){
   return true;
  });
  lb.innerHTML=entries.length?entries.map(([code,info])=>{
-  const eq=EQUIV_CODES[code]||code,cObj=C.find(x=>x.c===eq);
+  const cObj=resolveOfferDisc(code,info),eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
   const selIdx=m[code];
   const stBadge=selIdx!=null?'<span class="b pri">Na simulação</span>':(cObj?(calc(cObj).k==="ok"?'<span class="b ok">Concluída</span>':(S[eq]&&S[eq].on?'<span class="b wa">Em curso agora</span>':"")):'<span class="b mu">Optativa</span>');
   const turmas=info.turmas.filter(t=>!SIM_TUR||oferta27Turnos(t.hr)===SIM_TUR);
@@ -2046,7 +2068,7 @@ function semRender(){const L=smRows();
  $("sm-add").innerHTML='<option value="">Escolher disciplina…</option>'+pendC.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("")+(doneC.length?`<optgroup label="Já concluídas (reabrir)">${doneC.map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("")}</optgroup>`:"");
  const inp=(c,k,l)=>{const uc=k!=="r"?unitCfg(c.c,k):null;const lbl=uc?`${UNIT_MODE_SHORT[uc.mode]} (${uc.items.length})`:"▾ Compor";return `<td data-l="${l}"><input inputmode="decimal" data-k="${c.c}-${k}" value="${esc(String((S[c.c]||{})[k]??""))}"${uc?` readonly title="Calculado pela composição — clique para editar" onclick="openUnitModal('${c.c}','${k}')"`:""} oninput="set('${c.c}','${k}',this.value)">${k!=="r"?`<div class="u-comp-wrap"><button type="button" id="ucb-${c.c}-${k}" class="u-comp-btn${uc?" on":""}" onclick="toggleUnitMenu('${c.c}','${k}',this,event)">${lbl}</button></div>`:""}</td>`;};
  $("smt").innerHTML='<thead><tr>'+["Disciplina","U1","U2","U3","4ª prova","Média","Situação","Ação"].map(h=>`<th>${h}</th>`).join("")+'</tr></thead><tbody>'+
- L.map(c=>{const ef=effHorario(c.c),hr=ef.hr,loc=ef.loc;return `<tr id="sm-row-${c.c}"><td><b>${esc(dName(c))}</b><br><small class="mu">${c.c} · ${c.h}h${ef.tur?" · "+TURNO_LBL[ef.tur]:""}${loc?" · "+esc(loc):""}</small><div><button type="button" class="o" style="padding:1px 7px;font-size:11px;margin-top:3px" onclick="openHrModal('${c.c}')">${hr?"🕒 "+esc(fmtHorario(hr,true)):"+ Horário / Sala"}</button></div></td>${inp(c,"a","U1")}${inp(c,"b","U2")}${inp(c,"c","U3")}${inp(c,"r","4ª prova")}<td data-l="Média" id="sm-${c.c}-md"></td><td data-l="Situação" id="sm-${c.c}-st"></td><td data-l="Ação" style="white-space:nowrap"><span id="sm-${c.c}-con"></span><button class="o" style="padding:3px 7px" title="Abrir fórum" onclick="openForum('${c.c}',event)">💬</button> <button class="o" style="padding:3px 7px" title="Abrir nas notas" onclick="go('${c.c}')">✏️</button> <button class="o" style="padding:3px 7px" title="Remover do semestre" onclick="set('${c.c}','on',false)">🗑️</button></td></tr>`;}).join("")+
+ L.map(c=>{const ef=effHorario(c.c),hr=ef.hr,loc=ef.loc;return `<tr id="sm-row-${c.c}"><td><b>${esc(dName(c))}</b><br><small class="mu">${c.c} · ${c.h}h${ef.tur?" · "+TURNO_LBL[ef.tur]:""}${loc?" · "+esc(loc):""}</small><div><button type="button" class="o" style="padding:1px 7px;font-size:11px;margin-top:3px" onclick="openHrModal('${c.c}')">${hr?"🕒 "+esc(fmtHorario(hr,true)):"+ Horário / Sala"}</button></div></td>${inp(c,"a","U1")}${inp(c,"b","U2")}${inp(c,"c","U3")}${inp(c,"r","4ª prova")}<td data-l="Média" id="sm-${c.c}-md"></td><td data-l="Situação" id="sm-${c.c}-st"></td><td data-l="Ação"><span id="sm-${c.c}-con"></span><button class="o" style="padding:3px 7px" title="Abrir fórum" onclick="openForum('${c.c}',event)">💬</button> <button class="o" style="padding:3px 7px" title="Abrir nas notas" onclick="go('${c.c}')">✏️</button> <button class="o" style="padding:3px 7px" title="Remover do semestre" onclick="set('${c.c}','on',false)">🗑️</button></td></tr>`;}).join("")+
  (S.ATIV&&S.ATIV.d?'<tr class="ativ"><td><b>Atividades complementares</b><br><small class="mu">CON4901 · 160h</small></td><td colspan="5"><small>Integralizado · carga horária validada</small></td><td><span class="b ok">Aprovado</span></td><td><small>✓ Concluída</small></td></tr>':"")+'</tbody>';
  L.forEach(c=>semCalc(c.c));smK();
  const hb=$("sm-horarios");
@@ -2953,6 +2975,9 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:52,items:[{ic:"🔗",t:"Vínculo pelo nome da disciplina",d:"A Oferta 2027.1 e o Simulador de Grade agora reconhecem as disciplinas do Mapa do Curso pelo nome (independente de mudança de código na nova estrutura), ocultando corretamente todas as já concluídas."}]},
+ {v:51,items:[{ic:"📱",t:"Ajuste do Semestre no celular",d:"Cards de resumo, barra de adicionar disciplina, tabela de notas e botões de ação reorganizados para caber sem cortes em telas pequenas."}]},
+ {v:50,items:[{ic:"📜",t:"Histórico completo nas novidades",d:"Agora você pode clicar em Ler mais no aviso de atualizações para ver também todas as novidades anteriores."}]},
  {v:49,items:[{ic:"🧩",t:"Simulador de Grade 2027.1",d:"Novo menu Simular grade para testar combinações de turmas da oferta 2027.1, detectar choques de horário na hora e aplicar tudo no Semestre com um clique."}]},
  {v:48,items:[{ic:"🔄",t:"Equivalência CON5403 ↔ CON4408",d:"Introdução ao Mercado de Capitais (CON5403) agora é reconhecida como equivalente a Mercado Financeiro e de Capital (CON4408) na Oferta 2027.1 e na importação do SIGAA."}]},
  {v:47,items:[{ic:"📱",t:"Visual mais limpo no celular",d:"Topo em uma única linha, cards de Início mais organizados e campos ajustados para não quebrar em telas pequenas."}]},
@@ -2964,12 +2989,18 @@ const APP_CHANGELOG=[
  {v:41,items:[{ic:"⚡",t:"Melhorias de cache e horários",d:"Atualizações mais rápidas no PWA e suporte a códigos mistos com sábado mantendo a grade de Seg–Sex."}]},
  {v:40,items:[{ic:"📘",t:"Guia UFRN",d:"Nova aba com Calendário Acadêmico e Regulamento da Graduação integrados."}]}
 ];
-function openWhatsNew(prevBuild){
+let WN_PREV=0,WN_EXTRA=0;
+function wnRender(){
  const el=$("whatsnew-dd");if(!el)return;
- const prev=Number(prevBuild||0);
- const fresh=APP_CHANGELOG.filter(c=>c.v>prev);
- const groups=fresh.length?fresh:APP_CHANGELOG.slice(0,1);
- const cards=groups.flatMap(g=>g.items);
+ const fresh=APP_CHANGELOG.filter(c=>c.v>WN_PREV);
+ const baseGroups=fresh.length?fresh:APP_CHANGELOG.slice(0,1);
+ const olderGroups=APP_CHANGELOG.filter(c=>!baseGroups.includes(c));
+ const extraGroups=olderGroups.slice(0,WN_EXTRA);
+ const hasMore=WN_EXTRA<olderGroups.length;
+ const itemHTML=it=>`<div class="wn-item"><div class="wn-item-ic">${it.ic||"✨"}</div><div><b>${esc(it.t)}</b><p>${esc(it.d)}</p></div></div>`;
+ const freshCards=baseGroups.flatMap(g=>g.items).map(itemHTML).join("");
+ const olderCards=extraGroups.length?`<div class="wn-sep">Atualizações anteriores</div>`+extraGroups.flatMap(g=>g.items).map(itemHTML).join(""):"";
+ const prevScroll=$("wn-body")?$("wn-body").scrollTop:0;
  el.innerHTML=`<div class="wn-box">
   <div class="wn-hero">
    <div class="wn-hero-l">
@@ -2978,11 +3009,19 @@ function openWhatsNew(prevBuild){
    </div>
    <button type="button" onclick="closeWhatsNew()" aria-label="Fechar" style="background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button>
   </div>
-  <div class="wn-body">
-   ${cards.map(it=>`<div class="wn-item"><div class="wn-item-ic">${it.ic||"✨"}</div><div><b>${esc(it.t)}</b><p>${esc(it.d)}</p></div></div>`).join("")}
+  <div class="wn-body" id="wn-body">${freshCards}${olderCards}</div>
+  <div class="wn-foot">
+   <div>${hasMore?`<button type="button" class="o" style="padding:8px 16px;font-size:13.5px;border-radius:10px;font-weight:600" onclick="wnReadMore()">Ler mais</button>`:""}</div>
+   <button type="button" style="padding:9px 22px;font-size:14px;border-radius:10px;font-weight:600" onclick="closeWhatsNew()">Entendi</button>
   </div>
-  <div class="wn-foot"><button type="button" style="padding:9px 22px;font-size:14px;border-radius:10px;font-weight:600" onclick="closeWhatsNew()">Entendi</button></div>
  </div>`;
+ if(prevScroll&&$("wn-body"))$("wn-body").scrollTop=prevScroll;
+}
+function wnReadMore(){WN_EXTRA+=4;wnRender();}
+function openWhatsNew(prevBuild){
+ const el=$("whatsnew-dd");if(!el)return;
+ WN_PREV=Number(prevBuild||0);WN_EXTRA=0;
+ wnRender();
  el.hidden=false;
 }
 function closeWhatsNew(){
