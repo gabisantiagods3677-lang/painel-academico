@@ -109,6 +109,7 @@ body{padding:0}
 .sim-acts{display:flex;gap:8px;flex-wrap:wrap}
 .sim-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(37,99,235,.1);color:var(--pri);border:1px solid rgba(37,99,235,.22);font-size:12px;font-weight:600}
 .sim-chip button{background:none;border:0;color:inherit;cursor:pointer;padding:0 2px;font-size:13px;line-height:1}
+.sim-grp-hd{margin:12px 0 4px;padding:4px 8px;border-radius:7px;background:var(--bg);font-size:12px;font-weight:700;color:var(--pri);text-transform:uppercase;letter-spacing:.03em}
 .mdl-box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 16px 44px rgba(0,0,0,.24)}
 .sug-fab{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:5px 11px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .sug-fab:hover{border-color:var(--pri);color:var(--pri);opacity:1}
@@ -533,7 +534,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=56,SESSION_TS=Date.now();
+const APP_BUILD=57,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -2015,12 +2016,18 @@ function simRenderList(){
   if(SIM_TUR&&!info.turmas.some(t=>oferta27Turnos(t.hr)===SIM_TUR))return false;
   return true;
  });
- lb.innerHTML=entries.length?entries.map(([code,info])=>{
+ const enriched=entries.map(([code,info])=>{
   const cObj=resolveOfferDisc(code,info),eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
+  const grp=(cObj&&!/^OPT/.test(cObj.c)&&cObj.s>0)?cObj.s:99;
+  return {code,info,cObj,eq,grp};
+ }).sort((a,b)=>a.grp-b.grp||a.info.n.localeCompare(b.info.n,"pt-BR"));
+ let lastGrp=-1;
+ lb.innerHTML=enriched.length?enriched.map(({code,info,cObj,eq,grp})=>{
+  const grpHdr=grp!==lastGrp?(lastGrp=grp,`<div class="sim-grp-hd">${grp<99?grp+"º período":"Optativas"}</div>`):"";
   const selIdx=m[code];
   const stBadge=selIdx!=null?'<span class="b pri">Na simulação</span>':(cObj?(calc(cObj).k==="ok"?'<span class="b ok">Concluída</span>':(S[eq]&&S[eq].on?'<span class="b wa">Em curso agora</span>':"")):'<span class="b mu">Optativa</span>');
   const turmas=info.turmas.filter(t=>!SIM_TUR||oferta27Turnos(t.hr)===SIM_TUR);
-  return `<div style="padding:10px 0;border-top:1px solid var(--bd)">
+  return `${grpHdr}<div style="padding:10px 0;border-top:1px solid var(--bd)">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
     <div><b style="font-size:13.5px">${esc(info.n)}</b> <small class="mu">${esc(code)}${eq!==code?` · equiv. ${esc(eq)}`:""}</small></div>
     ${stBadge}
@@ -3187,6 +3194,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:57,items:[{ic:"📚",t:"Simulador organizado por semestre",d:"As disciplinas da Oferta 2027.1 no Simulador de Grade agora são agrupadas por período (1º ao 8º) e Optativas, em vez de ordem alfabética."}]},
  {v:55,items:[{ic:"🎯",t:"Filtro de optativas no Simulador",d:"Adicionada a opção Só optativas no Simulador de Grade para listar apenas as disciplinas optativas ofertadas em 2027.1."}]},
  {v:54,items:[{ic:"🔄",t:"Equivalência CON5601 ↔ CON4801",d:"Prática Contábil I (CON5601) agora é reconhecida como equivalente a Prática Empresarial I (CON4801) na Oferta 2027.1, no Simulador e na importação do SIGAA."}]},
  {v:53,items:[{ic:"📅",t:"Emitir horários e Google Agenda",d:"Novo botão 📅 Emitir / Agenda no Semestre e no Simulador para imprimir/salvar PDF da grade, baixar arquivo .ics completo ou enviar cada aula recorrente direto para o Google Agenda."}]},
