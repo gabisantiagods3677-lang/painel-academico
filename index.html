@@ -623,8 +623,8 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=91,SESSION_TS=Date.now();
-const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
+const APP_BUILD=92,SESSION_TS=Date.now();
+const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -3462,6 +3462,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:92,items:[{ic:"🔔",t:"Correção do appId do Firebase para Push",d:"Corrigido o ID do aplicativo (appId) na configuração do Firebase para liberar o registro de notificações em segundo plano."}]},
  {v:91,items:[{ic:"🛠️",t:"Correção do messagingSenderId no FCM",d:"Adicionado o ID do remetente (messagingSenderId) na configuração do Firebase para habilitar o registro de push em segundo plano."}]},
  {v:90,items:[{ic:"🔔",t:"Diagnóstico e registro automático do Push",d:"Atualização automática do Service Worker e exibição do status de registro do aparelho na tela Admin e ao testar notificações."}]},
  {v:89,items:[{ic:"📣",t:"Notificações Push (FCM + Cloudflare Worker)",d:"Suporte a notificações em segundo plano via Firebase Cloud Messaging, sincronização automática de tokens por disciplina, disparo automático em novos avisos/fóruns e painel de envio global para a administração."}]},
