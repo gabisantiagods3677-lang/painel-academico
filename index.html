@@ -3463,12 +3463,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
- {v:94,items:[{ic:"📱",t:"Notificações em múltiplos aparelhos por conta",d:"Agora a mesma conta recebe notificações simultaneamente no computador e no celular sem um aparelho sobrescrever o outro."}]},
- {v:93,items:[{ic:"🎓",t:"Ícone de capelo nas notificações",d:"Adicionado o ícone transparente de capelo (badge-capelo.png) para a barra de notificações do Android."}]},
- {v:92,items:[{ic:"🔔",t:"Correção do appId do Firebase para Push",d:"Corrigido o ID do aplicativo (appId) na configuração do Firebase para liberar o registro de notificações em segundo plano."}]},
- {v:91,items:[{ic:"🛠️",t:"Correção do messagingSenderId no FCM",d:"Adicionado o ID do remetente (messagingSenderId) na configuração do Firebase para habilitar o registro de push em segundo plano."}]},
- {v:90,items:[{ic:"🔔",t:"Diagnóstico e registro automático do Push",d:"Atualização automática do Service Worker e exibição do status de registro do aparelho na tela Admin e ao testar notificações."}]},
- {v:89,items:[{ic:"📣",t:"Notificações Push (FCM + Cloudflare Worker)",d:"Suporte a notificações em segundo plano via Firebase Cloud Messaging, sincronização automática de tokens por disciplina, disparo automático em novos avisos/fóruns e painel de envio global para a administração."}]},
+ {v:94,items:[{ic:"🎓",t:"Notificações no celular mesmo com o app fechado",d:"Agora você recebe avisos de novas entregas, publicações nos fóruns e lembretes de prazo diretamente no celular ou computador, mesmo com o aplicativo fechado."}]},
  {v:88,items:[{ic:"🗺️",t:"Mapa do curso lado a lado no celular",d:"Restaurada a exibição em linha única por período no celular, com nomes abreviados automaticamente para caber todas as disciplinas lado a lado."}]},
  {v:87,items:[{ic:"📄",t:"Leitura de PDFs do SIGAA aprimorada",d:"Ajustada a junção de letras maiúsculas espaçadas (small-caps) na leitura de PDFs no celular."}]},
  {v:86,items:[{ic:"➖",t:"Separadores no menu lateral",d:"Adicionadas linhas sutis de separação entre os grupos de funções no menu lateral."}]},
