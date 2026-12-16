@@ -623,8 +623,8 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=90,SESSION_TS=Date.now();
-const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
+const APP_BUILD=91,SESSION_TS=Date.now();
+const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -3216,7 +3216,7 @@ function isIosNotStandalone(){
 let PUSH_ERR="";
 async function initPush(showFeedback){
  if(!fb||!user||!PUSH_CFG.vapidKey||location.protocol==="file:")return "";
- if(!fb.M){PUSH_ERR="Navegador não suporta FCM";if(showFeedback)toast(PUSH_ERR);return "";}
+ if(!fb.M){if(!PUSH_ERR)PUSH_ERR="Navegador não suporta FCM";if(showFeedback)toast(PUSH_ERR);return "";}
  if(typeof Notification==="undefined"||Notification.permission!=="granted")return "";
  if(!("serviceWorker"in navigator)){PUSH_ERR="Service Worker indisponível";return "";}
  try{
@@ -3351,8 +3351,8 @@ async function initFB(){if(!FB.apiKey)return authUI();
  if($("login-screen")&&!user&&!localBypass&&lsGet("fb_was_in")!=="1")$("login-screen").hidden=false;
  try{
   const b="https://www.gstatic.com/firebasejs/10.12.2/";
-  const[{initializeApp},A,F,MMod]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js"),import(b+"firebase-messaging.js").catch(()=>null)]);
-  const app=initializeApp(FB),au=A.getAuth(app);let db;try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});}catch(e){db=F.getFirestore(app);}let M=null;try{if(MMod&&typeof MMod.isSupported==="function"&&await MMod.isSupported()){M={inst:MMod.getMessaging(app),getToken:MMod.getToken,onMessage:MMod.onMessage};}}catch(e){M=null;}
+  const[{initializeApp},A,F,MMod]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js"),import(b+"firebase-messaging.js").catch(e=>{PUSH_ERR="Import FCM: "+(e.message||e);return null;})]);
+  const app=initializeApp(FB),au=A.getAuth(app);let db;try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});}catch(e){db=F.getFirestore(app);}let M=null;try{if(MMod){const sup=typeof MMod.isSupported==="function"?await MMod.isSupported():true;if(sup){M={inst:MMod.getMessaging(app),getToken:MMod.getToken,onMessage:MMod.onMessage};}else{PUSH_ERR="Navegador sem suporte a Web Push/FCM";}}}catch(e){PUSH_ERR="Init FCM: "+(e.message||e);M=null;}
   fb={au,A,db,F,M};
   await A.setPersistence(au,A.browserLocalPersistence).catch(()=>{});
   A.getRedirectResult(au).catch(()=>{});
@@ -3462,6 +3462,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:91,items:[{ic:"🛠️",t:"Correção do messagingSenderId no FCM",d:"Adicionado o ID do remetente (messagingSenderId) na configuração do Firebase para habilitar o registro de push em segundo plano."}]},
  {v:90,items:[{ic:"🔔",t:"Diagnóstico e registro automático do Push",d:"Atualização automática do Service Worker e exibição do status de registro do aparelho na tela Admin e ao testar notificações."}]},
  {v:89,items:[{ic:"📣",t:"Notificações Push (FCM + Cloudflare Worker)",d:"Suporte a notificações em segundo plano via Firebase Cloud Messaging, sincronização automática de tokens por disciplina, disparo automático em novos avisos/fóruns e painel de envio global para a administração."}]},
  {v:88,items:[{ic:"🗺️",t:"Mapa do curso lado a lado no celular",d:"Restaurada a exibição em linha única por período no celular, com nomes abreviados automaticamente para caber todas as disciplinas lado a lado."}]},
