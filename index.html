@@ -623,7 +623,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=93,SESSION_TS=Date.now();
+const APP_BUILD=94,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -2801,7 +2801,7 @@ function savePresence(){
   if(!curSet.has(code))fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"membros",user.uid),{uid:user.uid,nome:fullName(),photo:userPhoto(),sem:semName(),on:false,ts:Date.now()}).catch(console.error);
  });
  PREV_ON=curSet;
- if(CUR_FCM_TOKEN)fb.F.setDoc(fb.F.doc(fb.db,"push_tokens",user.uid),{uid:user.uid,nome:fullName(),email:(user.email||"").toLowerCase(),token:CUR_FCM_TOKEN,cursos:curRows.map(c=>c.c),ts:Date.now()},{merge:true}).catch(()=>{});
+ if(CUR_FCM_TOKEN)fb.F.setDoc(fb.F.doc(fb.db,"push_tokens",user.uid),{uid:user.uid,nome:fullName(),email:(user.email||"").toLowerCase(),token:CUR_FCM_TOKEN,tokens:{[getPushDevId()]:CUR_FCM_TOKEN},cursos:curRows.map(c=>c.c),ts:Date.now()},{merge:true}).catch(()=>{});
 }
 function save(now){const raw=JSON.stringify(S);lsSet("disc",raw);
  if(fb&&user){clearTimeout(tm);const push=()=>{
@@ -3214,6 +3214,7 @@ function isIosNotStandalone(){
  try{return /iphone|ipad|ipod/i.test(navigator.userAgent||"")&&!window.matchMedia("(display-mode: standalone)").matches&&!navigator.standalone;}catch(e){return false;}
 }
 let PUSH_ERR="";
+function getPushDevId(){let id=lsGet("push_dev_id");if(!id){id="d_"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);lsSet("push_dev_id",id);}return id;}
 async function initPush(showFeedback){
  if(!fb||!user||!PUSH_CFG.vapidKey||location.protocol==="file:")return "";
  if(!fb.M){if(!PUSH_ERR)PUSH_ERR="Navegador não suporta FCM";if(showFeedback)toast(PUSH_ERR);return "";}
@@ -3225,7 +3226,7 @@ async function initPush(showFeedback){
   const tok=await fb.M.getToken(fb.M.inst,{vapidKey:PUSH_CFG.vapidKey,serviceWorkerRegistration:reg});
   if(tok){
    CUR_FCM_TOKEN=tok;PUSH_ERR="";
-   await fb.F.setDoc(fb.F.doc(fb.db,"push_tokens",user.uid),{uid:user.uid,nome:fullName(),email:(user.email||"").toLowerCase(),token:tok,cursos:smRows().map(c=>c.c),ua:(navigator.userAgent||"").slice(0,120),ts:Date.now()},{merge:true});
+   await fb.F.setDoc(fb.F.doc(fb.db,"push_tokens",user.uid),{uid:user.uid,nome:fullName(),email:(user.email||"").toLowerCase(),token:tok,tokens:{[getPushDevId()]:tok},cursos:smRows().map(c=>c.c),ua:(navigator.userAgent||"").slice(0,120),ts:Date.now()},{merge:true});
    if(showFeedback)toast("Push em segundo plano ativado neste aparelho!");
    if(CUR_VIEW==="admin"&&typeof admRender==="function")admRender();
   }else{
@@ -3462,6 +3463,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:94,items:[{ic:"📱",t:"Notificações em múltiplos aparelhos por conta",d:"Agora a mesma conta recebe notificações simultaneamente no computador e no celular sem um aparelho sobrescrever o outro."}]},
  {v:93,items:[{ic:"🎓",t:"Ícone de capelo nas notificações",d:"Adicionado o ícone transparente de capelo (badge-capelo.png) para a barra de notificações do Android."}]},
  {v:92,items:[{ic:"🔔",t:"Correção do appId do Firebase para Push",d:"Corrigido o ID do aplicativo (appId) na configuração do Firebase para liberar o registro de notificações em segundo plano."}]},
  {v:91,items:[{ic:"🛠️",t:"Correção do messagingSenderId no FCM",d:"Adicionado o ID do remetente (messagingSenderId) na configuração do Firebase para habilitar o registro de push em segundo plano."}]},
