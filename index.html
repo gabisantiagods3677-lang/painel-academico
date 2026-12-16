@@ -623,7 +623,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=89,SESSION_TS=Date.now();
+const APP_BUILD=90,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -2856,7 +2856,7 @@ function admRender(){
  </div>`:"";
  const pushDiscOpts=C.filter(c=>!c.x).map(c=>`<option value="${c.c}">${esc(dName(c))} (${c.c})</option>`).join("");
  const pushBox=isAdmin()?`<div class="card" style="margin-bottom:12px">
-  <div class="card-hd"><div><h3>📣 Enviar notificação push (Admin)</h3><small>${PUSH_CFG.workerUrl?"Conectado ao Cloudflare Worker · envia mesmo com o app fechado":"Configure PUSH_CFG.workerUrl e PUSH_CFG.vapidKey para ativar o envio em segundo plano"}</small></div></div>
+  <div class="card-hd"><div><h3>📣 Enviar notificação push (Admin)</h3><small>${CUR_FCM_TOKEN?"Este aparelho registrado ✓ · Worker conectado":(PUSH_ERR?("Erro neste aparelho: "+esc(PUSH_ERR)):"Este aparelho ainda não registrou token — clique em Testar notificação ou Registrar")}</small></div>${!CUR_FCM_TOKEN?`<button type="button" class="o" style="padding:4px 9px;font-size:12px" onclick="testNotif()">🔄 Registrar aparelho</button>`:""}</div>
   <div class="g" style="margin-top:0">
    <select id="adm-push-scope" onchange="if($('adm-push-disc'))$('adm-push-disc').hidden=this.value!=='course'" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
     <option value="all">Todos os usuários conectados</option>
@@ -3213,17 +3213,24 @@ let CUR_FCM_TOKEN="",PUSH_ONMSG_SET=false;
 function isIosNotStandalone(){
  try{return /iphone|ipad|ipod/i.test(navigator.userAgent||"")&&!window.matchMedia("(display-mode: standalone)").matches&&!navigator.standalone;}catch(e){return false;}
 }
+let PUSH_ERR="";
 async function initPush(showFeedback){
- if(!fb||!fb.M||!user||!PUSH_CFG.vapidKey||location.protocol==="file:")return "";
+ if(!fb||!user||!PUSH_CFG.vapidKey||location.protocol==="file:")return "";
+ if(!fb.M){PUSH_ERR="Navegador não suporta FCM";if(showFeedback)toast(PUSH_ERR);return "";}
  if(typeof Notification==="undefined"||Notification.permission!=="granted")return "";
- if(!("serviceWorker"in navigator))return "";
+ if(!("serviceWorker"in navigator)){PUSH_ERR="Service Worker indisponível";return "";}
  try{
   const reg=await navigator.serviceWorker.ready;
+  try{await reg.update();}catch(_){}
   const tok=await fb.M.getToken(fb.M.inst,{vapidKey:PUSH_CFG.vapidKey,serviceWorkerRegistration:reg});
   if(tok){
-   CUR_FCM_TOKEN=tok;
+   CUR_FCM_TOKEN=tok;PUSH_ERR="";
    await fb.F.setDoc(fb.F.doc(fb.db,"push_tokens",user.uid),{uid:user.uid,nome:fullName(),email:(user.email||"").toLowerCase(),token:tok,cursos:smRows().map(c=>c.c),ua:(navigator.userAgent||"").slice(0,120),ts:Date.now()},{merge:true});
    if(showFeedback)toast("Push em segundo plano ativado neste aparelho!");
+   if(CUR_VIEW==="admin"&&typeof admRender==="function")admRender();
+  }else{
+   PUSH_ERR="Token FCM vazio";
+   if(showFeedback)toast("Não foi possível gerar o token deste aparelho.");
   }
   if(!PUSH_ONMSG_SET){
    PUSH_ONMSG_SET=true;
@@ -3235,8 +3242,10 @@ async function initPush(showFeedback){
   }
   return tok||"";
  }catch(e){
+  PUSH_ERR=e.message||e.code||String(e);
   console.warn("FCM initPush:",e);
-  if(showFeedback)toast("Push local ativo (configure a chave VAPID para segundo plano).");
+  if(showFeedback)toast("Erro no push: "+PUSH_ERR);
+  if(CUR_VIEW==="admin"&&typeof admRender==="function")admRender();
   return "";
  }
 }
@@ -3289,7 +3298,7 @@ async function testNotif(){
   toast("Notificações bloqueadas nas configurações do site/app.");return;
  }
  lsSet("av_muted","0");
- if(typeof initPush==="function")initPush(false);
+ if(typeof initPush==="function")await initPush(true);
  const ok=await notifyMsg("🔔 Notificação de teste","Tudo certo! Os alertas de entregas, avisos e fóruns estão funcionando.",true);
  if(ok)toast("Notificação de teste enviada!");
 }
@@ -3453,6 +3462,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:90,items:[{ic:"🔔",t:"Diagnóstico e registro automático do Push",d:"Atualização automática do Service Worker e exibição do status de registro do aparelho na tela Admin e ao testar notificações."}]},
  {v:89,items:[{ic:"📣",t:"Notificações Push (FCM + Cloudflare Worker)",d:"Suporte a notificações em segundo plano via Firebase Cloud Messaging, sincronização automática de tokens por disciplina, disparo automático em novos avisos/fóruns e painel de envio global para a administração."}]},
  {v:88,items:[{ic:"🗺️",t:"Mapa do curso lado a lado no celular",d:"Restaurada a exibição em linha única por período no celular, com nomes abreviados automaticamente para caber todas as disciplinas lado a lado."}]},
  {v:87,items:[{ic:"📄",t:"Leitura de PDFs do SIGAA aprimorada",d:"Ajustada a junção de letras maiúsculas espaçadas (small-caps) na leitura de PDFs no celular."}]},
