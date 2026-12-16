@@ -326,10 +326,6 @@ main{max-width:1040px;margin:auto}
  .hero h1{font-size:17.5px;line-height:1.2}
  .hero small{font-size:12px;display:block}
  .hero-rt{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--bd-soft)}
- .mr{flex-direction:column;gap:4px}
- .ml{width:auto}
- .mrw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .mb{max-width:none;min-height:48px}
  .g input,.g select,label{max-width:100%;min-width:0}
  #tour-card{left:12px;right:12px;width:auto;max-width:440px;margin:0 auto;transform:none;bottom:calc(14px + env(safe-area-inset-bottom));padding:18px 16px 16px}
  #tour-card h3{font-size:19px}
@@ -365,8 +361,9 @@ main{max-width:1040px;margin:auto}
  .mr{gap:4px;margin-bottom:6px}
  .ml{width:19px;font-size:11px}
  .mrw{gap:3px}
- .mb{max-width:none;padding:5px 4px;border-radius:7px;font-size:9px;line-height:1.15;gap:2px}
- .mb small{font-size:7.5px}
+ .mb{max-width:none;padding:5px 3.5px;border-radius:7px;font-size:8.5px;line-height:1.15;gap:2px;overflow-wrap:break-word;word-break:normal}
+ .mb b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .mb small{font-size:7.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
 .u-comp-wrap{margin-top:3px;display:flex;justify-content:center}
@@ -626,7 +623,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=87,SESSION_TS=Date.now();
+const APP_BUILD=88,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
@@ -3354,6 +3351,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:88,items:[{ic:"🗺️",t:"Mapa do curso lado a lado no celular",d:"Restaurada a exibição em linha única por período no celular, com nomes abreviados automaticamente para caber todas as disciplinas lado a lado."}]},
  {v:87,items:[{ic:"📄",t:"Leitura de PDFs do SIGAA aprimorada",d:"Ajustada a junção de letras maiúsculas espaçadas (small-caps) na leitura de PDFs no celular."}]},
  {v:86,items:[{ic:"➖",t:"Separadores no menu lateral",d:"Adicionadas linhas sutis de separação entre os grupos de funções no menu lateral."}]},
  {v:85,items:[{ic:"🛠️",t:"Correção na importação de PDFs do SIGAA",d:"Corrigido o erro \"Cannot access 'cm' before initialization\" ao ler ou analisar o Histórico Escolar do SIGAA."}]},
