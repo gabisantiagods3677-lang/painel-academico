@@ -623,7 +623,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=92,SESSION_TS=Date.now();
+const APP_BUILD=93,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -3197,7 +3197,7 @@ async function notifyMsg(title,body,isTest){
   if(isTest)toast("Permissão não concedida. Ative as notificações primeiro.");
   return false;
  }
- const opts={body,icon:"icon-192.png",badge:"icon-192.png",tag:isTest?"teste-painel":undefined};
+ const opts={body,icon:"icon-192.png",badge:"badge-capelo.png",tag:isTest?"teste-painel":undefined};
  try{
   if("serviceWorker"in navigator){
    const reg=await navigator.serviceWorker.getRegistration();
@@ -3462,6 +3462,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:93,items:[{ic:"🎓",t:"Ícone de capelo nas notificações",d:"Adicionado o ícone transparente de capelo (badge-capelo.png) para a barra de notificações do Android."}]},
  {v:92,items:[{ic:"🔔",t:"Correção do appId do Firebase para Push",d:"Corrigido o ID do aplicativo (appId) na configuração do Firebase para liberar o registro de notificações em segundo plano."}]},
  {v:91,items:[{ic:"🛠️",t:"Correção do messagingSenderId no FCM",d:"Adicionado o ID do remetente (messagingSenderId) na configuração do Firebase para habilitar o registro de push em segundo plano."}]},
  {v:90,items:[{ic:"🔔",t:"Diagnóstico e registro automático do Push",d:"Atualização automática do Service Worker e exibição do status de registro do aparelho na tela Admin e ao testar notificações."}]},

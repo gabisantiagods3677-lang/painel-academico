@@ -1,9 +1,10 @@
-const CACHE_NAME = 'painel-academico-v92';
+const CACHE_NAME = 'painel-academico-v93';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
+  './badge-capelo.png',
   './icon-512.png',
   './icon-maskable-512.png'
 ];
@@ -74,7 +75,7 @@ self.addEventListener('push', (event) => {
   const opts = {
     body,
     icon: n.icon || './icon-192.png',
-    badge: n.badge || './icon-192.png',
+    badge: n.badge || './badge-capelo.png',
     tag: n.tag || d.tag || 'painel-push',
     data: { url }
   };
