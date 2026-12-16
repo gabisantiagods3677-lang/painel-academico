@@ -1,4 +1,4 @@
-const CACHE_NAME = 'painel-academico-v88';
+const CACHE_NAME = 'painel-academico-v89';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -58,12 +58,43 @@ self.addEventListener('fetch', (event) => {
     )
   );
 });
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (_) {
+    payload = { notification: { title: 'Painel Acadêmico', body: event.data ? event.data.text() : '' } };
+  }
+  const n = payload.notification || {};
+  const d = payload.data || {};
+  const title = n.title || d.title || 'Painel Acadêmico';
+  const body = n.body || d.body || '';
+  const url = d.url || (payload.fcmOptions && payload.fcmOptions.link) || './#avisos';
+  const opts = {
+    body,
+    icon: n.icon || './icon-192.png',
+    badge: n.badge || './icon-192.png',
+    tag: n.tag || d.tag || 'painel-push',
+    data: { url }
+  };
+  event.waitUntil(self.registration.showNotification(title, opts));
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './#avisos';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) { if ('focus' in c) return c.focus(); }
-      if (clients.openWindow) return clients.openWindow('./#avisos');
+      for (const c of list) {
+        if ('focus' in c) {
+          if (targetUrl && 'navigate' in c) {
+            try { c.navigate(targetUrl); } catch (_) {}
+          }
+          return c.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });

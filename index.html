@@ -623,13 +623,17 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=88,SESSION_TS=Date.now();
+const APP_BUILD=89,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",appId:"1:40079271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
+const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /push_tokens/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
     match /config/roles {
@@ -795,7 +799,7 @@ async function forPost(code){
  const id="fp"+Date.now(),post={id,dt,txt,files,links,uid:user?user.uid:"",author:user?fullName():"Você",ts:Date.now()};
  forLinks=[];
  if(fb&&user){
-  try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"forum",id),post);$("for-txt").value="";if(inp)inp.value="";if(uEl)uEl.value="";if(nEl)nEl.value="";forRenderChips();toast("Publicado no fórum!");}
+  try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"forum",id),post);$("for-txt").value="";if(inp)inp.value="";if(uEl)uEl.value="";if(nEl)nEl.value="";forRenderChips();toast("Publicado no fórum!");const _dc=C.find(x=>x.c===code);sendPushViaWorker({scope:"course",courseCode:code,title:`💬 Novo post · ${_dc?dName(_dc):code}`,body:`${fullName()}: ${txt||"Anexo/Link enviado"}`,url:"./#foruns"});}
   catch(e){toast("Erro ao publicar: "+e.message);}
   return;
  }
@@ -815,7 +819,7 @@ async function forAddAv(code){
  if(!t||!d){toast("Preencha a descrição e a data.");return;}
  const turSel=$("fav-tur")?$("fav-tur").value:"",tur=turSel||myDiscTur(code),id="av"+Date.now(),item={id,c:code,tp,t,d,h:h||"",tur,uid:user?user.uid:"",author:user?fullName():"Local",ts:Date.now()};
  if(fb&&user){
-  try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"avisos",id),item);toast("Aviso compartilhado no fórum!");}
+  try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"avisos",id),item);toast("Aviso compartilhado no fórum!");const _dc=C.find(x=>x.c===code);sendPushViaWorker({scope:"course",courseCode:code,title:`🔔 Novo aviso · ${_dc?dName(_dc):code}`,body:`${tp}: ${t}`,url:"./#avisos"});}
   catch(e){toast("Erro ao salvar aviso: "+e.message);}
   return;
  }
@@ -2555,7 +2559,7 @@ function avNotify(manual){
   Notification.requestPermission().then(res=>{
    avAskLock=false;
    if(res!=="granted"){lsSet("av_muted","1");toast("Sem permissão no navegador; os alertas seguem no sininho.");}
-   else{lsSet("av_muted","0");avNotify(true);}
+   else{lsSet("av_muted","0");avNotify(true);if(typeof initPush==="function")initPush(true);}
    avRender();dash();notifBanner();
   }).catch(()=>{avAskLock=false;});
   return;
@@ -2579,7 +2583,7 @@ async function avAdd(){
  if(!c||!t||!d){toast("Preencha disciplina, entrega e data.");return;}
  const turSel=$("av-tur")?$("av-tur").value:"",tur=turSel||myDiscTur(c),id="av"+Date.now(),item={id,c,tp,t,d,h:h||"",tur,uid:user?user.uid:"",author:user?fullName():"Local",ts:Date.now()};
  if(fb&&user){
-  try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",c,"avisos",id),item);toast("Aviso compartilhado na disciplina!");}
+  try{await fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",c,"avisos",id),item);toast("Aviso compartilhado na disciplina!");const _dc=C.find(x=>x.c===c);sendPushViaWorker({scope:"course",courseCode:c,title:`🔔 Novo aviso · ${_dc?dName(_dc):c}`,body:`${tp}: ${t}`,url:"./#avisos"});}
   catch(e){toast("Erro ao salvar aviso: "+e.message);}
   return;
  }
@@ -2611,7 +2615,8 @@ function avCardHTML(){
   else if(Notification.permission==="denied")nBtn=`<button class="o" onclick="testNotif()">🔕 Bloqueadas</button>`;
   else nBtn=`<span class="g" style="margin:0"><button onclick="avNotify(true)">🔔 Ativar notificações</button><button class="o" onclick="testNotif()">Testar</button></span>`;
  }
- const alertBox=due.length?`<div class="av-alert"><span><b>Lembrete:</b> ${due.map(a=>{const df=avDiff(a.d),c=C.find(x=>x.c===a.c);return `${df===0?"Hoje":"Amanhã"} — ${esc(a.t)} (${esc(c?dName(c):a.c)})`;}).join(" · ")}</span></div>`:"";
+ const iosTip=isIosNotStandalone()?`<div class="av-alert" style="background:rgba(24,50,79,.06);border-color:var(--bd)"><span>📱 <b>No iPhone/iPad:</b> para receber notificações com o app fechado, toque em <b>Compartilhar → Adicionar à Tela de Início</b> e ative as notificações pelo ícone instalado.</span></div>`:"";
+ const alertBox=iosTip+(due.length?`<div class="av-alert"><span><b>Lembrete:</b> ${due.map(a=>{const df=avDiff(a.d),c=C.find(x=>x.c===a.c);return `${df===0?"Hoje":"Amanhã"} — ${esc(a.t)} (${esc(c?dName(c):a.c)})`;}).join(" · ")}</span></div>`:"");
  const rows=L.length?L.map(a=>{
   const df=avDiff(a.d),c=C.find(x=>x.c===a.c),name=c?dName(c):a.c,isUrg=!a.ok&&df>=0&&df<=3;
   const icCls=a.ok?"ok":df<0?"past":isUrg?"urg":"info",icTxt=a.ok?"✓":isUrg?"!":"i";
@@ -2796,6 +2801,7 @@ function savePresence(){
   if(!curSet.has(code))fb.F.setDoc(fb.F.doc(fb.db,"disciplinas",code,"membros",user.uid),{uid:user.uid,nome:fullName(),photo:userPhoto(),sem:semName(),on:false,ts:Date.now()}).catch(console.error);
  });
  PREV_ON=curSet;
+ if(CUR_FCM_TOKEN)fb.F.setDoc(fb.F.doc(fb.db,"push_tokens",user.uid),{uid:user.uid,nome:fullName(),email:(user.email||"").toLowerCase(),token:CUR_FCM_TOKEN,cursos:curRows.map(c=>c.c),ts:Date.now()},{merge:true}).catch(()=>{});
 }
 function save(now){const raw=JSON.stringify(S);lsSet("disc",raw);
  if(fb&&user){clearTimeout(tm);const push=()=>{
@@ -2848,8 +2854,29 @@ function admRender(){
   <div class="g"><input id="adm-mod-in" type="email" placeholder="E-mail do moderador (Google)" style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"><button onclick="admAddMod()">+ Adicionar moderador</button></div>
   ${mods.length?`<div class="g" style="margin-top:8px">${mods.map(m=>`<span class="for-chip">⭐ ${esc(m)} <button type="button" onclick="admDelMod('${esc(m)}')">×</button></span>`).join("")}</div>`:""}
  </div>`:"";
+ const pushDiscOpts=C.filter(c=>!c.x).map(c=>`<option value="${c.c}">${esc(dName(c))} (${c.c})</option>`).join("");
+ const pushBox=isAdmin()?`<div class="card" style="margin-bottom:12px">
+  <div class="card-hd"><div><h3>📣 Enviar notificação push (Admin)</h3><small>${PUSH_CFG.workerUrl?"Conectado ao Cloudflare Worker · envia mesmo com o app fechado":"Configure PUSH_CFG.workerUrl e PUSH_CFG.vapidKey para ativar o envio em segundo plano"}</small></div></div>
+  <div class="g" style="margin-top:0">
+   <select id="adm-push-scope" onchange="if($('adm-push-disc'))$('adm-push-disc').hidden=this.value!=='course'" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+    <option value="all">Todos os usuários conectados</option>
+    <option value="course">Apenas alunos de uma disciplina</option>
+   </select>
+   <select id="adm-push-disc" hidden style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">${pushDiscOpts}</select>
+   <select id="adm-push-url" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+    <option value="./#avisos">Abrir em Avisos</option>
+    <option value="./#inicio">Abrir no Início</option>
+    <option value="./#guia">Abrir no Guia UFRN</option>
+    <option value="./#foruns">Abrir nos Fóruns</option>
+   </select>
+  </div>
+  <div class="g"><input id="adm-push-title" type="text" placeholder="Título (ex.: 📅 Matrícula extraordinária aberta)" maxlength="120" style="flex:1;min-width:200px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px"></div>
+  <div class="g"><input id="adm-push-body" type="text" placeholder="Mensagem curta para os alunos..." maxlength="280" style="flex:1;min-width:200px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px"><button type="button" id="adm-push-btn" onclick="admSendPush()">📣 Enviar push</button></div>
+  <div id="adm-push-st" class="mu" style="font-size:12px;margin-top:4px"></div>
+ </div>`:"";
  el.innerHTML=`<div class="sum"><div class="card"><div class="t"><small>Usuários conectados</small><button class="o" style="padding:2px 8px;font-size:11px" onclick="admRefresh()">🔄 Atualizar</button></div><b>${L.length}</b> ${L.filter(x=>x.lastSeen&&(Date.now()-x.lastSeen)<180000).length?`<small class="ok" style="font-weight:600">(${L.filter(x=>x.lastSeen&&(Date.now()-x.lastSeen)<180000).length} online agora)</small>`:""}</div><div class="card"><small>Moderadores</small><b>${mods.length}</b></div></div>`+
  modBox+
+ pushBox+
  (L.length?L.map(u=>{
   const em=(u.email||"").toLowerCase(),uIsAdm=em===ADMIN_EMAIL,uIsMod=mods.includes(em);
   const badge=uIsAdm?'<span class="b ok">Admin</span>':uIsMod?'<span class="b pri">Moderador</span>':"";
@@ -3182,8 +3209,78 @@ async function notifyMsg(title,body,isTest){
   return false;
  }
 }
+let CUR_FCM_TOKEN="",PUSH_ONMSG_SET=false;
+function isIosNotStandalone(){
+ try{return /iphone|ipad|ipod/i.test(navigator.userAgent||"")&&!window.matchMedia("(display-mode: standalone)").matches&&!navigator.standalone;}catch(e){return false;}
+}
+async function initPush(showFeedback){
+ if(!fb||!fb.M||!user||!PUSH_CFG.vapidKey||location.protocol==="file:")return "";
+ if(typeof Notification==="undefined"||Notification.permission!=="granted")return "";
+ if(!("serviceWorker"in navigator))return "";
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  const tok=await fb.M.getToken(fb.M.inst,{vapidKey:PUSH_CFG.vapidKey,serviceWorkerRegistration:reg});
+  if(tok){
+   CUR_FCM_TOKEN=tok;
+   await fb.F.setDoc(fb.F.doc(fb.db,"push_tokens",user.uid),{uid:user.uid,nome:fullName(),email:(user.email||"").toLowerCase(),token:tok,cursos:smRows().map(c=>c.c),ua:(navigator.userAgent||"").slice(0,120),ts:Date.now()},{merge:true});
+   if(showFeedback)toast("Push em segundo plano ativado neste aparelho!");
+  }
+  if(!PUSH_ONMSG_SET){
+   PUSH_ONMSG_SET=true;
+   fb.M.onMessage(fb.M.inst,payload=>{
+    const n=payload.notification||{},d=payload.data||{};
+    const t=n.title||d.title||"Painel Acadêmico",b=n.body||d.body||"";
+    if(t||b)notifyMsg(t,b);
+   });
+  }
+  return tok||"";
+ }catch(e){
+  console.warn("FCM initPush:",e);
+  if(showFeedback)toast("Push local ativo (configure a chave VAPID para segundo plano).");
+  return "";
+ }
+}
+async function sendPushViaWorker(payload){
+ if(!PUSH_CFG.workerUrl||!fb||!user)return null;
+ try{
+  const idToken=await user.getIdToken();
+  const r=await fetch(PUSH_CFG.workerUrl,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},
+   body:JSON.stringify(payload)
+  });
+  return await r.json().catch(()=>({ok:r.ok}));
+ }catch(e){console.warn("sendPushViaWorker:",e);return null;}
+}
+async function admSendPush(){
+ if(!isAdmin())return;
+ const st=$("adm-push-st"),btn=$("adm-push-btn");
+ const scope=$("adm-push-scope")?.value||"all";
+ const courseCode=$("adm-push-disc")?.value||"";
+ const url=$("adm-push-url")?.value||"./#avisos";
+ const title=($("adm-push-title")?.value||"").trim();
+ const body=($("adm-push-body")?.value||"").trim();
+ if(!PUSH_CFG.workerUrl){toast("Preencha PUSH_CFG.workerUrl no código após publicar o Cloudflare Worker.");if(st)st.textContent="Falta configurar PUSH_CFG.workerUrl em index.html.";return;}
+ if(!title||!body){toast("Preencha título e mensagem.");return;}
+ if(btn)btn.disabled=true;
+ if(st)st.textContent="Enviando notificações...";
+ const res=await sendPushViaWorker({scope,courseCode,title,body,url,includeSelf:true});
+ if(btn)btn.disabled=false;
+ if(res&&res.ok){
+  const msg=`Enviado para ${res.sent||0} aparelho(s)${res.failed?` · ${res.failed} falha(s)`:""}${res.removed?` · ${res.removed} token(s) antigo(s) limpo(s)`:""}.`;
+  if(st)st.textContent=msg;
+  toast("Push enviado!");
+  if($("adm-push-title"))$("adm-push-title").value="";
+  if($("adm-push-body"))$("adm-push-body").value="";
+ }else{
+  const err=(res&&res.error)||"Erro ao conectar ao Worker.";
+  if(st)st.textContent="Erro: "+err;
+  toast("Erro no push: "+err);
+ }
+}
 async function testNotif(){
  if(typeof Notification==="undefined"||location.protocol==="file:"){toast("Notificações não suportadas neste navegador/modo.");return;}
+ if(isIosNotStandalone()){toast("No iPhone/iPad, adicione o app à Tela de Início (Compartilhar → Adicionar à Tela de Início) para receber notificações.");return;}
  if(Notification.permission==="default"){
   const res=await Notification.requestPermission().catch(()=>"denied");
   avRender();notifBanner();
@@ -3191,7 +3288,9 @@ async function testNotif(){
  }else if(Notification.permission==="denied"){
   toast("Notificações bloqueadas nas configurações do site/app.");return;
  }
- lsSet("av_muted","0");const ok=await notifyMsg("🔔 Notificação de teste","Tudo certo! Os alertas de entregas, avisos e fóruns estão funcionando.",true);
+ lsSet("av_muted","0");
+ if(typeof initPush==="function")initPush(false);
+ const ok=await notifyMsg("🔔 Notificação de teste","Tudo certo! Os alertas de entregas, avisos e fóruns estão funcionando.",true);
  if(ok)toast("Notificação de teste enviada!");
 }
 function syncDisc(code){
@@ -3243,8 +3342,9 @@ async function initFB(){if(!FB.apiKey)return authUI();
  if($("login-screen")&&!user&&!localBypass&&lsGet("fb_was_in")!=="1")$("login-screen").hidden=false;
  try{
   const b="https://www.gstatic.com/firebasejs/10.12.2/";
-  const[{initializeApp},A,F]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js")]);
-  const app=initializeApp(FB),au=A.getAuth(app);let db;try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});}catch(e){db=F.getFirestore(app);}fb={au,A,db,F};
+  const[{initializeApp},A,F,MMod]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js"),import(b+"firebase-messaging.js").catch(()=>null)]);
+  const app=initializeApp(FB),au=A.getAuth(app);let db;try{db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});}catch(e){db=F.getFirestore(app);}let M=null;try{if(MMod&&typeof MMod.isSupported==="function"&&await MMod.isSupported()){M={inst:MMod.getMessaging(app),getToken:MMod.getToken,onMessage:MMod.onMessage};}}catch(e){M=null;}
+  fb={au,A,db,F,M};
   await A.setPersistence(au,A.browserLocalPersistence).catch(()=>{});
   A.getRedirectResult(au).catch(()=>{});
   A.onAuthStateChanged(au,async u=>{
@@ -3299,7 +3399,7 @@ async function initFB(){if(!FB.apiKey)return authUI();
     try{S=JSON.parse(lsGet("disc")||"{}");}catch(e2){S={};}
     toast("Nuvem indisponível ("+(e.code||e.message||"rede")+"). Tentando reconectar...");
    }
-   authUI();render();syncAllActive();savePresence();checkEmptyOnb();
+   authUI();render();syncAllActive();savePresence();checkEmptyOnb();initPush(false);
    UNSUB_USR=F.onSnapshot(F.doc(db,"users",u.uid),snap=>{
     if(!snap.exists()||snap.metadata.hasPendingWrites)return;
     const raw=snap.data().d||"{}";
@@ -3313,7 +3413,9 @@ async function initFB(){if(!FB.apiKey)return authUI();
 let notifDismissed=false;
 function notifBanner(){
  const el=$("notif-bar");if(!el)return;
- if(notifDismissed||typeof Notification==="undefined"||location.protocol==="file:"||Notification.permission==="granted"){el.innerHTML="";return;}
+ if(notifDismissed||location.protocol==="file:"){el.innerHTML="";return;}
+ if(isIosNotStandalone()){el.innerHTML=`<div class="notif-bar"><span>📱 <b>Notificações no iPhone/iPad:</b> toque em <b>Compartilhar → Adicionar à Tela de Início</b> e abra o app instalado para receber avisos em segundo plano.</span><button class="o" style="padding:6px 10px;font-size:12.5px" onclick="notifDismissed=true;notifBanner()">Entendi</button></div>`;return;}
+ if(typeof Notification==="undefined"||Notification.permission==="granted"){el.innerHTML="";return;}
  const blocked=Notification.permission==="denied";
  el.innerHTML=`<div class="notif-bar"><span>🔔 <b>Notificações desativadas:</b> ${blocked?"ative nas configurações do navegador para receber alertas de entregas e publicações nos fóruns.":"ative para receber alertas de entregas (1 dia antes e no dia) e novas publicações nos fóruns."}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${blocked?"":`<button style="padding:6px 11px;font-size:12.5px" onclick="avNotify(true)">Ativar notificações</button>`}<button class="o" style="padding:6px 10px;font-size:12.5px" onclick="notifDismissed=true;notifBanner()">Agora não</button></div></div>`;
 }
@@ -3351,6 +3453,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:89,items:[{ic:"📣",t:"Notificações Push (FCM + Cloudflare Worker)",d:"Suporte a notificações em segundo plano via Firebase Cloud Messaging, sincronização automática de tokens por disciplina, disparo automático em novos avisos/fóruns e painel de envio global para a administração."}]},
  {v:88,items:[{ic:"🗺️",t:"Mapa do curso lado a lado no celular",d:"Restaurada a exibição em linha única por período no celular, com nomes abreviados automaticamente para caber todas as disciplinas lado a lado."}]},
  {v:87,items:[{ic:"📄",t:"Leitura de PDFs do SIGAA aprimorada",d:"Ajustada a junção de letras maiúsculas espaçadas (small-caps) na leitura de PDFs no celular."}]},
  {v:86,items:[{ic:"➖",t:"Separadores no menu lateral",d:"Adicionadas linhas sutis de separação entre os grupos de funções no menu lateral."}]},
