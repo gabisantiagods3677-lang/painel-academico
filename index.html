@@ -43,6 +43,17 @@ label{font-size:13px;color:var(--mu);display:flex;gap:4px;align-items:center}
 #mapv{max-width:820px}
 .mb{flex:1 1 0;min-width:0;max-width:155px;border:1px solid var(--bd);border-radius:9px;padding:6px 7px;font-size:11px;line-height:1.25;cursor:pointer;background:var(--card);display:flex;flex-direction:column;justify-content:space-between;gap:3px;overflow-wrap:anywhere}
 .mb small{color:inherit;opacity:.78;font-size:10px}
+.mb.m-lock{border-style:dashed;opacity:.82}
+.mb-lk{font-size:9px;margin-right:2px;opacity:.85}
+.req-box{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);margin-bottom:8px;font-size:12px}
+.req-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.req-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--bd)}
+.req-chip.ok{background:rgba(22,163,74,.12);color:#15803d;border-color:rgba(22,163,74,.3)}
+.req-chip.cur{background:rgba(217,119,6,.12);color:#b45309;border-color:rgba(217,119,6,.32)}
+.req-chip.miss{background:rgba(220,38,38,.1);color:#b91c1c;border-color:rgba(220,38,38,.3)}
+[data-theme="dark"] .req-chip.ok{color:#4ade80}
+[data-theme="dark"] .req-chip.cur{color:#fbbf24}
+[data-theme="dark"] .req-chip.miss{color:#f87171}
 .m-ok{background:var(--pk);color:var(--pkt);border-color:transparent}.m-pri{background:var(--bl);color:var(--blt);border-color:transparent}.m-no{border:2px solid var(--no)}.m-wa{border:2px solid var(--wa)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin:0 0 10px;color:var(--mu)}.leg span{display:flex;gap:4px;align-items:center}.leg b{width:14px;height:14px;border-radius:4px;border:1px solid var(--bd);display:inline-block}
 .g input.p{flex:1;min-width:150px;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
@@ -623,7 +634,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=94,SESSION_TS=Date.now();
+const APP_BUILD=95,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -719,6 +730,86 @@ const RAW=`1|CON4101|Contabilidade Básica I|60
 10|MONO|Monografia|140|x
 10|ATIV|Atividades Complementares|160|x`;
 const C=RAW.split("\n").map(l=>{const[s,c,n,h,x]=l.split("|");return{s:+s,c,n,h:+h,x:!!x}});
+const REQ_MAP={
+ CON4102:{pre:["CON4101"]},
+ CON4103:{pre:["CON4102"]},
+ CON4301:{pre:["CON4102"]},
+ CON4406:{pre:["MAT0040"]},
+ CON4104:{pre:["CON4103"]},
+ CON4801:{pre:["CON4103"],co:["CON4104"]},
+ CON4106:{pre:["CON4103","DPU0051"]},
+ CON4601:{pre:["CON4102"]},
+ CON4201:{pre:["MAT0040"]},
+ CON4105:{pre:["CON4104"]},
+ CON4802:{pre:["CON4801","CON4106"],co:["CON4105"]},
+ CON4701:{pre:["CON4104"]},
+ CON4602:{pre:["CON4601"]},
+ CON4202:{pre:["CON4201"]},
+ CON4107:{pre:["CON4105"]},
+ CON4803:{pre:["CON4802"]},
+ CON4702:{pre:["CON4701"]},
+ CON4501:{pre:["CON4105"]},
+ CON4603:{pre:["CON4602"]},
+ CON4804:{pre:["CON4603"]},
+ CON4407:{pre:["CON4107"]},
+ CON4703:{pre:["CON4702"]},
+ CON4502:{pre:["CON4501"]},
+ CON4604:{pre:["CON4603"]},
+ CON4408:{pre:["CON4701"]},
+ CON4704:{pre:["CON4703"]},
+ CON4503:{pre:["CON4502"]},
+ CON4605:{pre:["CON4501"]},
+ CON4203:{pre:["CON4202"]}
+};
+function simEqSet(){
+ const s=new Set();
+ if(typeof simMap!=="function"||typeof OFERTA_2027_1==="undefined")return s;
+ Object.keys(simMap()).forEach(c=>{
+  const info=OFERTA_2027_1[c],co=resolveOfferDisc(c,info);
+  s.add(co?co.c:(EQUIV_CODES[c]||c));
+  s.add(c);
+ });
+ return s;
+}
+function reqStatus(code,includeSim){
+ const rm=REQ_MAP[code];
+ if(!rm)return{pre:[],co:[],missingPre:[],missingCo:[],curPre:[],blocked:false,hasAny:false};
+ const simS=includeSim?simEqSet():new Set();
+ const evalCode=(cd,allowSim)=>{
+  const cObj=C.find(x=>x.c===cd);
+  const name=cObj?dName(cObj):cd;
+  if(cObj&&calc(cObj).k==="ok")return{c:cd,n:name,st:"ok"};
+  if(S[cd]&&S[cd].on)return{c:cd,n:name,st:"cur"};
+  if(allowSim&&simS.has(cd))return{c:cd,n:name,st:"sim"};
+  return{c:cd,n:name,st:"miss"};
+ };
+ const pre=(rm.pre||[]).map(cd=>evalCode(cd,false));
+ const co=(rm.co||[]).map(cd=>evalCode(cd,true));
+ const missingPre=pre.filter(x=>x.st==="miss");
+ const missingCo=co.filter(x=>x.st==="miss");
+ const curPre=pre.filter(x=>x.st==="cur");
+ const blocked=includeSim?(missingPre.length>0||missingCo.length>0):(missingPre.length>0);
+ return{pre,co,missingPre,missingCo,curPre,blocked,hasAny:pre.length>0||co.length>0};
+}
+function reqBoxHTML(code,includeSim){
+ const rs=reqStatus(code,includeSim);
+ if(!rs.hasAny)return"";
+ const chip=x=>{
+  const cls=x.st==="ok"?"ok":(x.st==="cur"||x.st==="sim")?"cur":"miss";
+  const ic=x.st==="ok"?"✓":x.st==="cur"?"●":x.st==="sim"?"⇄":"🔒";
+  const lb=x.st==="ok"?" (concluída)":x.st==="cur"?" (em curso)":x.st==="sim"?" (na simulação)":" (pendente)";
+  return `<span class="req-chip ${cls}" title="${esc(x.n)}${lb}">${ic} ${esc(x.c)} · ${esc(x.n)}${includeSim?"":lb}</span>`;
+ };
+ return `<div class="req-box">${rs.pre.length?`<div class="req-row"><small class="mu" style="font-weight:600">Pré-requisito${rs.pre.length>1?"s":""}:</small>${rs.pre.map(chip).join("")}</div>`:""}${rs.co.length?`<div class="req-row"><small class="mu" style="font-weight:600">Co-requisito${rs.co.length>1?"s":""}:</small>${rs.co.map(chip).join("")}</div>`:""}</div>`;
+}
+function reqTitleTxt(code){
+ const rs=reqStatus(code,false);
+ if(!rs.hasAny)return"";
+ const parts=[];
+ if(rs.pre.length)parts.push("Pré-req: "+rs.pre.map(x=>x.c).join(", "));
+ if(rs.co.length)parts.push("Co-req: "+rs.co.map(x=>x.c).join(", "));
+ return parts.join(" | ");
+}
 const dName=c=>(S[c.c]&&S[c.c].name)||c.n;
 const $=i=>document.getElementById(i);
 let S=JSON.parse(lsGet("disc")||"{}"),user=null,fb=null,tm,SHARED_AV={},SHARED_FOR={},SHARED_MEM={},UNSUB={};
@@ -727,7 +818,8 @@ const short=n=>n.split(" / ").map(x=>{const w=x.replace(/\b(Dr|Dra|MSc|Prof|Prof
 function map(){let h="";
  for(let n=1;n<=10;n++){h+=`<div class="mr"><span class="ml">${n}º</span><div class="mrw">`;
   C.filter(c=>c.s==n).forEach(c=>{const r=calc(c),e=S[c.c]||{},k={ok:"m-ok",pri:"m-pri",no:"m-no",wa:"m-wa"}[r.k]||"";
-   h+=`<div class="mb ${k}" onclick="openDiscModal('${c.c}')"><b>${esc(dName(c))}</b><small>${c.c} · ${c.h}h</small></div>`;});
+   const rs=reqStatus(c.c,false),locked=!k&&rs.blocked,rt=reqTitleTxt(c.c);
+   h+=`<div class="mb ${k}${locked?" m-lock":""}"${rt?` title="${esc(rt)}"`:""} onclick="openDiscModal('${c.c}')"><b>${locked?'<span class="mb-lk">🔒</span>':""}${esc(dName(c))}</b><small>${c.c} · ${c.h}h</small></div>`;});
   h+="</div></div>";}
  $("mapv").innerHTML=h;}
 function syncMetaTheme(t){const dk=t=="dark"||(t!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);const mt=$("meta-theme");if(mt)mt.content=dk?"#10151E":"#F5F6F9";}
@@ -1989,8 +2081,32 @@ function simMap(){
 }
 function simToggle(code,tIdx){
  const m=S._sim27||(S._sim27={});
- if(m[code]===tIdx)delete m[code];
- else m[code]=tIdx;
+ if(m[code]===tIdx){
+  delete m[code];
+  // Se remover um co-requisito que outra disciplina simulada exige, avisa
+  const info=OFERTA_2027_1[code],co=resolveOfferDisc(code,info),rmEq=co?co.c:(EQUIV_CODES[code]||code);
+  const dep=Object.keys(m).filter(k=>{
+   const dInfo=OFERTA_2027_1[k],dCo=resolveOfferDisc(k,dInfo),dEq=dCo?dCo.c:(EQUIV_CODES[k]||k);
+   return reqStatus(dEq,true).missingCo.some(x=>x.c===rmEq);
+  });
+  if(dep.length){
+   dep.forEach(k=>delete m[k]);
+   toast("Também removida(s) por depender do co-requisito: "+dep.map(k=>shortDiscName(OFERTA_2027_1[k].n)).join(", "));
+  }
+ }else{
+  const info=OFERTA_2027_1[code],cObj=resolveOfferDisc(code,info),eq=cObj?cObj.c:(EQUIV_CODES[code]||code);
+  if(cObj&&calc(cObj).k!=="ok"){
+   const rs=reqStatus(eq,true);
+   if(rs.blocked){
+    const falt=[];
+    if(rs.missingPre.length)falt.push("pré-req: "+rs.missingPre.map(x=>x.c).join(", "));
+    if(rs.missingCo.length)falt.push("co-req: "+rs.missingCo.map(x=>x.c).join(", "));
+    toast("Bloqueada! Falta cumprir "+falt.join(" e "));
+    return;
+   }
+  }
+  m[code]=tIdx;
+ }
  save();
  simRenderTop();simRenderGrid();simRenderList();
 }
@@ -2140,25 +2256,31 @@ function simRenderList(){
  lb.innerHTML=enriched.length?enriched.map(({code,info,cObj,eq,grp})=>{
   const grpHdr=grp!==lastGrp?(lastGrp=grp,`<div class="sim-grp-hd">${grp<99?grp+"º período":"Optativas"}</div>`):"";
   const selIdx=m[code];
-  const stBadge=selIdx!=null?'<span class="b pri">Na simulação</span>':(cObj?(calc(cObj).k==="ok"?'<span class="b ok">Concluída</span>':(S[eq]&&S[eq].on?'<span class="b wa">Em curso agora</span>':"")):'<span class="b mu">Optativa</span>');
+  const isDone=cObj&&calc(cObj).k==="ok";
+  const rs=(cObj&&!isDone)?reqStatus(eq,true):{blocked:false,hasAny:false,curPre:[],missingPre:[],missingCo:[]};
+  const isBlocked=selIdx==null&&rs.blocked;
+  const stBadge=selIdx!=null?'<span class="b pri">Na simulação</span>':(isDone?'<span class="b ok">Concluída</span>':(isBlocked?'<span class="b no">🔒 Bloqueada</span>':(S[eq]&&S[eq].on?'<span class="b wa">Em curso agora</span>':(cObj?"":'<span class="b mu">Optativa</span>'))));
+  const reqNote=rs.hasAny?`<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${rs.pre.map(x=>`<span class="req-chip ${x.st==="ok"?"ok":x.st==="cur"?"cur":"miss"}" title="${esc(x.n)}">${x.st==="ok"?"✓":x.st==="cur"?"⏳":"🔒"} Pré: ${esc(x.c)}</span>`).join("")}${rs.co.map(x=>`<span class="req-chip ${x.st==="ok"?"ok":(x.st==="cur"||x.st==="sim")?"cur":"miss"}" title="${esc(x.n)}">${x.st==="ok"?"✓":(x.st==="cur"||x.st==="sim")?"⇄":"🔒"} Co: ${esc(x.c)}</span>`).join("")}</div>`:"";
   const turmas=info.turmas.filter(t=>!SIM_TUR||oferta27Turnos(t.hr)===SIM_TUR);
-  return `${grpHdr}<div style="padding:10px 0;border-top:1px solid var(--bd)">
+  return `${grpHdr}<div style="padding:10px 0;border-top:1px solid var(--bd)${isBlocked?";opacity:.72":""}">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
     <div><b style="font-size:13.5px">${esc(info.n)}</b> <small class="mu">${esc(code)}${eq!==code?` · equiv. ${esc(eq)}`:""}</small></div>
     ${stBadge}
    </div>
+   ${reqNote}
    <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
     ${turmas.map(tm=>{
      const idx=info.turmas.indexOf(tm);
      const active=selIdx===idx;
      const conf=simConflictWith(code,tm.hr);
+     const btnDisabled=isBlocked&&!active;
      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid ${active?"var(--pri)":conf?"rgba(220,38,38,.45)":"var(--bd)"};border-radius:9px;background:var(--bg);font-size:12.5px">
       <div style="flex:1;min-width:210px">
        <b>${esc(tm.t)}</b> · ${esc(tm.p||"A definir")}<br>
        <small class="mu">🕒 ${esc(tm.hr==="EAD"?"EAD / AVA Mandacaru":fmtHorario(tm.hr))}${tm.loc?" · 📍 "+esc(tm.loc):""}</small>
        ${conf?`<br><small class="no">⚠️ Choque na simulação com: ${esc(conf)}</small>`:""}
       </div>
-      <button type="button" class="${active?"":"o"}" style="padding:6px 11px;font-size:12px" onclick="simToggle('${code}',${idx})">${active?"✓ Na simulação":"+ Simular"}</button>
+      <button type="button" class="${active?"":"o"}" style="padding:6px 11px;font-size:12px${btnDisabled?";opacity:.55;cursor:not-allowed":""}"${btnDisabled?" disabled":""} onclick="simToggle('${code}',${idx})">${active?"✓ Na simulação":(btnDisabled?"🔒 Bloqueada":"+ Simular")}</button>
      </div>`;
     }).join("")}
    </div>
@@ -2913,6 +3035,7 @@ function openDiscModal(code){
  const e=S[c.c]||{};
  const extraBtns=!c.x&&e.on?`<button class="o" style="padding:5px 10px;font-size:12.5px" onclick="closeDiscModal();openForum('${c.c}')">💬 Abrir fórum</button><button class="o" style="padding:5px 10px;font-size:12.5px" onclick="closeDiscModal();goSem('${c.c}')">📋 Ver no Semestre</button>`:"";
  $("disc-mdl-c").innerHTML=`<div class="card-hd" style="margin-bottom:10px"><div><h3 style="margin:0">${esc(dName(c))}</h3><small class="mu">${c.s}º período · ${c.c} · ${c.h}h</small></div><button class="o" style="padding:4px 10px" onclick="closeDiscModal()">✕</button></div>
+  ${reqBoxHTML(c.c,false)}
   <div style="padding:4px 0 10px">${discEditHTML(c,"dm")}</div>
   ${extraBtns?`<div class="g" style="border-top:1px solid var(--bd);padding-top:10px;margin-top:6px">${extraBtns}</div>`:""}`;
  $("disc-mdl").hidden=false;
@@ -3463,6 +3586,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:95,items:[{ic:"🔒",t:"Pré-requisitos e co-requisitos no Mapa e Simulador",d:"Agora o Mapa do curso mostra os pré e co-requisitos de cada disciplina (com cadeado quando pendentes) e o Simulador de Grade bloqueia turmas cujos requisitos ainda não foram cumpridos."}]},
  {v:94,items:[{ic:"🎓",t:"Notificações no celular mesmo com o app fechado",d:"Agora você recebe avisos de novas entregas, publicações nos fóruns e lembretes de prazo diretamente no celular ou computador, mesmo com o aplicativo fechado."}]},
  {v:88,items:[{ic:"🗺️",t:"Mapa do curso lado a lado no celular",d:"Restaurada a exibição em linha única por período no celular, com nomes abreviados automaticamente para caber todas as disciplinas lado a lado."}]},
  {v:87,items:[{ic:"📄",t:"Leitura de PDFs do SIGAA aprimorada",d:"Ajustada a junção de letras maiúsculas espaçadas (small-caps) na leitura de PDFs no celular."}]},
