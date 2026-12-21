@@ -45,6 +45,26 @@ label{font-size:13px;color:var(--mu);display:flex;gap:4px;align-items:center}
 .mb small{color:inherit;opacity:.78;font-size:10px}
 .mb.m-lock{border-style:dashed;opacity:.82}
 .mb-lk{font-size:9px;margin-right:2px;opacity:.85}
+.pln-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pln-tab{padding:6px 12px;border:1.5px solid var(--bd);border-radius:99px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.pln-tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pln-days{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pln-day{padding:5px 10px;border:1.5px solid var(--bd);border-radius:99px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.pln-day.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pln-grp{border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin-bottom:10px;background:var(--card)}
+.pln-grp-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pln-grp-hd b{font-size:14px}
+.pln-item{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);margin-top:6px;transition:opacity .15s}
+.pln-item.done{opacity:.58}
+.pln-item.done .pln-txt{text-decoration:line-through}
+.pln-item input[type=checkbox]{margin-top:2px;width:16px;height:16px;accent-color:var(--pri);cursor:pointer;flex-shrink:0}
+.pln-txt{font-size:13px;font-weight:600;line-height:1.3;word-break:break-word}
+.pln-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:11px}
+.pln-tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:700;border:1px solid var(--bd);background:var(--card)}
+.pln-tag.tcc{background:rgba(184,74,105,.12);color:#9f2c4e;border-color:rgba(184,74,105,.35)}
+.pln-tag.prova{background:rgba(220,38,38,.1);color:#b91c1c;border-color:rgba(220,38,38,.3)}
+[data-theme="dark"] .pln-tag.tcc{color:#f472b6}
+[data-theme="dark"] .pln-tag.prova{color:#f87171}
 .req-box{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);margin-bottom:8px;font-size:12px}
 .req-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .req-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--bd)}
@@ -641,6 +661,7 @@ main{max-width:1040px;margin:auto}
 <p class="mu" style="font-size:12px">CH extra: horas de componentes trancados em períodos anteriores, que contam como carga horária utilizada (Sociologia das Organizações em 2024.1 e Educação Fiscal e Métodos Quant. I em 2024.2 = 180h). Cancelamentos não entram.</p></div></section>
 <section class="view" id="v-notas"><h2>Disciplinas e notas</h2><div id="list"></div><p class="mu" style="font-size:12px">Regras: aprovado direto com média ≥ 6,0 e nenhuma unidade abaixo de 4,0. Caso contrário, vai para a 4ª prova (recuperação), que substitui a menor unidade: aprovado com média ≥ 5,0 e nenhuma unidade abaixo de 3,0. Também é preciso frequência mínima de 75%.</p></section>
 <section class="view" id="v-avisos"><h2>Avisos e entregas</h2><div id="avv"></div></section>
+<section class="view" id="v-planejador"><h2>Planejador de estudos</h2><div id="plnv"></div></section>
 <section class="view" id="v-foruns"><h2>Fóruns das disciplinas</h2><div id="forv"></div></section>
 <section class="view" id="v-tcc"><h2>Acompanhamento do TCC (Monografia)</h2><div id="tccv"></div></section>
 <section class="view" id="v-perfil"><h2>Meu perfil</h2><div id="perfv"></div></section>
@@ -662,7 +683,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=98,SESSION_TS=Date.now();
+const APP_BUILD=99,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -853,13 +874,14 @@ function map(){let h="";
 function syncMetaTheme(t){const dk=t=="dark"||(t!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);const mt=$("meta-theme");if(mt)mt.content=dk?"#10151E":"#F5F6F9";}
 function setTheme(t){const r=document.documentElement;if(t=="light"||t=="dark")r.dataset.theme=t;else r.removeAttribute("data-theme");lsSet("theme",t);syncMetaTheme(t);}
 try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const t=lsGet("theme")||"auto";if(t==="auto")syncMetaTheme("auto");});}catch(e){}
-const V=["inicio","semestre","simulador","faltas","avisos","foruns","menu","tcc","mapa","notas","calc","importar","guia","ajuda","admin","horas","indices","perfil"];
+const V=["inicio","semestre","simulador","faltas","avisos","foruns","planejador","menu","tcc","mapa","notas","calc","importar","guia","ajuda","admin","horas","indices","perfil"];
 const ICO={
  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5" fill="var(--ic-fill)"/><path d="M7.5 9h9"/><path d="M7.5 12h9" stroke="var(--ic-acc)"/><path d="M7.5 15h6"/></svg>',
  inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" fill="var(--ic-fill)"/><path d="M9.5 20.5v-5.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v5.5" stroke="var(--ic-acc)"/></svg>',
  semestre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5" fill="var(--ic-fill)"/><path d="M3.5 9.5h17"/><path d="M8 3v3M16 3v3" stroke="var(--ic-acc)"/><path d="M7.5 13.5h3M13.5 13.5h3M7.5 17h5" stroke="var(--ic-acc)"/></svg>',
  simulador:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" fill="var(--ic-fill)"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" stroke="var(--ic-acc)"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" stroke="var(--ic-acc)"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" fill="var(--ic-fill)"/></svg>',
  faltas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.5" r="8" fill="var(--ic-fill)"/><path d="M12 8v4.5l3 2" stroke="var(--ic-acc)"/><path d="M9.5 2.5h5"/></svg>',
+ planejador:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="16" rx="3" fill="var(--ic-fill)"/><path d="M8.5 9.5l1.5 1.5 3-3" stroke="var(--ic-acc)"/><path d="M14.5 9.5H17"/><path d="M8.5 15l1.5 1.5 3-3" stroke="var(--ic-acc)"/><path d="M14.5 15H17"/></svg>',
  avisos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a5.5 5.5 0 0 0-5.5 5.5V14L4.5 16.5h15L17.5 14V9.5A5.5 5.5 0 0 0 12 4z" fill="var(--ic-fill)"/><path d="M10 17a2 2 0 0 0 4 0"/><circle cx="17.5" cy="6" r="2.2" fill="var(--ic-acc)" stroke="var(--ic-acc)"/></svg>',
  foruns:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4 3.5V16A2.5 2.5 0 0 1 4 13.5z" fill="var(--ic-fill)"/><path d="M8 9h8M8 12h5" stroke="var(--ic-acc)"/></svg>',
  mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5L9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" fill="var(--ic-fill)"/><path d="M9 4.5v13M15 6.5v13"/><path d="M17.5 8.5a2.5 2.5 0 1 1-5 0c0-1.4 2.5-4 2.5-4s2.5 2.6 2.5 4z" stroke="var(--ic-acc)" fill="var(--ic-acc)" fill-opacity=".22"/></svg>',
@@ -1614,17 +1636,17 @@ const isAdmin=()=>!!(user&&(user.email||"").toLowerCase()===ADMIN_EMAIL);
 const isMod=()=>!!(user&&!isAdmin()&&(ROLES.mods||[]).includes((user.email||"").toLowerCase()));
 const canSeeUsers=()=>isAdmin()||(isMod()&&ROLES.perms?.verUsuarios!==false);
 const canModForum=()=>isAdmin()||(isMod()&&ROLES.perms?.modForum!==false);
-const SIDE_MAIN=[["inicio","Início"],["semestre","Semestre"],["simulador","Simular grade"],["faltas","Faltas"],["avisos","Avisos"],["foruns","Fóruns"],["mapa","Mapa do curso"],["horas","Horas complementares"],["tcc","TCC"],["calc","Calculadora de notas"],["guia","Guia UFRN"],["notas","Disciplinas e notas"],["indices","Índices acadêmicos"],["ajuda","Ajuda e dúvidas"],["menu","Menu"]];
+const SIDE_MAIN=[["inicio","Início"],["semestre","Semestre"],["simulador","Simular grade"],["faltas","Faltas"],["avisos","Avisos"],["foruns","Fóruns"],["planejador","Planejador"],["mapa","Mapa do curso"],["horas","Horas complementares"],["tcc","TCC"],["calc","Calculadora de notas"],["guia","Guia UFRN"],["notas","Disciplinas e notas"],["indices","Índices acadêmicos"],["ajuda","Ajuda e dúvidas"],["menu","Menu"]];
 function menu(){
  const due=typeof avDue==="function"?avDue().length:0;
  $("menu").innerHTML=SIDE_MAIN.map(([v,l])=>`<button class="mi" id="m-${v}" onclick="go2('${v}')">${ICO[v]||""}<span>${l}</span>${v==="avisos"&&due?`<span class="mi-badge">${due}</span>`:""}</button>`+(["foruns","guia","indices"].includes(v)?'<div class="side-sep"></div>':"")).join("");
 }
 function go2(v){sideOpen(false);try{location.hash=v}catch(e){}show(v);}
 function show(v){if(!V.includes(v))v="inicio";CUR_VIEW=v;V.forEach(x=>$("v-"+x).classList.toggle("on",x==v));
- const sideId=["inicio","semestre","simulador","faltas","avisos","foruns","mapa","horas","tcc","calc","guia","notas","indices","ajuda"].includes(v)?v:"menu";
+ const sideId=["inicio","semestre","simulador","faltas","avisos","foruns","planejador","mapa","horas","tcc","calc","guia","notas","indices","ajuda"].includes(v)?v:"menu";
  document.querySelectorAll("#menu .mi").forEach(b=>b.classList.toggle("on",b.id==="m-"+sideId));
  if(v=="menu")menuRender();
- sideOpen(false);window.scrollTo(0,0);if(v=="simulador")simRender();if(v=="calc")ccInit();if(v=="avisos")avRender();if(v=="foruns")forRender();if(v=="tcc")tccRender();if(v=="perfil")perfRender();if(v=="guia")guiaRender();if(v=="ajuda")ajudaRender();if(v=="admin")admRender();maybeAutoTour(v);}
+ sideOpen(false);window.scrollTo(0,0);if(v=="simulador")simRender();if(v=="calc")ccInit();if(v=="avisos")avRender();if(v=="planejador")plnRender();if(v=="foruns")forRender();if(v=="tcc")tccRender();if(v=="perfil")perfRender();if(v=="guia")guiaRender();if(v=="ajuda")ajudaRender();if(v=="admin")admRender();maybeAutoTour(v);}
 function hoje(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fal(code){const F=S._fal||(S._fal={});return F[code]||(F[code]={t:0,l:[]})}
 function falLim(c){return Math.floor(c.h*1.2*.25)}
@@ -2788,6 +2810,230 @@ async function avDel(id,code){
  }
  S._av=(S._av||[]).filter(x=>x.id!==id);save();avRender();dash();forRender();
 }
+let PLN_TAB="dia",PLN_FLT="todas",PLN_FORM="auto";
+const PLN_TCC_PRESETS=["Definir tema e problema de pesquisa","Levantamento de revisão bibliográfica","Escrever introdução e objetivos","Definir metodologia da pesquisa","Coleta e tabulação de dados","Análise dos resultados e discussão","Escrever conclusão","Revisão de normas ABNT e formatação","Enviar versão para o(a) orientador(a)"];
+const PLN_WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+function plnData(){const p=S._plan||(S._plan={items:[]});if(!Array.isArray(p.items))p.items=[];return p;}
+function plnAddDays(iso,n){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");if(!m)return hoje();const d=new Date(+m[1],+m[2]-1,+m[3]+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function plnFmtDay(iso){
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");if(!m)return iso||"";
+ const d=new Date(+m[1],+m[2]-1,+m[3]),td=hoje(),tm=plnAddDays(td,1);
+ const lbl=`${PLN_WD[d.getDay()]} · ${m[3]}/${m[2]}`;
+ if(iso===td)return `Hoje (${lbl})`;
+ if(iso===tm)return `Amanhã (${lbl})`;
+ return lbl;
+}
+function plnDiscLabel(code){
+ if(code==="TCC")return "TCC / Monografia";
+ if(!code||code==="GERAL")return "Geral";
+ const c=C.find(x=>x.c===code);
+ return c?dName(c):code;
+}
+function plnDiscOpts(){
+ const cur=smRows().map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("");
+ return `${cur}<option value="TCC">🎓 TCC / Monografia</option><option value="GERAL">📌 Geral / Outro</option>`;
+}
+function plnSyncDaysFromExam(){
+ const dtEl=$("pln-auto-dt"),box=$("pln-day-pills");
+ if(!dtEl||!box)return;
+ const exDt=dtEl.value||hoje();
+ const def=[plnAddDays(exDt,-2),plnAddDays(exDt,-1),exDt];
+ const days=[];
+ for(let i=-5;i<=0;i++)days.push(plnAddDays(exDt,i));
+ box.innerHTML=days.map(iso=>{
+  const on=def.includes(iso);
+  return `<button type="button" class="pln-day${on?" on":""}" data-dt="${iso}" onclick="this.classList.toggle('on')">${esc(plnFmtDay(iso))}</button>`;
+ }).join("");
+}
+function plnAddQuick(){
+ const d=$("pln-q-dt")?.value||hoje();
+ const c=$("pln-q-c")?.value||"GERAL";
+ const tp=$("pln-q-tp")?.value||"Estudo";
+ const t=($("pln-q-t")?.value||"").trim();
+ if(!t){toast("Digite o assunto ou tarefa.");return;}
+ plnData().items.push({id:"pl"+Date.now()+Math.random().toString(36).slice(2,5),d,c,tp,t,ok:0});
+ save();
+ if($("pln-q-t"))$("pln-q-t").value="";
+ plnRender();
+ toast("Item adicionado ao planejador!");
+}
+function plnGenerateAuto(){
+ const c=$("pln-auto-c")?.value||"GERAL";
+ const tp=$("pln-auto-tp")?.value||"Prova";
+ const title=($("pln-auto-title")?.value||"").trim();
+ const exDt=$("pln-auto-dt")?.value||hoje();
+ const rawTopics=($("pln-auto-topics")?.value||"").trim();
+ const selDays=[...document.querySelectorAll("#pln-day-pills .pln-day.on")].map(b=>b.dataset.dt).filter(Boolean).sort();
+ if(!title&&!rawTopics){toast("Informe o nome da prova/entrega ou os assuntos.");return;}
+ if(!selDays.length){toast("Selecione pelo menos 1 dia para estudar.");return;}
+ const items=plnData().items;
+ const topics=rawTopics?rawTopics.split(/\r?\n|,|;/).map(s=>s.trim()).filter(Boolean):[];
+ const baseId="pl"+Date.now();
+ let added=0;
+ if(topics.length){
+  topics.forEach((top,i)=>{
+   const day=selDays[i%selDays.length];
+   items.push({id:`${baseId}_${i}`,d:day,c,tp:tp==="TCC"?"TCC":"Estudo",t:`${title?title+": ":""}${top}`,ok:0});
+   added++;
+  });
+ }else{
+  selDays.forEach((day,i)=>{
+   const lbl=day===exDt?`Revisão final · ${title}`:`Estudar · ${title}`;
+   items.push({id:`${baseId}_${i}`,d:day,c,tp:tp==="TCC"?"TCC":"Estudo",t:lbl,ok:0});
+   added++;
+  });
+ }
+ if(title&&tp!=="Estudo"){
+  items.push({id:`${baseId}_ev`,d:exDt,c,tp,t:`${tp}: ${title}`,ok:0});
+  added++;
+ }
+ save();
+ if($("pln-auto-title"))$("pln-auto-title").value="";
+ if($("pln-auto-topics"))$("pln-auto-topics").value="";
+ plnRender();
+ toast(`${added} item(ns) criado(s) no seu checklist!`);
+}
+function plnAddTccPreset(){
+ const sel=$("pln-tcc-pre"),d=$("pln-tcc-dt")?.value||hoje();
+ const t=sel?sel.value:"";
+ if(!t)return;
+ plnData().items.push({id:"pl"+Date.now(),d,c:"TCC",tp:"TCC",t,ok:0});
+ save();plnRender();toast("Etapa de TCC adicionada!");
+}
+function plnTog(id){
+ const it=plnData().items.find(x=>x.id===id);
+ if(!it)return;
+ it.ok=it.ok?0:1;
+ save();plnRender();
+}
+function plnDel(id){
+ const p=plnData();
+ p.items=p.items.filter(x=>x.id!==id);
+ save();plnRender();
+}
+function plnClearDone(){
+ const p=plnData(),before=p.items.length;
+ p.items=p.items.filter(x=>!x.ok);
+ if(p.items.length<before){save();plnRender();toast(`${before-p.items.length} item(ns) concluído(s) removido(s).`);}
+}
+function plnRender(){
+ const el=$("plnv");if(!el)return;
+ const all=plnData().items.slice().sort((a,b)=>(a.d||"").localeCompare(b.d||"")||(a.ok-b.ok));
+ const td=hoje(),wkEnd=plnAddDays(td,6);
+ const todayItems=all.filter(x=>x.d===td),todayDone=todayItems.filter(x=>x.ok).length;
+ const wkItems=all.filter(x=>x.d>=td&&x.d<=wkEnd),wkDone=wkItems.filter(x=>x.ok).length;
+ const totalDone=all.filter(x=>x.ok).length,pct=all.length?Math.round(totalDone/all.length*100):0;
+
+ const kpis=`<div class="sum" style="margin-bottom:12px">
+  <div class="card"><small>Hoje</small><b>${todayDone}/${todayItems.length}</b><span class="kpi-sub">${todayItems.length?"tarefas concluídas":"sem tarefas hoje"}</span></div>
+  <div class="card"><small>Próximos 7 dias</small><b>${wkDone}/${wkItems.length}</b><span class="kpi-sub">em andamento</span></div>
+  <div class="card"><small>Progresso geral</small><b>${pct}%</b><div class="bar" style="margin-top:6px"><i style="width:${pct}%;background:var(--ok)"></i></div></div>
+ </div>`;
+
+ const formTabs=`<div class="pln-tabs" style="margin-bottom:8px">
+  <button type="button" class="pln-tab${PLN_FORM==="auto"?" on":""}" onclick="PLN_FORM='auto';plnRender()">✨ Planejar prova / atividade</button>
+  <button type="button" class="pln-tab${PLN_FORM==="quick"?" on":""}" onclick="PLN_FORM='quick';plnRender()">+ Item rápido</button>
+  <button type="button" class="pln-tab${PLN_FORM==="tcc"?" on":""}" onclick="PLN_FORM='tcc';plnRender()">🎓 Atalhos TCC</button>
+ </div>`;
+
+ const defExam=plnAddDays(td,2);
+ let formBody="";
+ if(PLN_FORM==="auto"){
+  const days=[];for(let i=-5;i<=0;i++)days.push(plnAddDays(defExam,i));
+  const defOn=[plnAddDays(defExam,-2),plnAddDays(defExam,-1),defExam];
+  formBody=`<div class="g" style="margin-top:0">
+   <select id="pln-auto-c" style="flex:1;min-width:170px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">${plnDiscOpts()}</select>
+   <select id="pln-auto-tp" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px"><option value="Prova">Prova</option><option value="Trabalho">Trabalho</option><option value="TCC">TCC</option><option value="Atividade">Atividade</option></select>
+  </div>
+  <div class="g">
+   <input id="pln-auto-title" type="text" placeholder="Ex.: Prova Unidade 3, Seminário, Capítulo 2..." style="flex:1;min-width:190px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+   <input id="pln-auto-dt" type="date" value="${defExam}" onchange="plnSyncDaysFromExam()" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+  </div>
+  <div style="margin-top:6px"><small class="mu" style="font-weight:600">Quais dias você vai estudar? (toque para marcar/desmarcar)</small>
+   <div class="pln-days" id="pln-day-pills">${days.map(iso=>`<button type="button" class="pln-day${defOn.includes(iso)?" on":""}" data-dt="${iso}" onclick="this.classList.toggle('on')">${esc(plnFmtDay(iso))}</button>`).join("")}</div>
+  </div>
+  <div class="g" style="margin-top:6px">
+   <textarea id="pln-auto-topics" rows="3" placeholder="Assuntos a estudar (1 por linha ou separados por vírgula)&#10;Ex.: DRE e DFC&#10;Análise vertical e horizontal&#10;Resolver exercícios" style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px;resize:vertical"></textarea>
+  </div>
+  <div class="g" style="justify-content:flex-end;margin-top:8px"><button type="button" onclick="plnGenerateAuto()">✨ Gerar checklist</button></div>`;
+ }else if(PLN_FORM==="quick"){
+  formBody=`<div class="g" style="margin-top:0">
+   <input id="pln-q-dt" type="date" value="${td}" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+   <select id="pln-q-c" style="flex:1;min-width:160px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">${plnDiscOpts()}</select>
+   <select id="pln-q-tp" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px"><option value="Estudo">Estudo</option><option value="Revisão">Revisão</option><option value="Prova">Prova</option><option value="Trabalho">Trabalho</option><option value="TCC">TCC</option></select>
+  </div>
+  <div class="g"><input id="pln-q-t" type="text" placeholder="Ex.: Resolver lista 2 de Custos, revisar capítulo 3..." style="flex:1;min-width:190px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px" onkeydown="if(event.key==='Enter')plnAddQuick()"><button type="button" onclick="plnAddQuick()">+ Adicionar</button></div>`;
+ }else{
+  formBody=`<small class="mu" style="display:block;margin-bottom:6px">Adicione rapidamente uma etapa do seu TCC ao checklist com a data desejada:</small>
+  <div class="g" style="margin-top:0">
+   <select id="pln-tcc-pre" style="flex:1;min-width:210px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">${PLN_TCC_PRESETS.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select>
+   <input id="pln-tcc-dt" type="date" value="${td}" style="padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+   <button type="button" onclick="plnAddTccPreset()">+ Etapa TCC</button>
+  </div>`;
+ }
+
+ const formCard=`<div class="card" style="margin-bottom:12px">${formTabs}${formBody}</div>`;
+
+ let viewList=all.slice();
+ if(PLN_FLT==="pend")viewList=viewList.filter(x=>!x.ok);
+ else if(PLN_FLT==="tcc")viewList=viewList.filter(x=>x.c==="TCC"||x.tp==="TCC");
+ if(PLN_TAB==="hoje")viewList=viewList.filter(x=>x.d===td);
+
+ const toolbar=`<div class="card" style="margin-bottom:12px;padding:10px 12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <div class="pln-tabs" style="margin:0">
+    <button type="button" class="pln-tab${PLN_TAB==="dia"?" on":""}" onclick="PLN_TAB='dia';plnRender()">📅 Por dia</button>
+    <button type="button" class="pln-tab${PLN_TAB==="mat"?" on":""}" onclick="PLN_TAB='mat';plnRender()">📚 Por matéria</button>
+    <button type="button" class="pln-tab${PLN_TAB==="hoje"?" on":""}" onclick="PLN_TAB='hoje';plnRender()">Hoje</button>
+   </div>
+   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <select onchange="PLN_FLT=this.value;plnRender()" style="padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px">
+     <option value="todas"${PLN_FLT==="todas"?" selected":""}>Todas</option>
+     <option value="pend"${PLN_FLT==="pend"?" selected":""}>Só pendentes</option>
+     <option value="tcc"${PLN_FLT==="tcc"?" selected":""}>Só TCC</option>
+    </select>
+    ${totalDone?`<button type="button" class="o" style="padding:5px 9px;font-size:12px" onclick="plnClearDone()">🧹 Limpar concluídos</button>`:""}
+   </div>
+  </div>
+ </div>`;
+
+ const itemHTML=(it,showDate,showDisc)=>{
+  const tpCls=it.tp==="TCC"||it.c==="TCC"?"tcc":it.tp==="Prova"?"prova":"";
+  return `<div class="pln-item${it.ok?" done":""}">
+   <input type="checkbox" ${it.ok?"checked":""} onchange="plnTog('${it.id}')">
+   <div style="flex:1;min-width:0">
+    <div class="pln-txt">${esc(it.t)}</div>
+    <div class="pln-meta">
+     ${showDisc?`<span class="pln-tag${it.c==="TCC"?" tcc":""}">${esc(plnDiscLabel(it.c))}</span>`:""}
+     ${showDate?`<span class="pln-tag">📅 ${esc(plnFmtDay(it.d))}</span>`:""}
+     <span class="pln-tag ${tpCls}">${esc(it.tp||"Estudo")}</span>
+    </div>
+   </div>
+   <button type="button" class="o" style="padding:3px 7px;font-size:12px;flex-shrink:0" title="Remover" onclick="plnDel('${it.id}')">×</button>
+  </div>`;
+ };
+
+ let body="";
+ if(!viewList.length){
+  body=`<div class="card"><p class="mu" style="margin:0;text-align:center;padding:12px 0">Nenhuma atividade planejada para este filtro ainda. Use o botão <b>✨ Planejar prova / atividade</b> acima para montar seu checklist!</p></div>`;
+ }else if(PLN_TAB==="mat"){
+  const groups={};
+  viewList.forEach(it=>{const k=it.c||"GERAL";(groups[k]=groups[k]||[]).push(it);});
+  body=Object.keys(groups).sort((a,b)=>(a==="TCC"?-1:b==="TCC"?1:plnDiscLabel(a).localeCompare(plnDiscLabel(b),"pt-BR"))).map(k=>{
+   const arr=groups[k],dn=arr.filter(x=>x.ok).length,gp=Math.round(dn/arr.length*100);
+   return `<div class="pln-grp"><div class="pln-grp-hd"><b>${k==="TCC"?"🎓 ":""}${esc(plnDiscLabel(k))}</b><span class="b ${dn===arr.length?"ok":"pri"}">${dn}/${arr.length} · ${gp}%</span></div><div class="bar" style="margin-bottom:6px"><i style="width:${gp}%;background:var(--${dn===arr.length?"ok":"pri"})"></i></div>${arr.map(it=>itemHTML(it,true,false)).join("")}</div>`;
+  }).join("");
+ }else{
+  const groups={};
+  viewList.forEach(it=>{const k=it.d||td;(groups[k]=groups[k]||[]).push(it);});
+  body=Object.keys(groups).sort().map(d=>{
+   const arr=groups[d],dn=arr.filter(x=>x.ok).length;
+   return `<div class="pln-grp"><div class="pln-grp-hd"><b>${esc(plnFmtDay(d))}</b><span class="b ${dn===arr.length?"ok":"mu"}">${dn}/${arr.length} concluída(s)</span></div>${arr.map(it=>itemHTML(it,false,true)).join("")}</div>`;
+  }).join("");
+ }
+
+ el.innerHTML=kpis+formCard+toolbar+body;
+}
 function avRender(){const el=$("avv");if(el)el.innerHTML=avCardHTML();}
 function avCardHTML(){
  const allAv=avList(),L=allAv.filter(a=>avDiff(a.d)>=-7),hiddenOld=allAv.length-L.length,due=avDue(),curCodes=new Set(smRows().map(c=>c.c));
@@ -3647,6 +3893,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:99,items:[{ic:"📋",t:"Novo Planejador de estudos e atividades",d:"Organize provas, assuntos a estudar e etapas do TCC com geração automática de checklist por dia e por matéria."}]},
  {v:98,items:[{ic:"🖨️",t:"Novo visual do Comprovante de Horários",d:"O PDF de comprovante de horários foi redesenhado no estilo Papelaria Universitária, com cabeçalho em destaque, resumo de carga horária, cores por disciplina e nomes completos sem cortes."}]},
  {v:97,items:[{ic:"✓",t:"Consolidar Atividades complementares e Monografia",d:"Ao marcar Atividades complementares ou Monografia como Cursando, agora aparece o botão Consolidar tanto no Semestre quanto no Mapa do curso — e, após consolidar, elas somem do Semestre."}]},
  {v:96,items:[{ic:"🛠️",t:"Atividades complementares no Semestre e Mapa",d:"Atividades complementares já concluídas não ficam mais presas na tela do Semestre. No Mapa do curso, Atividades complementares e TCC agora podem ser marcados como Cursando."}]},
