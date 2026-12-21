@@ -683,7 +683,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=99,SESSION_TS=Date.now();
+const APP_BUILD=100,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -967,6 +967,9 @@ async function forAddAv(code){
  }
  (S._av=S._av||[]).push(item);save();avRender();dash();forRender();avNotify(false);toast("Aviso adicionado ao fórum!");
 }
+let FOR_ONLY_MAT=false;
+const FOR_MAT_RE=/\b(prova|provas|lista|listas|resumo|resumos|slide|slides|pdf|material|materiais|gabarito|exerc[ií]cio|antiga|apostila)\b/i;
+function forIsMat(p){return !!((p.files&&p.files.length)||(p.links&&p.links.length)||(p.txt&&FOR_MAT_RE.test(p.txt)));}
 function forRender(){
  const el=$("forv");if(!el)return;
  const ativos=smRows();
@@ -980,9 +983,11 @@ function forRender(){
  const avHTML=avs.length?avs.map(a=>{
   const df=avDiff(a.d),isUrg=!a.ok&&df>=0&&df<=3,icCls=a.ok?"ok":df<0?"past":isUrg?"urg":"info",icTxt=a.ok?"✓":isUrg?"!":"i";
   const rel=df===0?'<small class="no">(Hoje!)</small>':df===1?'<small class="no">(Amanhã · 1 dia)</small>':df<=3&&df>1?`<small class="no">(${df} dias)</small>`:df>3?`<small class="mu">(${df} dias)</small>`:'<small class="mu">(Passou)</small>';
-  return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}"><span class="av-ic ${icCls}">${icTxt}</span><div class="av-main"><div class="av-dt">${avFmt(a)} ${rel}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div><div class="av-act"><a class="o" href="${avCalUrl(a)}" target="_blank" rel="noopener" title="Salvar no Google Agenda" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-size:12px">📅</a><button class="o" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${isAtivo&&(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" onclick="avDel('${a.id}','${c.c}')">×</button>`:""}</div></div>`;
+  return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}"><span class="av-ic ${icCls}">${icTxt}</span><div class="av-main"><div class="av-dt">${avFmt(a)} ${rel}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div><div class="av-act"><button class="o" title="Planejar estudo no Planejador" onclick="plnFromAviso('${esc(a.c)}','${esc(a.tp)}','${esc(String(a.t||"").replace(/'/g,""))}','${esc(a.d)}')">📋</button><a class="o" href="${avCalUrl(a)}" target="_blank" rel="noopener" title="Salvar no Google Agenda" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-size:12px">📅</a><button class="o" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${isAtivo&&(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" onclick="avDel('${a.id}','${c.c}')">×</button>`:""}</div></div>`;
  }).join(""):'<p class="mu" style="margin:4px 0 0;font-size:13px">Nenhum aviso ou atividade cadastrada para esta disciplina.</p>';
- const postsHTML=posts.length?posts.map(p=>`<div class="for-post">
+ const matPosts=posts.filter(forIsMat);
+ const shownPosts=FOR_ONLY_MAT?matPosts:posts;
+ const postsHTML=shownPosts.length?shownPosts.map(p=>`<div class="for-post">
   <div class="for-post-hd"><span>${p.author?`<b>${esc(p.author)}</b> · `:""}${esc(p.dt)}</span>${isAtivo&&(!fb||!user||p.uid===user.uid||canModForum())?`<button class="o" style="padding:1px 7px" onclick="forDel('${c.c}','${p.id}')">×</button>`:""}</div>
   ${p.txt?`<div class="for-post-txt">${esc(p.txt)}</div>`:""}
   ${p.files&&p.files.length?`<div class="for-files">${p.files.map(f=>`<a class="for-file" href="${f.dataUrl}" download="${esc(f.name)}">📎 ${esc(f.name)} <small>(${forFmtSz(f.size)})</small></a>${f.type.startsWith("image/")?`<img class="for-img" src="${f.dataUrl}" alt="${esc(f.name)}">`:""}`).join("")}</div>`:""}
@@ -1003,7 +1008,7 @@ function forRender(){
    <div class="for-sec" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span>Atividades e avisos (${avs.length})</span><span class="g" style="margin:0;font-weight:400;text-transform:none;letter-spacing:0"><small class="mu">Lembretes:</small><label style="cursor:pointer;font-size:11.5px"><input type="checkbox" ${avFreq().d3?"checked":""} onchange="avSetFreq('d3',this.checked)"> 3d</label><label style="cursor:pointer;font-size:11.5px"><input type="checkbox" ${avFreq().d1?"checked":""} onchange="avSetFreq('d1',this.checked)"> 1d</label><label style="cursor:pointer;font-size:11.5px"><input type="checkbox" ${avFreq().d0?"checked":""} onchange="avSetFreq('d0',this.checked)"> Hoje</label><label style="cursor:pointer;font-size:11.5px"><input type="checkbox" ${avFreq().h1?"checked":""} onchange="avSetFreq('h1',this.checked)"> 1h</label><button type="button" class="o" style="padding:2px 7px;font-size:11px" onclick="testNotif()">🔔 Testar</button></span></div>
    ${isAtivo?`<div class="g" style="margin:0 0 8px"><select id="fav-tur" title="Turno do aviso" style="padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><option value="">${myDiscTur(c.c)?TURNO_LBL[myDiscTur(c.c)]:"Meu turno"}</option><option value="M">Manhã</option><option value="T">Tarde</option><option value="N">Noite</option><option value="ALL">Todos</option></select><select id="fav-tp" style="padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><option>Tarefa</option><option>Avaliação</option><option>Entrega</option></select><input id="fav-t" placeholder="Novo aviso ou entrega" style="flex:1;min-width:140px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><input id="fav-d" type="date" value="${hoje()}" style="padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><input id="fav-h" type="time" style="padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px"><button style="padding:6px 10px;font-size:12.5px" onclick="forAddAv('${c.c}')">+ Aviso</button></div>`:""}
    <div style="margin-bottom:14px">${avHTML}</div>
-   <div class="for-sec">Comentários e arquivos (${posts.length})</div>
+   <div class="for-sec" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span>Comentários e arquivos (${posts.length})</span><span class="pln-tabs" style="margin:0"><button type="button" class="pln-tab${!FOR_ONLY_MAT?" on":""}" style="padding:2px 9px;font-size:11px" onclick="FOR_ONLY_MAT=false;forRender()">Tudo</button><button type="button" class="pln-tab${FOR_ONLY_MAT?" on":""}" style="padding:2px 9px;font-size:11px" onclick="FOR_ONLY_MAT=true;forRender()">📚 Materiais e provas (${matPosts.length})</button></span></div>
    ${isAtivo?`<div class="for-comp"><textarea id="for-txt" rows="2" placeholder="Escreva um comentário, anotação de aula ou lembrete..."></textarea><div class="for-link-row"><input id="for-ln" placeholder="Nome do arquivo (opcional)" style="flex:1;min-width:130px"><input id="for-lu" type="url" placeholder="Cole o link do Google Drive ou material..." style="flex:2;min-width:180px"><button type="button" class="o" style="padding:6px 10px;font-size:12.5px" onclick="forAddLink()">+ Link</button></div><div id="for-lchips" class="for-link-chips"></div><div class="for-comp-bar"><input id="for-files" type="file" multiple style="font-size:12.5px;max-width:100%"><button onclick="forPost('${c.c}')">Publicar</button></div></div>`:""}
    <div>${postsHTML}</div>
   </div>
@@ -2120,8 +2125,17 @@ function renderOferta27Modal(){
   <div style="max-height:58vh;overflow-y:auto;padding-right:4px">${listHTML}</div>`;
 }
 let SIM_Q="",SIM_TUR="",SIM_PEND=true,SIM_ONLY=false,SIM_OPT=false;
+let SIM_SLOT="A";
+function simKey(){return SIM_SLOT==="B"?"_sim27B":"_sim27";}
+function simSwitch(slot){SIM_SLOT=slot==="B"?"B":"A";simRenderTop();simRenderGrid();simRenderList();}
+function simCopyToOther(){
+ const dst=SIM_SLOT==="A"?"B":"A",dk=dst==="B"?"_sim27B":"_sim27";
+ S[dk]=JSON.parse(JSON.stringify(simMap()));
+ save();toast(`Copiado para o Plano ${dst}!`);
+}
 function simMap(){
- const raw=(S._sim27&&typeof S._sim27==="object")?S._sim27:{};
+ const k=simKey();
+ const raw=(S[k]&&typeof S[k]==="object")?S[k]:{};
  const clean={};
  Object.entries(raw).forEach(([code,idx])=>{
   const info=OFERTA_2027_1[code];
@@ -2130,7 +2144,7 @@ function simMap(){
  return clean;
 }
 function simToggle(code,tIdx){
- const m=S._sim27||(S._sim27={});
+ const sk=simKey(),m=S[sk]||(S[sk]={});
  if(m[code]===tIdx){
   delete m[code];
   // Se remover um co-requisito que outra disciplina simulada exige, avisa
@@ -2163,7 +2177,7 @@ function simToggle(code,tIdx){
 function simClear(){
  const m=simMap();
  if(!Object.keys(m).length)return;
- S._sim27={};
+ S[simKey()]={};
  save();
  simRenderTop();simRenderGrid();simRenderList();
  toast("Simulação limpa.");
@@ -2260,8 +2274,10 @@ function simRender(){
 function simRenderTop(){
  const top=$("sim-top"),acts=$("sim-acts");if(!top)return;
  const d=simBuildData(),n=d.entries.length;
+ const nA=Object.keys(S._sim27||{}).length,nB=Object.keys(S._sim27B||{}).length;
+ const oth=SIM_SLOT==="A"?"B":"A";
  if(acts){
-  acts.innerHTML=`${n?`<button type="button" class="o" onclick="simClear()">🧹 Limpar</button><button type="button" onclick="simApplyToSem()">🚀 Aplicar no Semestre</button>`:""}`;
+  acts.innerHTML=`<span class="pln-tabs" style="margin:0"><button type="button" class="pln-tab${SIM_SLOT==="A"?" on":""}" style="padding:5px 10px;font-size:12px" onclick="simSwitch('A')">Plano A (${nA})</button><button type="button" class="pln-tab${SIM_SLOT==="B"?" on":""}" style="padding:5px 10px;font-size:12px" onclick="simSwitch('B')">Plano B (${nB})</button></span>${n?`<button type="button" class="o" style="padding:5px 9px;font-size:12px" onclick="simCopyToOther()">⇄ Copiar p/ ${oth}</button><button type="button" class="o" style="padding:5px 9px;font-size:12px" onclick="simClear()">🧹 Limpar</button><button type="button" style="padding:5px 10px;font-size:12px" onclick="simApplyToSem()">🚀 Aplicar Plano ${SIM_SLOT}</button>`:""}`;
  }
  top.innerHTML=`<div class="sum">
   <div class="card"><small class="mu">Disciplinas</small><b>${n}</b><span class="kpi-sub">${n?"na simulação 2027.1":"nenhuma selecionada"}</span></div>
@@ -2900,6 +2916,26 @@ function plnAddTccPreset(){
  plnData().items.push({id:"pl"+Date.now(),d,c:"TCC",tp:"TCC",t,ok:0});
  save();plnRender();toast("Etapa de TCC adicionada!");
 }
+function plnFromAviso(code,tp,title,dateIso){
+ PLN_FORM="auto";
+ go2("planejador");
+ setTimeout(()=>{
+  const cEl=$("pln-auto-c"),tEl=$("pln-auto-tp"),nEl=$("pln-auto-title"),dEl=$("pln-auto-dt");
+  if(cEl&&[...cEl.options].some(o=>o.value===code))cEl.value=code;
+  if(tEl)tEl.value=/avalia|prova/i.test(tp)?"Prova":/trab|sem/i.test(tp)?"Trabalho":"Atividade";
+  if(nEl)nEl.value=title||"";
+  if(dEl&&/^\d{4}-\d{2}-\d{2}$/.test(dateIso||"")){dEl.value=dateIso;plnSyncDaysFromExam();}
+  const topEl=$("pln-auto-topics");if(topEl)topEl.focus();
+ },40);
+}
+function plnDashTog(id){plnTog(id);if(CUR_VIEW==="inicio")dash();}
+function plnDashCardHTML(){
+ const td=hoje(),all=plnData().items.filter(x=>x.d===td).sort((a,b)=>a.ok-b.ok);
+ const dn=all.filter(x=>x.ok).length;
+ const preview=all.slice(0,4).map(it=>`<label class="pln-item${it.ok?" done":""}" style="cursor:pointer;margin-top:6px;padding:6px 8px"><input type="checkbox" ${it.ok?"checked":""} onchange="plnDashTog('${it.id}')"><div style="flex:1;min-width:0"><div class="pln-txt" style="font-size:12.5px">${esc(it.t)}</div><small class="mu" style="font-size:10.5px">${esc(plnDiscLabel(it.c))} · ${esc(it.tp||"Estudo")}</small></div></label>`).join("");
+ const more=all.length>4?`<small class="mu" style="display:block;margin-top:6px">+ ${all.length-4} outra(s) tarefa(s) hoje</small>`:"";
+ return `<div class="card" style="margin-top:14px"><div class="card-hd"><div><h3>Planejador de hoje</h3><small>${all.length?`${dn}/${all.length} concluída(s)`:"Nenhuma tarefa agendada para hoje"}</small></div><button class="o" style="padding:4px 10px;font-size:12px" onclick="go2('planejador')">Abrir planejador</button></div>${preview||'<p class="mu" style="margin:4px 0 0;font-size:12.5px">Organize suas provas, assuntos e etapas do TCC no Planejador.</p>'}${more}</div>`;
+}
 function plnTog(id){
  const it=plnData().items.find(x=>x.id===id);
  if(!it)return;
@@ -3053,7 +3089,7 @@ function avCardHTML(){
   return `<div class="av-row${isUrg?" urg":""}${df<0&&!a.ok?" past":""}${a.ok?" done":""}">
    <span class="av-ic ${icCls}">${icTxt}</span>
    <div class="av-main"><div class="av-dt">${avFmt(a)} ${df>=0||a.ok?rel:'<small class="mu">(Passou)</small>'}</div><div><div class="av-disc">${esc(name)}</div><div class="av-desc"><b>${esc(a.tp)}:</b> ${esc(a.t)}</div></div></div>
-   <div class="av-act"><a class="o" href="${avCalUrl(a)}" target="_blank" rel="noopener" title="Salvar no Google Agenda" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-size:12px">📅</a><button class="o" title="${a.ok?"Reabrir":"Marcar como entregue"}" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" title="Remover" onclick="avDel('${a.id}','${a.c}')">×</button>`:""}</div>
+   <div class="av-act"><button class="o" title="Planejar estudo no Planejador" onclick="plnFromAviso('${esc(a.c)}','${esc(a.tp)}','${esc(String(a.t||"").replace(/'/g,""))}','${esc(a.d)}')">📋</button><a class="o" href="${avCalUrl(a)}" target="_blank" rel="noopener" title="Salvar no Google Agenda" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;text-decoration:none;font-size:12px">📅</a><button class="o" title="${a.ok?"Reabrir":"Marcar como entregue"}" onclick="avTog('${a.id}')">${a.ok?"↩":"✓"}</button>${(!fb||!user||a.uid===user.uid||canModForum())?`<button class="o" title="Remover" onclick="avDel('${a.id}','${a.c}')">×</button>`:""}</div>
   </div>`;
  }).join(""):'<p class="mu" style="margin:6px 0 0">Nenhuma entrega cadastrada.</p>';
  return `<div class="card" id="av-card" style="margin-bottom:14px">
@@ -3077,9 +3113,12 @@ function dash(){hero();const x=idx(),cur=smRows(),pen=[],fs=falStats(),ss=smSumm
   <div class="card-hd"><div><h3>Resumo do semestre ${esc(semName())}</h3><small>Média parcial geral: <b>${ss.mp}</b> · ${fs.tot} faltas no total${ss.at||fs.al?` · <span class="wa">${ss.at+fs.al} ponto(s) de atenção</span>`:""}</small></div><div class="card-actions"><button class="o" onclick="go2('semestre')">Editar notas</button><button class="o" onclick="go2('faltas')">Faltas</button></div></div>
   ${cur.length?cur.map(dashSemRow).join(""):'<p class="mu" style="margin:6px 0 0">Nenhuma disciplina marcada como cursando.</p>'}
  </div>
- <div class="dash-grid">
+ <div class="dash-grid" style="align-items:start">
   <div class="card"><div class="card-hd"><h3>Progresso por período</h3><button class="o" style="padding:4px 9px;font-size:12px" onclick="go2('mapa')">Ver mapa</button></div><div class="per-grid">${per}</div></div>
-  <div class="card"><div class="card-hd"><div><h3>A cursar (${pen.length})</h3><small>${pen.filter(([c])=>c.s<=8).length} obrigatórias · ${pen.filter(([c])=>c.s===9).length} optativas${pen.some(([c])=>c.c==="MONO")?" · TCC":""}</small></div><button class="o" style="padding:4px 10px;font-size:12px" onclick="const l=$('pend-dd');l.hidden=!l.hidden;this.textContent=l.hidden?'Ver lista ▾':'Fechar ▴'">Ver lista ▾</button></div><div id="pend-dd" class="pend-list" hidden>${pen.length?pen.map(([c,r])=>`<div class="pend-row" onclick="go('${c.c}')"><span><span class="pend-tag">${c.s}º</span><b>${esc(dName(c))}</b> <small>${c.c}</small></span>${r.k=="mu"?"":`<span class="b ${r.k}">${esc(r.st)}</span>`}</div>`).join(""):'<p class="mu">Nenhuma disciplina pendente!</p>'}</div></div>
+  <div>
+   <div class="card"><div class="card-hd"><div><h3>A cursar (${pen.length})</h3><small>${pen.filter(([c])=>c.s<=8).length} obrigatórias · ${pen.filter(([c])=>c.s===9).length} optativas${pen.some(([c])=>c.c==="MONO")?" · TCC":""}</small></div><button class="o" style="padding:4px 10px;font-size:12px" onclick="const l=$('pend-dd');l.hidden=!l.hidden;this.textContent=l.hidden?'Ver lista ▾':'Fechar ▴'">Ver lista ▾</button></div><div id="pend-dd" class="pend-list" hidden>${pen.length?pen.map(([c,r])=>`<div class="pend-row" onclick="go('${c.c}')"><span><span class="pend-tag">${c.s}º</span><b>${esc(dName(c))}</b> <small>${c.c}</small></span>${r.k=="mu"?"":`<span class="b ${r.k}">${esc(r.st)}</span>`}</div>`).join(""):'<p class="mu">Nenhuma disciplina pendente!</p>'}</div></div>
+   ${plnDashCardHTML()}
+  </div>
  </div>`;}
 function goSem(c){go2("semestre");const r=$("sm-row-"+c);if(r)r.scrollIntoView({behavior:"smooth",block:"center"});}
 function go(c){const obj=C.find(x=>x.c===c);if(!obj)return;show("notas");try{history.replaceState(null,"","#notas")}catch(e){}openPerModal(obj.s,c);}
@@ -3098,10 +3137,16 @@ function fin3(u,r){const mp=avg(u),R=x=>Math.round(x*10)/10,t=resultado(u);
 function hint(c){const e=S[c.c]||{},f=[e.a,e.b,e.c].map(grade).filter(v=>v!=null);if(f.length!=2)return"";const n=Math.max(18-f[0]-f[1],4);return Math.min(...f)>=4&&n<=10?"Precisa de "+f1(n)+" na unidade que falta para passar direto":"Já vai para a 4ª prova";}
 function ccInit(){const s=$("cc-d"),cur=s.value;s.innerHTML='<option value="">Digitar as notas manualmente</option>'+C.filter(c=>!c.x&&calc(c).k!="ok").map(c=>`<option value="${c.c}">${esc(dName(c))}</option>`).join("");s.value=cur;ccRender();}
 function ccPick(code){const e=S[code]||{};["1","2","3","r"].forEach((id,i)=>$("cc-"+id).value=e[["a","b","c","r"][i]]??"");ccRender();}
+let CC_META=7;
+function ccSetMeta(v){const n=num(v);if(n!=null&&n>=5&&n<=10){CC_META=n;ccRender();}}
 function ccRender(){const g=i=>grade($(i).value),u=[g("cc-1"),g("cc-2"),g("cc-3")],r=g("cc-r"),f=u.filter(v=>v!=null);let h="";
  if(f.length<2)h='<p class="mu">Informe pelo menos duas unidades (por exemplo U1 e U2).</p>';
  else if(f.length==2){const sum=f[0]+f[1],n=Math.max(18-sum,4),lo=Math.min(...f)>=4,d=lo&&n<=10;
-  h=`<p>Média parcial: <strong>${f1(sum/2)}</strong>. `+(d?`Para passar direto, precisa de <strong>${f1(n)}</strong> na unidade que falta.`:`Não dá mais para passar direto (${lo?"nem 10 na unidade que falta chega à média 6":"há unidade abaixo de 4"}); vai para a 4ª prova.`)+`</p><p class="mu" style="font-size:12px">Se tirar na unidade que falta:</p>`+
+  const needMeta=Math.max(0,CC_META*3-sum);
+  const metaTxt=needMeta>10?`não é possível atingir média <b>${f1(CC_META)}</b> (precisaria de ${f1(needMeta)}).`:needMeta<=0?`você já garante média acima de <b>${f1(CC_META)}</b> mesmo com 0!`:`para fechar com média <b>${f1(CC_META)}</b>, precisa tirar <b>${f1(needMeta)}</b> na unidade que falta.`;
+  h=`<p>Média parcial: <strong>${f1(sum/2)}</strong>. `+(d?`Para passar direto, precisa de <strong>${f1(n)}</strong> na unidade que falta.`:`Não dá mais para passar direto (${lo?"nem 10 na unidade que falta chega à média 6":"há unidade abaixo de 4"}); vai para a 4ª prova.`)+`</p>`+
+  `<div style="margin:8px 0 10px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:12.5px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px"><b>Meta de média:</b>${[6,7,8,9].map(m=>`<button type="button" class="pln-tab${CC_META===m?" on":""}" style="padding:2px 9px;font-size:11.5px" onclick="ccSetMeta(${m})">${m},0</button>`).join("")}</div><div>${metaTxt}</div></div>`+
+  `<p class="mu" style="font-size:12px">Se tirar na unidade que falta:</p>`+
   Array.from({length:11},(_,x)=>{const t=resultado([...f,x]);const b=t.t=="ok"?`<span class="b ok">Aprovado direto · MP ${f1(t.mp)}</span>`:t.t=="rec"?`<span class="b wa">4ª prova: precisa de ${f1(t.need)}</span>`:`<span class="b no">Reprovado</span>`;return `<div class="t" style="padding:5px 0;border-top:1px solid var(--bd)"><span>${x}</span>${b}</div>`}).join("");}
  else{const x=fin3(u,r),t=resultado(u);h=`<p>Média das unidades: <strong>${f1(t.mp)}</strong> <span class="b ${x.k}">${esc(x.st)}</span></p>`+(r==null&&t.t=="rec"?`<p class="mu">A 4ª prova substitui a menor unidade. Você precisa de pelo menos <strong>${f1(t.need)}</strong> (média ≥ 5 e nenhuma unidade abaixo de 3).</p>`:r==null&&t.t=="no"?'<p class="mu">Mesmo com 10 na 4ª prova não dá para chegar à média 5 com todas as unidades ≥ 3.</p>':"");}
  $("ccv").innerHTML=h;}
@@ -3893,6 +3938,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:100,items:[{ic:"✨",t:"Planejador no Início, Plano A/B, Metas e Mural de Materiais",d:"Novo card de tarefas de hoje na tela Início, botão Planejar direto nos Avisos, comparador Plano A e Plano B no Simulador de Grade, metas de média na Calculadora e filtro de Materiais e provas nos Fóruns."}]},
  {v:99,items:[{ic:"📋",t:"Novo Planejador de estudos e atividades",d:"Organize provas, assuntos a estudar e etapas do TCC com geração automática de checklist por dia e por matéria."}]},
  {v:98,items:[{ic:"🖨️",t:"Novo visual do Comprovante de Horários",d:"O PDF de comprovante de horários foi redesenhado no estilo Papelaria Universitária, com cabeçalho em destaque, resumo de carga horária, cores por disciplina e nomes completos sem cortes."}]},
  {v:97,items:[{ic:"✓",t:"Consolidar Atividades complementares e Monografia",d:"Ao marcar Atividades complementares ou Monografia como Cursando, agora aparece o botão Consolidar tanto no Semestre quanto no Mapa do curso — e, após consolidar, elas somem do Semestre."}]},
