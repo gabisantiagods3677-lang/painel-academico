@@ -634,7 +634,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=95,SESSION_TS=Date.now();
+const APP_BUILD=97,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -1620,7 +1620,7 @@ function semInfo(c){const e=S[c.c]||{},u=[e.a,e.b,e.c].map(grade),f=u.filter(v=>
   if(t.t=="ok"){o.q4="Não";o.qc="ok"}else if(t.t=="rec"){o.q4="Sim";o.qc="wa";o.n4=`<span class="b wa">${f1(t.need)}</span>`}else{o.q4="Reprovado";o.qc="no"}
   if(x.fin!=null)o.mf=x.fin;o.sc=x.k;o.st=x.k=="ok"?"Aprovado":x.k=="wa"?"4ª prova":"Reprovado";}
  return o;}
-function podeConsolidar(c){const e=S[c.c]||{};if(!e.on)return false;const u=[e.a,e.b,e.c].map(num);if(u.some(v=>v==null))return false;const t=resultado(u);return t.t!="rec"||num(e.r)!=null;}
+function podeConsolidar(c){const e=S[c.c]||{};if(!e.on)return false;if(c.x)return !e.d;const u=[e.a,e.b,e.c].map(num);if(u.some(v=>v==null))return false;const t=resultado(u);return t.t!="rec"||num(e.r)!=null;}
 function nextSemName(s){const m=String(s||"").match(/^(\d{4})\.([12])$/);if(!m)return"";const y=+m[1],p=+m[2];return p===1?`${y}.2`:`${y+1}.1`;}
 function openSemAdvModal(){
  const bg=$("sem-adv-mdl"),box=$("sem-adv-c");if(!bg||!box)return;
@@ -1644,7 +1644,7 @@ function advSemConfirm(nxt){
  </div>`;
 }
 function closeSemAdvModal(){const bg=$("sem-adv-mdl");if(bg)bg.hidden=true;}
-function consolidar(code,ev){if(ev)ev.stopPropagation();const c=C.find(x=>x.c==code);if(!c||!podeConsolidar(c))return;set(code,"on",false);toast(dName(c)+" consolidada! Já consta como cursada no mapa do curso.");if(smRows().length===0)openSemAdvModal();}
+function consolidar(code,ev){if(ev)ev.stopPropagation();const c=C.find(x=>x.c==code);if(!c||!podeConsolidar(c))return;if(c.x){set(code,"d",true);toast(dName(c)+" consolidada! Já consta como concluída no mapa do curso.");if(CUR_DISC_MDL===code)openDiscModal(code);if(CUR_PER_MDL)openPerModal(CUR_PER_MDL);}else{set(code,"on",false);toast(dName(c)+" consolidada! Já consta como cursada no mapa do curso.");}if(smRows().length===0&&!C.some(x=>x.x&&(S[x.c]||{}).on))openSemAdvModal();}
 const UNIT_MODE_LBL={sum:"Somatório (até 10)",pond:"Média Ponderada (pesos)",arit:"Média Aritmética"};
 const UNIT_MODE_SHORT={sum:"Soma",pond:"Peso",arit:"Média"};
 const UNIT_LBL={a:"Unidade 1",b:"Unidade 2",c:"Unidade 3"};
@@ -2333,7 +2333,7 @@ function semRender(){const L=smRows();
  const inp=(c,k,l)=>{const uc=k!=="r"?unitCfg(c.c,k):null;const lbl=uc?`${UNIT_MODE_SHORT[uc.mode]} (${uc.items.length})`:"▾ Compor";return `<td data-l="${l}"><input inputmode="decimal" data-k="${c.c}-${k}" value="${esc(String((S[c.c]||{})[k]??""))}"${uc?` readonly title="Calculado pela composição — clique para editar" onclick="openUnitModal('${c.c}','${k}')"`:""} oninput="set('${c.c}','${k}',this.value)">${k!=="r"?`<div class="u-comp-wrap"><button type="button" id="ucb-${c.c}-${k}" class="u-comp-btn${uc?" on":""}" onclick="toggleUnitMenu('${c.c}','${k}',this,event)">${lbl}</button></div>`:""}</td>`;};
  $("smt").innerHTML='<thead><tr>'+["Disciplina","U1","U2","U3","4ª prova","Média","Situação","Ação"].map(h=>`<th>${h}</th>`).join("")+'</tr></thead><tbody>'+
  L.map(c=>{const ef=effHorario(c.c),hr=ef.hr,loc=ef.loc;return `<tr id="sm-row-${c.c}"><td><b>${esc(dName(c))}</b><br><small class="mu">${c.c} · ${c.h}h${ef.tur?" · "+TURNO_LBL[ef.tur]:""}${loc?" · "+esc(loc):""}</small><div><button type="button" class="o" style="padding:1px 7px;font-size:11px;margin-top:3px" onclick="openHrModal('${c.c}')">${hr?"🕒 "+esc(fmtHorario(hr,true)):"+ Horário / Sala"}</button></div></td>${inp(c,"a","U1")}${inp(c,"b","U2")}${inp(c,"c","U3")}${inp(c,"r","4ª prova")}<td data-l="Média" id="sm-${c.c}-md"></td><td data-l="Situação" id="sm-${c.c}-st"></td><td data-l="Ação"><span id="sm-${c.c}-con"></span><button class="o" style="padding:3px 7px" title="Abrir fórum" onclick="openForum('${c.c}',event)">💬</button> <button class="o" style="padding:3px 7px" title="Abrir nas notas" onclick="go('${c.c}')">✏️</button> <button class="o" style="padding:3px 7px" title="Remover do semestre" onclick="set('${c.c}','on',false)">🗑️</button></td></tr>`;}).join("")+
- (S.ATIV&&S.ATIV.d?'<tr class="ativ"><td><b>Atividades complementares</b><br><small class="mu">CON4901 · 160h</small></td><td colspan="5"><small>Integralizado · carga horária validada</small></td><td><span class="b ok">Aprovado</span></td><td><small>✓ Concluída</small></td></tr>':"")+'</tbody>';
+ (S.ATIV&&S.ATIV.on&&!S.ATIV.d?'<tr class="ativ"><td><b>Atividades complementares</b><br><small class="mu">CON4901 · 160h</small></td><td colspan="5"><small>Em andamento · aguardando consolidação</small></td><td><span class="b pri">Cursando</span></td><td><button class="btn-con" title="Consolidar atividades complementares" onclick="consolidar(\'ATIV\',event)">✓ Consolidar</button> <button class="o" style="padding:3px 7px" title="Remover do semestre" onclick="set(\'ATIV\',\'on\',false)">🗑️</button></td></tr>':"")+'</tbody>';
  L.forEach(c=>semCalc(c.c));smK();
  const hb=$("sm-horarios");
  if(hb){
@@ -2799,7 +2799,7 @@ function ccRender(){const g=i=>grade($(i).value),u=[g("cc-1"),g("cc-2"),g("cc-3"
  else{const x=fin3(u,r),t=resultado(u);h=`<p>Média das unidades: <strong>${f1(t.mp)}</strong> <span class="b ${x.k}">${esc(x.st)}</span></p>`+(r==null&&t.t=="rec"?`<p class="mu">A 4ª prova substitui a menor unidade. Você precisa de pelo menos <strong>${f1(t.need)}</strong> (média ≥ 5 e nenhuma unidade abaixo de 3).</p>`:r==null&&t.t=="no"?'<p class="mu">Mesmo com 10 na 4ª prova não dá para chegar à média 5 com todas as unidades ≥ 3.</p>':"");}
  $("ccv").innerHTML=h;}
 function calc(c){const e=S[c.c]||{};
- if(c.x)return e.d?{st:"Concluída",k:"ok",ch:c.h}:{st:"Pendente",k:"mu"};
+ if(c.x)return e.d?{st:"Concluída",k:"ok",ch:c.h}:e.on?{st:"Cursando",k:"pri"}:{st:"Pendente",k:"mu"};
  const u=[e.a,e.b,e.c].map(grade),f=u.filter(v=>v!=null);
  if(e.on)return f.length?{st:"Em curso · parcial "+f1(avg(f)),k:"pri"}:{st:"Cursando",k:"pri"};
  if(!f.length){
@@ -2841,7 +2841,7 @@ function paint(c){
  const r=calc(c);
  [$("b-"+c.c),$("dm-b-"+c.c)].forEach(b=>{if(b){b.className="b "+r.k;b.textContent=r.st;}});
 }
-function set(code,k,v){const c=C.find(x=>x.c==code);if(["a","b","c","r"].includes(k)){const n=num(v);if(n!=null&&(n<0||n>10)){v=f1(Math.min(10,Math.max(0,n)));toast("Nota ajustada para o intervalo de 0 a 10.");}}(S[code]=S[code]||{})[k]=v;paint(c);renderPerCards();
+function set(code,k,v){const c=C.find(x=>x.c==code);if(["a","b","c","r"].includes(k)){const n=num(v);if(n!=null&&(n<0||n>10)){v=f1(Math.min(10,Math.max(0,n)));toast("Nota ajustada para o intervalo de 0 a 10.");}}const obj=(S[code]=S[code]||{});obj[k]=v;if(c&&c.x){if(k=="d"&&v)obj.on=false;if(k=="on"&&v)obj.d=false;document.querySelectorAll('[data-d="'+code+'"]').forEach(i=>i.checked=!!obj.d);document.querySelectorAll('[data-on="'+code+'"]').forEach(i=>i.checked=!!obj.on);semRender();}paint(c);renderPerCards();
  if(CUR_VIEW==="simulador")simRender();summary();map();if(k=="p")document.querySelectorAll('[data-p="'+code+'"]').forEach(i=>{if(i!==document.activeElement)i.value=v});
  if(k=="hr"||k=="loc"||k=="tur"){semRender();dash();forRender();}
  if(k=="name"){document.querySelectorAll('[data-opt="'+code+'"]').forEach(i=>{if(i!==document.activeElement)i.value=v});avRender();forRender();if(document.activeElement?.closest("#list")){const r=document.activeElement.closest(".r")?.querySelector(".t b");if(r)r.textContent=v||c.n;}if(!document.activeElement?.closest("#smt"))semRender();}document.querySelectorAll('[data-k="'+code+'-'+k+'"]').forEach(i=>{if(i!==document.activeElement)i.value=v});if(k=="on"){document.querySelectorAll('[data-on="'+code+'"]').forEach(i=>i.checked=!!v);if(v&&fb&&user)syncDisc(code);semRender();falRender();avRender();forRender()}else semCalc(code);save();}
@@ -2896,7 +2896,7 @@ function compReport(){
  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo Horas Complementares - ${esc(fullName())}</title><style>body{font-family:Arial,Helvetica,sans-serif;max-width:860px;margin:20px auto;padding:0 14px;color:#000;font-size:12px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #000;padding:6px 7px;text-align:left;vertical-align:middle}th.sec{text-align:center;font-size:12.5px;background:#f2f2f2;letter-spacing:.03em}.c{text-align:center}.up{text-transform:uppercase}.tot-l{text-align:right;font-weight:700}.geral{border:1.5px solid #000;padding:9px;text-align:center;font-weight:700;font-size:13px;margin-top:6px}.certs-wrap{margin-top:26px;page-break-before:always}.cert-pg{margin-bottom:22px;page-break-inside:avoid}.cert-hd{background:#f2f2f2;border:1px solid #000;padding:6px 8px;font-size:12px}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;text-align:right"><button onclick="window.print()" style="padding:8px 14px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer">Imprimir / Salvar PDF</button></div>${cats}<div class="geral">TOTAL CARGA HORÁRIA VÁLIDA GERAL: ${tot} HORAS</div>${certSection}</body></html>`;
  const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();}else toast("Permita pop-ups para visualizar/imprimir o relatório.");
 }
-function syncAtiv(){const tot=(S._comp||[]).reduce((a,x)=>a+x.h,0);(S.ATIV=S.ATIV||{}).d=tot>=160?1:0;const b=$("b-ATIV");if(b)paint(C.find(x=>x.c=="ATIV"));}
+function syncAtiv(){const tot=(S._comp||[]).reduce((a,x)=>a+x.h,0);const a=(S.ATIV=S.ATIV||{});if(!a.on)a.d=tot>=160?1:0;const b=$("b-ATIV");if(b)paint(C.find(x=>x.c=="ATIV"));}
 async function addC(){
  const n=$("hc-n").value.trim(),h=num($("hc-h").value);
  if(!n||!h||h<=0){toast("Informe a atividade e a CH válida.");return;}
@@ -3012,7 +3012,7 @@ let CUR_PER_MDL=0,CUR_DISC_MDL="";
 function discEditHTML(c,prefix){
  const e=S[c.c]||{},r=calc(c),bid=prefix==="dm"?"dm-b-"+c.c:"b-"+c.c;
  let body=`<div class="t"><span><b>${esc(dName(c))}</b> <small>${c.c} · ${c.h}h</small></span><span class="b ${r.k}" id="${bid}">${esc(r.st)}</span></div>`;
- body+=c.x?`<div class="g"><label><input type="checkbox" ${e.d?"checked":""} onchange="set('${c.c}','d',this.checked)"> Concluída</label></div>`
+ body+=c.x?`<div class="g"><label><input type="checkbox" data-on="${c.c}" ${e.on?"checked":""} onchange="set('${c.c}','on',this.checked);if(CUR_DISC_MDL==='${c.c}')openDiscModal('${c.c}');"> Cursando</label><label><input type="checkbox" data-d="${c.c}" ${e.d?"checked":""} onchange="set('${c.c}','d',this.checked);if(CUR_DISC_MDL==='${c.c}')openDiscModal('${c.c}');"> Concluída</label>${e.on&&!e.d?`<button type="button" class="btn-con" title="Consolidar e marcar como concluída" onclick="consolidar('${c.c}',event)">✓ Consolidar</button>`:""}</div>`
  :`<div class="g">${["a","b","c","r"].map((k,i)=>{const uc=i<3?unitCfg(c.c,k):null;return `<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px"><input inputmode="decimal" data-k="${c.c}-${k}" placeholder="${i<3?"U"+(i+1):"Rep."}" value="${esc(String(e[k]??""))}"${uc?" readonly onclick=\"openUnitModal('"+c.c+"','"+k+"')\"":""} oninput="set('${c.c}','${k}',this.value)">${i<3?`<button type="button" class="u-comp-btn${uc?" on":""}" onclick="toggleUnitMenu('${c.c}','${k}',this,event)">${uc?UNIT_MODE_SHORT[uc.mode]:"▾"}</button>`:""}</span>`;}).join("")}<label><input type="checkbox" data-on="${c.c}" ${e.on?"checked":""} onchange="set('${c.c}','on',this.checked)"> cursando</label></div>`;
  if(c.s===9)body+=`<div class="g"><input class="p" data-opt="${c.c}" placeholder="Nome da optativa (ex: Contabilidade Ambiental)" value="${esc(e.name||"")}" oninput="set('${c.c}','name',this.value)"></div>`;
  body+=`<div class="g"><input class="p" data-p="${c.c}" placeholder="Professor(a)" value="${esc(e.p||"")}" oninput="set('${c.c}','p',this.value)"></div>`;
@@ -3586,6 +3586,8 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:97,items:[{ic:"✓",t:"Consolidar Atividades complementares e Monografia",d:"Ao marcar Atividades complementares ou Monografia como Cursando, agora aparece o botão Consolidar tanto no Semestre quanto no Mapa do curso — e, após consolidar, elas somem do Semestre."}]},
+ {v:96,items:[{ic:"🛠️",t:"Atividades complementares no Semestre e Mapa",d:"Atividades complementares já concluídas não ficam mais presas na tela do Semestre. No Mapa do curso, Atividades complementares e TCC agora podem ser marcados como Cursando."}]},
  {v:95,items:[{ic:"🔒",t:"Pré-requisitos e co-requisitos no Mapa e Simulador",d:"Agora o Mapa do curso mostra os pré e co-requisitos de cada disciplina (com cadeado quando pendentes) e o Simulador de Grade bloqueia turmas cujos requisitos ainda não foram cumpridos."}]},
  {v:94,items:[{ic:"🎓",t:"Notificações no celular mesmo com o app fechado",d:"Agora você recebe avisos de novas entregas, publicações nos fóruns e lembretes de prazo diretamente no celular ou computador, mesmo com o aplicativo fechado."}]},
  {v:88,items:[{ic:"🗺️",t:"Mapa do curso lado a lado no celular",d:"Restaurada a exibição em linha única por período no celular, com nomes abreviados automaticamente para caber todas as disciplinas lado a lado."}]},
