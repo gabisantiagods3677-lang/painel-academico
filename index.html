@@ -398,14 +398,42 @@ main{max-width:1040px;margin:auto}
 #print-grade{display:none}
 @media print{
  body{background:#fff!important;color:#0f172a!important}
+ @page{size:A4 portrait;margin:10mm}
  body.printing-grade>*:not(#print-grade){display:none!important}
- body.printing-grade #print-grade{display:block!important;padding:10px 0;font-family:system-ui,-apple-system,sans-serif}
- .pg-hd{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
- .pg-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px}
- .pg-tbl th,.pg-tbl td{border:1px solid #cbd5e1;padding:6px 7px;text-align:left;vertical-align:top}
- .pg-tbl th{background:#eff6ff;color:#1e3a8a;font-weight:700}
- .pg-cell{background:#eff6ff;border-left:3px solid #2563eb;padding:3px 5px;border-radius:4px;margin-bottom:3px;font-weight:600}
- .pg-cell small{display:block;font-weight:400;color:#475569;font-size:10px}
+ body.printing-grade,body.printing-grade #print-grade{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+ body.printing-grade #print-grade{display:block!important;padding:0;font-family:"Plus Jakarta Sans","Inter",system-ui,-apple-system,sans-serif;color:#18324f;background:#fff}
+ .pg-wrap{width:100%;box-sizing:border-box}
+ .pg-hd{background:#18324f;color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:4px solid #b84a69;page-break-inside:avoid}
+ .pg-eyebrow{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f3c4d1;margin-bottom:3px}
+ .pg-hd h2{margin:0;font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:700;line-height:1.15;color:#fff}
+ .pg-sub{font-size:11.5px;color:#dbe4ee;margin-top:4px}
+ .pg-date{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 11px;font-size:10.5px;font-weight:600;color:#fff;white-space:nowrap}
+ .pg-kpis{display:flex;gap:10px;margin-bottom:14px;page-break-inside:avoid}
+ .pg-kpi{flex:1;background:#fbf9f5;border:1.5px solid #18324f;border-radius:11px;padding:8px 12px;box-shadow:2px 2px 0 #e9d7dc}
+ .pg-kpi small{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-bottom:2px}
+ .pg-kpi b{font-family:"Fraunces",Georgia,serif;font-size:16px;color:#18324f}
+ .pg-sec{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#18324f;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+ .pg-sec::after{content:"";flex:1;height:1.5px;background:#e2e8f0;border-radius:2px}
+ .pg-card{border:1.5px solid #18324f;border-radius:12px;overflow:hidden;margin-bottom:14px;background:#fff;page-break-inside:avoid}
+ .pg-tbl{width:100%;border-collapse:collapse;font-size:10.5px;table-layout:fixed}
+ .pg-tbl th{background:#f3efe8;color:#18324f;font-weight:800;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;padding:7px 6px;text-align:center;border-bottom:1.5px solid #18324f}
+ .pg-tbl th:first-child{text-align:left;padding-left:10px;width:82px}
+ .pg-tbl td{border-top:1px solid #e7e2d9;border-left:1px solid #ece8e1;padding:6px 5px;vertical-align:top;text-align:left}
+ .pg-tbl td:first-child{border-left:none;background:#faf8f4;font-weight:700;font-size:10px;color:#18324f;white-space:nowrap;text-align:center;vertical-align:middle}
+ .pg-empty{color:#cbd5e1;font-size:12px;text-align:center;padding:8px 0}
+ .pg-cell{border-radius:8px;padding:5px 6px;margin-bottom:3px;border-left:3.5px solid var(--c-bd,#18324f);background:var(--c-bg,#eff6ff);color:#18324f;line-height:1.22;page-break-inside:avoid}
+ .pg-cell:last-child{margin-bottom:0}
+ .pg-cell-n{font-size:9.8px;font-weight:700;display:block;word-break:break-word}
+ .pg-cell-m{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:3px;font-size:8.5px;font-weight:600;color:#475569}
+ .pg-loc{background:rgba(255,255,255,.78);border:1px solid rgba(24,50,79,.15);border-radius:4px;padding:0 4px;font-weight:700;color:#18324f}
+ .pg-det{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto}
+ .pg-det th{background:#18324f;color:#fff;font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.04em;padding:7px 8px;text-align:left}
+ .pg-det td{padding:6.5px 8px;border-bottom:1px solid #e7e2d9;vertical-align:middle;line-height:1.3}
+ .pg-det tbody tr:nth-child(even) td{background:#fbf9f5}
+ .pg-det tbody tr:last-child td{border-bottom:none}
+ .pg-code{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:.02em;border:1px solid var(--c-bd,#18324f);background:var(--c-bg,#eff6ff);color:#18324f;white-space:nowrap}
+ .pg-ead{display:inline-block;padding:2px 7px;border-radius:99px;font-size:8.8px;font-weight:700;background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
+ .pg-ft{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#64748b;margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1}
 }
 #whatsnew-dd{position:fixed;inset:0;z-index:1250;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:wnFade .18s ease-out}
 #whatsnew-dd[hidden]{display:none}
@@ -634,7 +662,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=97,SESSION_TS=Date.now();
+const APP_BUILD=98,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -2505,13 +2533,46 @@ function hxPrintGrade(){
  });
  const activeSlots=blockDefs.filter(sl=>grid[sl.k]);
  const days=["2","3","4","5","6"];
+ const pal=[
+  {bg:"#e9f0f8",bd:"#18324f"},
+  {bg:"#fbeaf0",bd:"#b84a69"},
+  {bg:"#e6f4ee",bd:"#2d6a4f"},
+  {bg:"#fef3e2",bd:"#b45309"},
+  {bg:"#efeafe",bd:"#5b4b9e"},
+  {bg:"#e3f4f6",bd:"#0f766e"},
+  {bg:"#f1f5f9",bd:"#475569"},
+  {bg:"#fceee8",bd:"#c2410c"}
+ ];
+ const colorOf={};
+ items.forEach((it,i)=>{colorOf[it.code]=pal[i%pal.length];});
+ const totalCH=items.reduce((sum,it)=>{const co=C.find(x=>x.c===it.code||(typeof EQUIV_CODES!=="undefined"&&x.c===EQUIV_CODES[it.code]));return sum+(co?co.h:60);},0);
+ const nEad=items.filter(it=>it.hr==="EAD"||/EAD|AVAMANDACARU/i.test(it.loc||"")).length;
+ const nPres=items.length-nEad;
+ const modTxt=nEad?`${nPres} presencial${nPres===1?"":"is"} · ${nEad} EAD`:`${nPres} presencial${nPres===1?"":"is"}`;
+ const nowDt=new Date();
+ const dtStr=nowDt.toLocaleDateString("pt-BR");
+ const tmStr=nowDt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
  const pg=$("print-grade");
- pg.innerHTML=`<div class="pg-hd">
-   <div><h2 style="margin:0;font-size:18px;color:#1e3a8a">Comprovante de Horários · ${esc(semLbl)}</h2><div style="font-size:12px;color:#475569">${esc(fullName())} · ${esc(userCourse())}</div></div>
-   <div style="font-size:11px;color:#64748b">Emitido em ${new Date().toLocaleDateString("pt-BR")}</div>
+ pg.innerHTML=`<div class="pg-wrap">
+  <div class="pg-hd">
+   <div>
+    <div class="pg-eyebrow">Painel Acadêmico · UFRN</div>
+    <h2>Comprovante de Horários · ${esc(semLbl)}</h2>
+    <div class="pg-sub">${esc(fullName())} · ${esc(userCourse())}</div>
+   </div>
+   <div class="pg-date">Emitido em ${dtStr}</div>
   </div>
-  ${activeSlots.length?`<table class="pg-tbl"><thead><tr><th>Horário</th>${days.map(d=>`<th>${SIGAA_DAYS[d]}</th>`).join("")}</tr></thead><tbody>${activeSlots.map(sl=>`<tr><td style="white-space:nowrap;font-weight:600">${sl.lbl}</td>${days.map(d=>{const arr=(grid[sl.k]&&grid[sl.k][d])||[];return `<td>${arr.map(it=>`<div class="pg-cell">${esc(shortDiscName(it.name))}${it.loc?`<small>${esc(it.loc)}</small>`:""}</div>`).join("")||"—"}</td>`;}).join("")}</tr>`).join("")}</tbody></table>`:""}
-  <table class="pg-tbl"><thead><tr><th>Código</th><th>Disciplina</th><th>Turma</th><th>Horário</th><th>Local</th><th>Professor</th></tr></thead><tbody>${items.map(it=>`<tr><td>${esc(it.code)}</td><td><b>${esc(it.name)}</b></td><td>${esc(it.turma||"—")}</td><td>${esc(it.hr==="EAD"?"EAD":fmtHorario(it.hr)||"—")}</td><td>${esc(it.loc||"—")}</td><td>${esc(it.prof||"—")}</td></tr>`).join("")}</tbody></table>`;
+  <div class="pg-kpis">
+   <div class="pg-kpi"><small>Disciplinas</small><b>${items.length}</b></div>
+   <div class="pg-kpi"><small>Carga horária</small><b>${totalCH}h</b></div>
+   <div class="pg-kpi"><small>Modalidade</small><b style="font-size:13px">${esc(modTxt)}</b></div>
+  </div>
+  ${activeSlots.length?`<div class="pg-sec">Grade semanal</div>
+  <div class="pg-card"><table class="pg-tbl"><thead><tr><th>Horário</th>${days.map(d=>`<th>${SIGAA_DAYS[d]}</th>`).join("")}</tr></thead><tbody>${activeSlots.map(sl=>`<tr><td>${sl.lbl}</td>${days.map(d=>{const arr=(grid[sl.k]&&grid[sl.k][d])||[];return `<td>${arr.length?arr.map(it=>{const cl=colorOf[it.code]||pal[0];return `<div class="pg-cell" style="--c-bg:${cl.bg};--c-bd:${cl.bd}"><span class="pg-cell-n">${esc(it.name)}</span><span class="pg-cell-m"><span>${esc(it.code)}</span>${it.loc?`<span class="pg-loc">${esc(it.loc)}</span>`:""}</span></div>`;}).join(""):'<div class="pg-empty">—</div>'}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+  <div class="pg-sec">Detalhamento das disciplinas</div>
+  <div class="pg-card"><table class="pg-det"><thead><tr><th>Código</th><th>Disciplina</th><th>Turma</th><th>Horário</th><th>Local</th><th>Professor(a)</th></tr></thead><tbody>${items.map(it=>{const cl=colorOf[it.code]||pal[0],isEad=it.hr==="EAD"||/EAD|AVAMANDACARU/i.test(it.loc||"");return `<tr><td><span class="pg-code" style="--c-bg:${cl.bg};--c-bd:${cl.bd}">${esc(it.code)}</span></td><td><b>${esc(it.name)}</b></td><td style="white-space:nowrap">${esc(it.turma||"—")}</td><td>${isEad?'<span class="pg-ead">EAD</span>':esc(fmtHorario(it.hr)||"—")}</td><td style="white-space:nowrap;font-weight:600">${isEad?"AVA Mandacaru":esc(it.loc||"—")}</td><td>${esc(it.prof||"—")}</td></tr>`;}).join("")}</tbody></table></div>
+  <div class="pg-ft"><span>Gerado pelo Painel Acadêmico · Ciências Contábeis UFRN</span><span>${dtStr} às ${tmStr}</span></div>
+ </div>`;
  closeHxModal();
  document.body.classList.add("printing-grade");
  setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("printing-grade"),600);},80);
@@ -3586,6 +3647,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:98,items:[{ic:"🖨️",t:"Novo visual do Comprovante de Horários",d:"O PDF de comprovante de horários foi redesenhado no estilo Papelaria Universitária, com cabeçalho em destaque, resumo de carga horária, cores por disciplina e nomes completos sem cortes."}]},
  {v:97,items:[{ic:"✓",t:"Consolidar Atividades complementares e Monografia",d:"Ao marcar Atividades complementares ou Monografia como Cursando, agora aparece o botão Consolidar tanto no Semestre quanto no Mapa do curso — e, após consolidar, elas somem do Semestre."}]},
  {v:96,items:[{ic:"🛠️",t:"Atividades complementares no Semestre e Mapa",d:"Atividades complementares já concluídas não ficam mais presas na tela do Semestre. No Mapa do curso, Atividades complementares e TCC agora podem ser marcados como Cursando."}]},
  {v:95,items:[{ic:"🔒",t:"Pré-requisitos e co-requisitos no Mapa e Simulador",d:"Agora o Mapa do curso mostra os pré e co-requisitos de cada disciplina (com cadeado quando pendentes) e o Simulador de Grade bloqueia turmas cujos requisitos ainda não foram cumpridos."}]},
