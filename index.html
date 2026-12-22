@@ -668,22 +668,24 @@ main{max-width:1040px;margin:auto}
 <section class="view" id="v-admin"><h2>Usuários e disciplinas em curso</h2><div id="admv"></div></section>
 <section class="view" id="v-horas"><div class="card-hd" style="margin-bottom:10px"><h2 style="margin:0">Horas complementares</h2><button class="o" onclick="compReport()">📄 Gerar relatório / PDF</button></div><div><div id="hcv"></div>
 <div class="av-form" style="margin-top:10px">
- <select id="hc-c" aria-label="Tipo"><option>Ensino</option><option>Pesquisa</option><option>Extensão</option></select>
+ <select id="hc-c" aria-label="Tipo" onchange="compCatChange()"><option>Ensino</option><option>Pesquisa</option><option>Extensão</option></select>
+ <select id="hc-rule" aria-label="Categoria oficial (Resolução 01/2022)" onchange="compRuleChange()" style="grid-column:span 2"><option value="">— Selecione a categoria oficial (Res. 01/2022) —</option></select>
  <input id="hc-n" placeholder="Atividade / Curso">
  <input id="hc-b" placeholder="Bloco / Categoria (opcional)">
- <input id="hc-cc" inputmode="numeric" placeholder="CH cert. (opc.)">
- <input id="hc-h" inputmode="numeric" placeholder="CH válida *">
- <input id="hc-d" placeholder="Data (opcional)">
+ <input id="hc-cc" inputmode="decimal" placeholder="CH cert. (opc.)" oninput="compCalcValid()">
+ <input id="hc-h" inputmode="decimal" placeholder="CH válida *">
+ <input id="hc-d" placeholder="Data ou semestre (ex.: 2026.2)">
 </div>
+<div id="hc-rule-info" style="display:none;margin:0 0 8px;padding:9px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);font-size:12px;line-height:1.45"></div>
 <div class="g" style="margin-top:0"><label style="cursor:pointer;border:1px dashed var(--bd);padding:6px 10px;border-radius:8px;background:var(--card);display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;flex:1 1 220px">📎 Certificado (PDF ou imagem)<input id="hc-cert" type="file" accept=".pdf,image/*" style="max-width:100%;min-width:0;flex:1 1 160px;font-size:12px"></label><button onclick="addC()">+ Adicionar atividade</button></div>
-<p class="mu" style="font-size:12px">Informe a carga horária que vale (não a do certificado). O curso exige 160h; confira os limites por categoria com a coordenação.</p></div></section>
+<p class="mu" style="font-size:12px">Cálculo automático baseado na Resolução nº 01/2022-COORCON (Ensino e Extensão) + checklist do Anexo I (Ensino, Pesquisa e Extensão). O curso exige 160h.</p></div></section>
 <section class="view" id="v-guia"><h2>Guia UFRN · Calendário e Regulamento</h2><div id="guiav"></div></section>
 <section class="view" id="v-ajuda"><h2>Ajuda e dúvidas frequentes</h2><div id="ajudav"></div></section>
 <section class="view" id="v-menu"><div id="menuv"></div></section>
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=102,SESSION_TS=Date.now();
+const APP_BUILD=103,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -3225,16 +3227,112 @@ async function compAttach(i,inp){
  catch(e){toast(e.message);}
 }
 function compDelCert(i){if(!S._comp[i])return;delete S._comp[i].cert;save();comp();toast("Certificado removido.");}
-function comp(){const L=S._comp||(S._comp=[]),tot=L.reduce((a,x)=>a+x.h,0);
- $("hcv").innerHTML=`<div class="card"><small>Total válido</small><b>${tot}h <small>/ 160h exigidas</small></b><div class="bar"><i style="width:${Math.min(100,tot/1.6)}%"></i></div></div>`+
- ["Ensino","Pesquisa","Extensão"].map(c=>{const l=L.map((x,i)=>[x,i]).filter(([x])=>x.c==c);
-  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${l.reduce((a,[x])=>a+x.h,0)}h</small></p>`+(l.length?l.map(([x,i])=>`<div class="t" style="padding:7px 0;border-top:1px solid var(--bd)"><span><b>${esc(x.n)}</b>${x.b?`<br><small class="mu">${esc(x.b)}</small>`:""}${x.dt?` <small class="mu">· ${esc(x.dt)}</small>`:""}<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${x.cert?`<a class="for-file" href="${x.cert.dataUrl}" download="${esc(x.cert.name)}">📎 ${esc(x.cert.name)}</a><button class="o" style="padding:2px 7px;font-size:11.5px" onclick="compDelCert(${i})" title="Remover certificado">Remover anexo</button>`:`<label class="o" style="padding:2px 8px;border:1px solid var(--bd);border-radius:7px;font-size:11.5px;cursor:pointer;color:var(--pri)">📎 Anexar certificado<input type="file" accept=".pdf,image/*" hidden onchange="compAttach(${i},this)"></label>`}</div></span><span style="white-space:nowrap">${x.cc?`<small class="mu">${esc(String(x.cc))}h cert. → </small>`:""}<b>${x.h}h</b> <button class="o" style="padding:2px 8px" onclick="delC(${i})">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
+const COMP_RULES=[
+ // ENSINO — Art. 5º (Resolução nº 01/2022-COORCON)
+ {id:"ens_monitoria",c:"Ensino",lbl:"Monitoria remunerada ou voluntária",chi:null,chiMode:"manual",chs:50,cht:100,ruleNote:"Teto: 50h/semestre · 100h no curso",doc:"Declaração emitida pelo SIPAC ou declaração emitida pelo docente."},
+ {id:"ens_proj_sup",c:"Ensino",lbl:"Equipe organizadora de projeto suplementar de ensino",chi:null,chiMode:"manual",chs:50,cht:100,ruleNote:"Teto: 50h/semestre · 100h no curso",doc:"Certificado ou declaração emitida pela Pró-reitoria de Graduação."},
+ {id:"ens_estagio",c:"Ensino",lbl:"Estágio não obrigatório / vínculo / bolsa apoio técnico",chi:null,chiMode:"manual",chs:30,cht:60,ruleNote:"Teto: 30h/semestre · 60h no curso",doc:"Cópia do TCE assinado, declaração da empresa ou declaração do SIPAC de que é/foi bolsista."},
+ {id:"ens_prod_ext",c:"Ensino",lbl:"Atividades/produtos de Projeto de Extensão (Res. 053/2008)",chi:15,chiMode:"exact",chs:15,cht:30,ruleNote:"15h por atividade · máx. 15h/semestre · 30h no curso",doc:"Relatório ou declaração assinada pelo professor organizador do projeto."},
+ {id:"ens_defesa_tcc",c:"Ensino",lbl:"Ouvinte em defesa pública de TCC",chi:1,chiMode:"exact",chs:null,cht:10,grp:"ens_defesas",grpLbl:"Defesas (TCC + pós)",ruleNote:"1h por defesa · máx. 10h no curso (compartilhado com pós)",doc:"Formulário preenchido pelo aluno com assinatura e matrícula do presidente da banca ou coordenador."},
+ {id:"ens_defesa_pos",c:"Ensino",lbl:"Ouvinte em defesa de dissertação ou tese de pós-graduação",chi:3,chiMode:"exact",chs:null,cht:10,grp:"ens_defesas",grpLbl:"Defesas (TCC + pós)",ruleNote:"3h por defesa · máx. 10h no curso (compartilhado com TCC)",doc:"Formulário preenchido pelo aluno com assinatura e matrícula do presidente da banca ou coordenador."},
+ {id:"ens_visita",c:"Ensino",lbl:"Visita técnica organizada por professor/departamento",chi:5,chiMode:"exact",chs:null,cht:10,ruleNote:"5h por visita · máx. 10h no curso",doc:"Declaração de participação expedida pelo professor ou unidade que organizou a visita."},
+ // EXTENSÃO — Art. 7º (Resolução nº 01/2022-COORCON)
+ {id:"ext_org",c:"Extensão",lbl:"Organização de projetos ou atividades de extensão (PROEX)",chi:null,chiMode:"manual",chs:30,cht:100,ruleNote:"Teto: 30h/semestre · 100h no curso",doc:"Declaração assinada pelo Tutor da Empresa Júnior (conforme texto do Anexo I)."},
+ {id:"ext_cursos",c:"Extensão",lbl:"Cursos, minicursos, treinamentos ou projeto suplementar de ensino",chi:50,chiMode:"max",chs:null,cht:100,ruleNote:"Até 50h por atividade · máx. 100h no curso",doc:"Certificado emitido pelo órgão responsável pelo curso ou declaração da Pró-reitoria de Graduação."},
+ {id:"ext_ja",c:"Extensão",lbl:"Junior Achievement (participante/membro via PROEX)",chi:null,chiMode:"manual",chs:30,cht:60,ruleNote:"Teto: 30h/semestre · 60h no curso",doc:"Declaração emitida pelo Sistema Acadêmico SIGAA."},
+ {id:"ext_eventos",c:"Extensão",lbl:"Eventos (congressos, seminários, oficinas, palestras, semanas, mostras)",chi:null,chiMode:"half",chs:null,cht:null,ruleNote:"50% da carga horária do certificado · sem teto no quadro",doc:"Certificado emitido pelo órgão competente pelo evento."},
+ {id:"ext_ej",c:"Extensão",lbl:"Empresa Júnior (participante/membro via PROEX)",chi:null,chiMode:"manual",chs:30,cht:60,ruleNote:"Teto: 30h/semestre · 60h no curso",doc:"Declaração emitida pelo Sistema Acadêmico SIGAA."},
+ {id:"ext_rep",c:"Extensão",lbl:"Representante estudantil (mín. 6 meses de permanência)",chi:10,chiMode:"exact",chs:null,cht:30,ruleNote:"10h por representação · máx. 30h no curso",doc:"Certificado ou declaração informando nome completo, matrícula e período de representação."},
+ // PESQUISA — Anexo I (tetos numéricos constam na Resolução 01/2017 original)
+ {id:"pes_ic",c:"Pesquisa",lbl:"Iniciação Científica (PROPESQ, CNPq ou CAPES)",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Declaração emitida pelo SIPAC."},
+ {id:"pes_pet",c:"Pesquisa",lbl:"PET ou equivalente (PROPESQ)",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Declaração do professor orientador."},
+ {id:"pes_oral",c:"Pesquisa",lbl:"Comunicação oral em congresso, seminário ou evento científico",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Certificado emitido pelo órgão competente responsável pelo evento."},
+ {id:"pes_banner",c:"Pesquisa",lbl:"Apresentação de banner/pôster em evento científico",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Certificado emitido pelo órgão competente responsável pelo evento."},
+ {id:"pes_artigo",c:"Pesquisa",lbl:"Artigo científico publicado em periódico especializado",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Fotocópia do artigo publicado no periódico."},
+ {id:"pes_idiomas",c:"Pesquisa",lbl:"Curso de idiomas (exame de proficiência)",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Certificado obtido por exame de proficiência (básico, intermediário ou avançado)."},
+ {id:"pes_palestra",c:"Pesquisa",lbl:"Palestra proferida em evento científico-cultural",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Certificado emitido pelo órgão competente responsável pelo evento."},
+ {id:"pes_cap",c:"Pesquisa",lbl:"Capítulo de livro em Contabilidade ou área correlata",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Declaração ou aceite emitido pela editoração da revista/editora."},
+ {id:"pes_livro",c:"Pesquisa",lbl:"Livro em Contabilidade ou área correlata",chi:null,chiMode:"manual",chs:null,cht:null,ruleNote:"Verifique os tetos de Pesquisa na Resolução nº 01/2017",doc:"Declaração ou aceite emitido pela editoração da revista/editora."}
+];
+const COMP_RULE_BY_ID=Object.fromEntries(COMP_RULES.map(r=>[r.id,r]));
+function compRuleOf(x){return x&&x.ruleId?COMP_RULE_BY_ID[x.ruleId]||null:null;}
+function compCatChange(){
+ const sel=$("hc-rule"),cat=$("hc-c")?$("hc-c").value:"Ensino";
+ if(!sel)return;
+ const prev=sel.value;
+ const opts=COMP_RULES.filter(r=>r.c===cat);
+ sel.innerHTML=`<option value="">— Categoria oficial (Res. 01/2022) —</option>`+opts.map(r=>`<option value="${r.id}">${esc(r.lbl)}</option>`).join("")+`<option value="__custom__">Outra / Personalizada</option>`;
+ if(prev&&opts.some(r=>r.id===prev))sel.value=prev;
+ compRuleChange();
+}
+function compRuleChange(){
+ const sel=$("hc-rule"),info=$("hc-rule-info"),bInp=$("hc-b"),hInp=$("hc-h");
+ if(!sel||!info)return;
+ const r=COMP_RULE_BY_ID[sel.value];
+ if(!r){info.style.display="none";info.innerHTML="";return;}
+ if(bInp&&!bInp.value.trim())bInp.value=r.lbl;
+ if(r.chiMode==="exact"&&hInp)hInp.value=String(r.chi);
+ else compCalcValid();
+ const used=(S._comp||[]).filter(x=>{
+  const xr=compRuleOf(x);
+  return xr&&(r.grp?xr.grp===r.grp:xr.id===r.id);
+ }).reduce((a,x)=>a+(Number(x.h)||0),0);
+ const capTxt=r.cht?` · Já lançado: <b>${used}h / ${r.cht}h</b>`+(used>=r.cht?` <span style="color:var(--no)">(teto atingido)</span>`:""):(used?` · Já lançado: <b>${used}h</b>`:"");
+ info.style.display="block";
+ info.innerHTML=`<b>📐 Regra:</b> ${esc(r.ruleNote)}${capTxt}<br><b>📄 Comprovante (Anexo I):</b> ${esc(r.doc)}`;
+}
+function compCalcValid(){
+ const sel=$("hc-rule"),ccInp=$("hc-cc"),hInp=$("hc-h");
+ if(!sel||!hInp)return;
+ const r=COMP_RULE_BY_ID[sel.value];
+ if(!r)return;
+ if(r.chiMode==="exact"){hInp.value=String(r.chi);return;}
+ const cc=num(ccInp?ccInp.value:"");
+ if(!cc||cc<=0)return;
+ if(r.chiMode==="half")hInp.value=String(Math.round(cc*0.5*10)/10);
+ else if(r.chiMode==="max"&&r.chi)hInp.value=String(Math.min(cc,r.chi));
+}
+function compCalcCaps(L){
+ const usedGrp={},rawByGrp={},eff=[];
+ let totRaw=0,totEff=0;
+ L.forEach((x,i)=>{
+  const h=Number(x.h)||0;totRaw+=h;
+  const r=compRuleOf(x);
+  if(r&&r.cht){
+   const gk=r.grp||r.id;
+   const prev=usedGrp[gk]||0;
+   rawByGrp[gk]=(rawByGrp[gk]||0)+h;
+   const allow=Math.max(0,Math.min(h,r.cht-prev));
+   usedGrp[gk]=prev+allow;
+   totEff+=allow;
+   eff[i]={raw:h,eff:allow,exc:Math.max(0,h-allow),rule:r};
+  }else{
+   totEff+=h;
+   eff[i]={raw:h,eff:h,exc:0,rule:r};
+  }
+ });
+ const caps=[];
+ const seen=new Set();
+ L.forEach(x=>{
+  const r=compRuleOf(x);if(!r||!r.cht)return;
+  const gk=r.grp||r.id;if(seen.has(gk))return;seen.add(gk);
+  caps.push({lbl:r.grpLbl||r.lbl,raw:rawByGrp[gk]||0,eff:usedGrp[gk]||0,max:r.cht,chs:r.chs});
+ });
+ return {totRaw,totEff,exc:Math.max(0,totRaw-totEff),eff,caps};
+}
+function comp(){const L=(S._comp=S._comp||[]),{totRaw,totEff,exc,eff,caps}=compCalcCaps(L);
+ const sel=$("hc-rule");if(sel&&sel.options.length<=2)compCatChange();
+ const capsHtml=caps.length?`<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd);display:flex;flex-wrap:wrap;gap:6px">`+caps.map(cp=>`<span class="chip" style="font-size:11px;${cp.raw>cp.max?"border-color:var(--no);color:var(--no)":(cp.eff>=cp.max?"border-color:var(--ok);color:var(--ok)":"")}">${esc(cp.lbl)}: <b>${cp.eff}/${cp.max}h</b>${cp.raw>cp.max?` (+${cp.raw-cp.max}h exc.)`:""}</span>`).join("")+`</div>`:"";
+ $("hcv").innerHTML=`<div class="card"><small>Total válido (Resolução 01/2022-COORCON)</small><b>${totEff}h <small>/ 160h exigidas</small></b>${exc>0?` <small style="color:var(--no)">(${totRaw}h lançadas · ${exc}h excedentes pelo teto)</small>`:""}<div class="bar"><i style="width:${Math.min(100,totEff/1.6)}%"></i></div>${capsHtml}</div>`+
+ ["Ensino","Pesquisa","Extensão"].map(c=>{const l=L.map((x,i)=>[x,i,eff[i]]).filter(([x])=>x.c==c);
+  const subEff=l.reduce((a,[,,e])=>a+e.eff,0);
+  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${subEff}h</small></p>`+(l.length?l.map(([x,i,e])=>`<div class="t" style="padding:7px 0;border-top:1px solid var(--bd)"><span><b>${esc(x.n)}</b>${x.b?`<br><small class="mu">${esc(x.b)}</small>`:""}${x.dt?` <small class="mu">· ${esc(x.dt)}</small>`:""}${e.exc>0?`<br><small style="color:var(--no)">⚠️ ${e.exc}h excedente(s) do teto (${e.rule.cht}h no curso)</small>`:""}${e.rule?`<br><small class="mu">📄 ${esc(e.rule.doc)}</small>`:""}<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${x.cert?`<a class="for-file" href="${x.cert.dataUrl}" download="${esc(x.cert.name)}">📎 ${esc(x.cert.name)}</a><button class="o" style="padding:2px 7px;font-size:11.5px" onclick="compDelCert(${i})" title="Remover certificado">Remover anexo</button>`:`<label class="o" style="padding:2px 8px;border:1px solid var(--bd);border-radius:7px;font-size:11.5px;cursor:pointer;color:var(--pri)">📎 Anexar certificado<input type="file" accept=".pdf,image/*" hidden onchange="compAttach(${i},this)"></label>`}</div></span><span style="white-space:nowrap">${x.cc?`<small class="mu">${esc(String(x.cc))}h cert. → </small>`:""}<b>${e.exc>0?`${e.eff}/${x.h}`:x.h}h</b> <button class="o" style="padding:2px 8px" onclick="delC(${i})">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
 function compReport(){
- const L=S._comp||[],tot=L.reduce((a,x)=>a+x.h,0);
- const cats=[["Ensino","ATIVIDADE DE ENSINO"],["Pesquisa","ATIVIDADE DE PESQUISA"],["Extensão","ATIVIDADE DE EXTENSÃO"]].map(([cat,tit])=>{
-  const items=L.filter(x=>x.c===cat),sub=items.reduce((a,x)=>a+x.h,0);
-  const rows=items.length?items.map((x,i)=>`<tr><td class="c">${i+1}</td><td class="up"><b>${esc(x.n)}</b>${x.cert?`<br><small style="text-transform:none;color:#444">📎 Anexo ${i+1}: ${esc(x.cert.name)}</small>`:""}</td><td>${esc(x.b||"—")}</td><td class="c">${x.cc?esc(String(x.cc)):"—"}</td><td class="c"><b>${x.h}</b></td><td class="c">${esc(x.dt||"—")}</td></tr>`).join(""):'<tr><td colspan="6" class="c" style="color:#666">Nenhuma atividade cadastrada.</td></tr>';
-  return `<table><thead><tr><th colspan="6" class="sec">${tit}</th></tr><tr><th style="width:28px"></th><th>ATIVIDADE / CURSO</th><th>Bloco / Categoria</th><th style="width:74px" class="c">CH no Certificado</th><th style="width:62px" class="c">CH que Vale</th><th style="width:92px" class="c">Data</th></tr></thead><tbody>${rows}<tr><td colspan="4" class="tot-l">TOTAL CARGA HORÁRIA VÁLIDA</td><td class="c"><b>${sub}</b></td><td></td></tr></tbody></table>`;
+ const L=S._comp||[],{totRaw,totEff,exc,eff}=compCalcCaps(L);
+ const cats=[["Ensino","ATIVIDADE DE ENSINO (Art. 5º · Res. 01/2022)"],["Pesquisa","ATIVIDADE DE PESQUISA (Anexo I)"],["Extensão","ATIVIDADE DE EXTENSÃO (Art. 7º · Res. 01/2022)"]].map(([cat,tit])=>{
+  const list=L.map((x,i)=>[x,eff[i]]).filter(([x])=>x.c===cat),sub=list.reduce((a,[,e])=>a+e.eff,0);
+  const rows=list.length?list.map(([x,e],i)=>`<tr><td class="c">${i+1}</td><td class="up"><b>${esc(x.n)}</b>${x.cert?`<br><small style="text-transform:none;color:#444">📎 Anexo ${i+1}: ${esc(x.cert.name)}</small>`:""}</td><td>${esc(x.b||"—")}${e.exc>0?`<br><small style="color:#b91c1c">${e.exc}h excedente(s) pelo teto</small>`:""}</td><td class="c">${x.cc?esc(String(x.cc)):"—"}</td><td class="c"><b>${e.eff}</b>${e.exc>0?`<br><small>(${x.h} lanç.)</small>`:""}</td><td class="c">${esc(x.dt||"—")}</td></tr>`).join(""):'<tr><td colspan="6" class="c" style="color:#666">Nenhuma atividade cadastrada.</td></tr>';
+  return `<table><thead><tr><th colspan="6" class="sec">${tit}</th></tr><tr><th style="width:28px"></th><th>ATIVIDADE / CURSO</th><th>Bloco / Categoria</th><th style="width:74px" class="c">CH no Certificado</th><th style="width:72px" class="c">CH Válida</th><th style="width:92px" class="c">Data</th></tr></thead><tbody>${rows}<tr><td colspan="4" class="tot-l">TOTAL CARGA HORÁRIA VÁLIDA</td><td class="c"><b>${sub}</b></td><td></td></tr></tbody></table>`;
  }).join("");
  const certs=[];
  ["Ensino","Pesquisa","Extensão"].forEach(cat=>{
@@ -3245,10 +3343,10 @@ function compReport(){
   });
  });
  const certSection=certs.length?`<div class="certs-wrap"><h2 style="font-size:14px;text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin:0 0 14px">CERTIFICADOS ANEXADOS (${certs.length})</h2>${certs.join("")}</div>`:"";
- const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo Horas Complementares - ${esc(fullName())}</title><style>body{font-family:Arial,Helvetica,sans-serif;max-width:860px;margin:20px auto;padding:0 14px;color:#000;font-size:12px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #000;padding:6px 7px;text-align:left;vertical-align:middle}th.sec{text-align:center;font-size:12.5px;background:#f2f2f2;letter-spacing:.03em}.c{text-align:center}.up{text-transform:uppercase}.tot-l{text-align:right;font-weight:700}.geral{border:1.5px solid #000;padding:9px;text-align:center;font-weight:700;font-size:13px;margin-top:6px}.certs-wrap{margin-top:26px;page-break-before:always}.cert-pg{margin-bottom:22px;page-break-inside:avoid}.cert-hd{background:#f2f2f2;border:1px solid #000;padding:6px 8px;font-size:12px}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;text-align:right"><button onclick="window.print()" style="padding:8px 14px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer">Imprimir / Salvar PDF</button></div>${cats}<div class="geral">TOTAL CARGA HORÁRIA VÁLIDA GERAL: ${tot} HORAS</div>${certSection}</body></html>`;
+ const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Resumo Horas Complementares - ${esc(fullName())}</title><style>body{font-family:Arial,Helvetica,sans-serif;max-width:860px;margin:20px auto;padding:0 14px;color:#000;font-size:12px}.hd{text-align:center;margin-bottom:14px;border-bottom:2px solid #000;padding-bottom:8px}.hd h1{font-size:15px;margin:0 0 4px}.hd p{margin:0;font-size:11px;color:#333}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #000;padding:6px 7px;text-align:left;vertical-align:middle}th.sec{text-align:center;font-size:12px;background:#f2f2f2;letter-spacing:.03em}.c{text-align:center}.up{text-transform:uppercase}.tot-l{text-align:right;font-weight:700}.geral{border:1.5px solid #000;padding:9px;text-align:center;font-weight:700;font-size:13px;margin-top:6px}.certs-wrap{margin-top:26px;page-break-before:always}.cert-pg{margin-bottom:22px;page-break-inside:avoid}.cert-hd{background:#f2f2f2;border:1px solid #000;padding:6px 8px;font-size:12px}@media print{.no-p{display:none}}</style></head><body><div class="no-p" style="margin-bottom:12px;text-align:right"><button onclick="window.print()" style="padding:8px 14px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer">Imprimir / Salvar PDF</button></div><div class="hd"><h1>QUADRO DE ATIVIDADES COMPLEMENTARES — CIÊNCIAS CONTÁBEIS (UFRN)</h1><p>Aluno(a): ${esc(fullName())} · Baseado na Resolução nº 01/2022-COORCON (altera Art. 5º e 7º da Res. 01/2017-COORCON)</p></div>${cats}<div class="geral">TOTAL CARGA HORÁRIA VÁLIDA GERAL: ${totEff} HORAS${exc>0?` (${totRaw}h lançadas · ${exc}h excedentes pelo teto)`:""}</div>${certSection}</body></html>`;
  const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();}else toast("Permita pop-ups para visualizar/imprimir o relatório.");
 }
-function syncAtiv(){const tot=(S._comp||[]).reduce((a,x)=>a+x.h,0);const a=(S.ATIV=S.ATIV||{});if(!a.on)a.d=tot>=160?1:0;const b=$("b-ATIV");if(b)paint(C.find(x=>x.c=="ATIV"));}
+function syncAtiv(){const {totEff}=compCalcCaps(S._comp||[]);const a=(S.ATIV=S.ATIV||{});if(!a.on)a.d=totEff>=160?1:0;const b=$("b-ATIV");if(b)paint(C.find(x=>x.c=="ATIV"));}
 async function addC(){
  const n=$("hc-n").value.trim(),h=num($("hc-h").value);
  if(!n||!h||h<=0){toast("Informe a atividade e a CH válida.");return;}
@@ -3256,9 +3354,12 @@ async function addC(){
  let cert=null;
  if(f){try{cert=await certRead(f);}catch(e){toast(e.message);return;}}
  comp();
- S._comp.push({c:$("hc-c").value,n,b:$("hc-b").value.trim(),cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim(),...(cert?{cert}:{})});
- ["hc-n","hc-b","hc-cc","hc-h","hc-d"].forEach(id=>$(id).value="");if(fInp)fInp.value="";
- syncAtiv();save();comp();semRender();summary();toast("Atividade adicionada!");
+ const sel=$("hc-rule"),ruleId=sel&&COMP_RULE_BY_ID[sel.value]?sel.value:"";
+ const r=ruleId?COMP_RULE_BY_ID[ruleId]:null;
+ const b=$("hc-b").value.trim()||(r?r.lbl:"");
+ S._comp.push({c:$("hc-c").value,n,b,cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim(),...(ruleId?{ruleId}:{}),...(cert?{cert}:{})});
+ ["hc-n","hc-b","hc-cc","hc-h","hc-d"].forEach(id=>$(id).value="");if(sel)sel.value="";compRuleChange();if(fInp)fInp.value="";
+ syncAtiv();save();comp();semRender();summary();toast(r&&r.cht?"Atividade adicionada! Confira o teto no resumo acima.":"Atividade adicionada!");
 }
 function delC(i){S._comp.splice(i,1);syncAtiv();save();comp();semRender();summary();}
 function cfg(k,v){(S._cfg=S._cfg||{})[k]=(k=="sem"||k=="user")?String(v).trim():num(v);save();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
@@ -3938,6 +4039,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:103,items:[{ic:"📜",t:"Horas complementares com Resolução nº 01/2022-COORCON",d:"Seletor oficial de categorias (Ensino, Pesquisa e Extensão), cálculo automático de 50% em eventos e valores fixos (defesas, visita técnica, representante), alerta de tetos (incluindo teto compartilhado de 10h), checklist de comprovantes do Anexo I e relatório PDF atualizado."}]},
  {v:102,items:[{ic:"🗑️",t:"Resetar todos os dados no Mapa do curso",d:"Nova opção com dupla confirmação no Mapa do curso para apagar e recomeçar do zero os dados locais e da nuvem."}]},
  {v:100,items:[{ic:"✨",t:"Planejador no Início, Plano A/B, Metas e Mural de Materiais",d:"Novo card de tarefas de hoje na tela Início, botão Planejar direto nos Avisos, comparador Plano A e Plano B no Simulador de Grade, metas de média na Calculadora e filtro de Materiais e provas nos Fóruns."}]},
  {v:99,items:[{ic:"📋",t:"Novo Planejador de estudos e atividades",d:"Organize provas, assuntos a estudar e etapas do TCC com geração automática de checklist por dia e por matéria."}]},
