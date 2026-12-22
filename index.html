@@ -677,7 +677,7 @@ main{max-width:1040px;margin:auto}
  <input id="hc-d" placeholder="Data ou semestre (ex.: 2026.2)">
 </div>
 <div id="hc-rule-info" style="display:none;margin:0 0 8px;padding:9px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);font-size:12px;line-height:1.45"></div>
-<div class="g" style="margin-top:0"><label style="cursor:pointer;border:1px dashed var(--bd);padding:6px 10px;border-radius:8px;background:var(--card);display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;flex:1 1 220px">📎 Certificado (PDF ou imagem)<input id="hc-cert" type="file" accept=".pdf,image/*" style="max-width:100%;min-width:0;flex:1 1 160px;font-size:12px"></label><button onclick="addC()">+ Adicionar atividade</button></div>
+<div class="g" style="margin-top:0"><label style="cursor:pointer;border:1px dashed var(--bd);padding:6px 10px;border-radius:8px;background:var(--card);display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;flex:1 1 220px">📎 Certificado (PDF ou imagem)<input id="hc-cert" type="file" accept=".pdf,image/*" style="max-width:100%;min-width:0;flex:1 1 160px;font-size:12px"></label><button id="hc-submit" onclick="addC()">+ Adicionar atividade</button><button type="button" id="hc-cancel" class="o" hidden onclick="cancelEditC()">Cancelar</button></div>
 <p class="mu" style="font-size:12px">Cálculo automático baseado na Resolução nº 01/2022-COORCON (Ensino e Extensão) + checklist do Anexo I (Ensino, Pesquisa e Extensão). O curso exige 160h.</p></div></section>
 <section class="view" id="v-guia"><h2>Guia UFRN · Calendário e Regulamento</h2><div id="guiav"></div></section>
 <section class="view" id="v-ajuda"><h2>Ajuda e dúvidas frequentes</h2><div id="ajudav"></div></section>
@@ -685,7 +685,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=103,SESSION_TS=Date.now();
+const APP_BUILD=104,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -3326,7 +3326,7 @@ function comp(){const L=(S._comp=S._comp||[]),{totRaw,totEff,exc,eff,caps}=compC
  $("hcv").innerHTML=`<div class="card"><small>Total válido (Resolução 01/2022-COORCON)</small><b>${totEff}h <small>/ 160h exigidas</small></b>${exc>0?` <small style="color:var(--no)">(${totRaw}h lançadas · ${exc}h excedentes pelo teto)</small>`:""}<div class="bar"><i style="width:${Math.min(100,totEff/1.6)}%"></i></div>${capsHtml}</div>`+
  ["Ensino","Pesquisa","Extensão"].map(c=>{const l=L.map((x,i)=>[x,i,eff[i]]).filter(([x])=>x.c==c);
   const subEff=l.reduce((a,[,,e])=>a+e.eff,0);
-  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${subEff}h</small></p>`+(l.length?l.map(([x,i,e])=>`<div class="t" style="padding:7px 0;border-top:1px solid var(--bd)"><span><b>${esc(x.n)}</b>${x.b?`<br><small class="mu">${esc(x.b)}</small>`:""}${x.dt?` <small class="mu">· ${esc(x.dt)}</small>`:""}${e.exc>0?`<br><small style="color:var(--no)">⚠️ ${e.exc}h excedente(s) do teto (${e.rule.cht}h no curso)</small>`:""}${e.rule?`<br><small class="mu">📄 ${esc(e.rule.doc)}</small>`:""}<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${x.cert?`<a class="for-file" href="${x.cert.dataUrl}" download="${esc(x.cert.name)}">📎 ${esc(x.cert.name)}</a><button class="o" style="padding:2px 7px;font-size:11.5px" onclick="compDelCert(${i})" title="Remover certificado">Remover anexo</button>`:`<label class="o" style="padding:2px 8px;border:1px solid var(--bd);border-radius:7px;font-size:11.5px;cursor:pointer;color:var(--pri)">📎 Anexar certificado<input type="file" accept=".pdf,image/*" hidden onchange="compAttach(${i},this)"></label>`}</div></span><span style="white-space:nowrap">${x.cc?`<small class="mu">${esc(String(x.cc))}h cert. → </small>`:""}<b>${e.exc>0?`${e.eff}/${x.h}`:x.h}h</b> <button class="o" style="padding:2px 8px" onclick="delC(${i})">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
+  return `<p style="margin:12px 0 2px"><b>${c}</b> <small>${subEff}h</small></p>`+(l.length?l.map(([x,i,e])=>`<div class="t" style="padding:7px 0;border-top:1px solid var(--bd)"><span><b>${esc(x.n)}</b>${x.b?`<br><small class="mu">${esc(x.b)}</small>`:""}${x.dt?` <small class="mu">· ${esc(x.dt)}</small>`:""}${e.exc>0?`<br><small style="color:var(--no)">⚠️ ${e.exc}h excedente(s) do teto (${e.rule.cht}h no curso)</small>`:""}${e.rule?`<br><small class="mu">📄 ${esc(e.rule.doc)}</small>`:""}<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${x.cert?`<a class="for-file" href="${x.cert.dataUrl}" download="${esc(x.cert.name)}">📎 ${esc(x.cert.name)}</a><button class="o" style="padding:2px 7px;font-size:11.5px" onclick="compDelCert(${i})" title="Remover certificado">Remover anexo</button>`:`<label class="o" style="padding:2px 8px;border:1px solid var(--bd);border-radius:7px;font-size:11.5px;cursor:pointer;color:var(--pri)">📎 Anexar certificado<input type="file" accept=".pdf,image/*" hidden onchange="compAttach(${i},this)"></label>`}</div></span><span style="white-space:nowrap">${x.cc?`<small class="mu">${esc(String(x.cc))}h cert. → </small>`:""}<b>${e.exc>0?`${e.eff}/${x.h}`:x.h}h</b> <button class="o" style="padding:2px 7px" onclick="editC(${i})" title="Editar atividade">✏️</button> <button class="o" style="padding:2px 8px" onclick="delC(${i})" title="Excluir atividade">×</button></span></div>`).join(""):'<small>Nenhuma atividade.</small>');}).join("");}
 function compReport(){
  const L=S._comp||[],{totRaw,totEff,exc,eff}=compCalcCaps(L);
  const cats=[["Ensino","ATIVIDADE DE ENSINO (Art. 5º · Res. 01/2022)"],["Pesquisa","ATIVIDADE DE PESQUISA (Anexo I)"],["Extensão","ATIVIDADE DE EXTENSÃO (Art. 7º · Res. 01/2022)"]].map(([cat,tit])=>{
@@ -3347,6 +3347,33 @@ function compReport(){
  const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();}else toast("Permita pop-ups para visualizar/imprimir o relatório.");
 }
 function syncAtiv(){const {totEff}=compCalcCaps(S._comp||[]);const a=(S.ATIV=S.ATIV||{});if(!a.on)a.d=totEff>=160?1:0;const b=$("b-ATIV");if(b)paint(C.find(x=>x.c=="ATIV"));}
+let COMP_EDIT_IDX=-1;
+function editC(i){
+ const x=(S._comp||[])[i];if(!x)return;
+ COMP_EDIT_IDX=i;
+ if($("hc-c"))$("hc-c").value=x.c||"Ensino";
+ compCatChange();
+ const sel=$("hc-rule");
+ if(sel){sel.value=x.ruleId&&COMP_RULE_BY_ID[x.ruleId]?x.ruleId:(x.b?"__custom__":"");}
+ if($("hc-n"))$("hc-n").value=x.n||"";
+ if($("hc-b"))$("hc-b").value=x.b||"";
+ if($("hc-cc"))$("hc-cc").value=x.cc||"";
+ if($("hc-h"))$("hc-h").value=x.h!=null?String(x.h):"";
+ if($("hc-d"))$("hc-d").value=x.dt||"";
+ compRuleChange();
+ if($("hc-submit"))$("hc-submit").textContent="Salvar alterações";
+ if($("hc-cancel"))$("hc-cancel").hidden=false;
+ const form=$("hc-c");if(form&&form.scrollIntoView)form.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelEditC(){
+ COMP_EDIT_IDX=-1;
+ ["hc-n","hc-b","hc-cc","hc-h","hc-d"].forEach(id=>{if($(id))$(id).value="";});
+ const sel=$("hc-rule");if(sel)sel.value="";
+ const fInp=$("hc-cert");if(fInp)fInp.value="";
+ if($("hc-submit"))$("hc-submit").textContent="+ Adicionar atividade";
+ if($("hc-cancel"))$("hc-cancel").hidden=true;
+ compRuleChange();
+}
 async function addC(){
  const n=$("hc-n").value.trim(),h=num($("hc-h").value);
  if(!n||!h||h<=0){toast("Informe a atividade e a CH válida.");return;}
@@ -3357,11 +3384,20 @@ async function addC(){
  const sel=$("hc-rule"),ruleId=sel&&COMP_RULE_BY_ID[sel.value]?sel.value:"";
  const r=ruleId?COMP_RULE_BY_ID[ruleId]:null;
  const b=$("hc-b").value.trim()||(r?r.lbl:"");
- S._comp.push({c:$("hc-c").value,n,b,cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim(),...(ruleId?{ruleId}:{}),...(cert?{cert}:{})});
- ["hc-n","hc-b","hc-cc","hc-h","hc-d"].forEach(id=>$(id).value="");if(sel)sel.value="";compRuleChange();if(fInp)fInp.value="";
- syncAtiv();save();comp();semRender();summary();toast(r&&r.cht?"Atividade adicionada! Confira o teto no resumo acima.":"Atividade adicionada!");
+ const isEdit=COMP_EDIT_IDX>=0&&S._comp[COMP_EDIT_IDX];
+ if(isEdit){
+  const prev=S._comp[COMP_EDIT_IDX];
+  const updated={c:$("hc-c").value,n,b,cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim(),...(ruleId?{ruleId}:{})};
+  if(cert)updated.cert=cert;
+  else if(prev.cert)updated.cert=prev.cert;
+  S._comp[COMP_EDIT_IDX]=updated;
+ }else{
+  S._comp.push({c:$("hc-c").value,n,b,cc:$("hc-cc").value.trim(),h,dt:$("hc-d").value.trim(),...(ruleId?{ruleId}:{}),...(cert?{cert}:{})});
+ }
+ cancelEditC();
+ syncAtiv();save();comp();semRender();summary();toast(isEdit?"Atividade atualizada!":(r&&r.cht?"Atividade adicionada! Confira o teto no resumo acima.":"Atividade adicionada!"));
 }
-function delC(i){S._comp.splice(i,1);syncAtiv();save();comp();semRender();summary();}
+function delC(i){if(COMP_EDIT_IDX===i)cancelEditC();else if(COMP_EDIT_IDX>i)COMP_EDIT_IDX--;S._comp.splice(i,1);syncAtiv();save();comp();semRender();summary();}
 function cfg(k,v){(S._cfg=S._cfg||{})[k]=(k=="sem"||k=="user")?String(v).trim():num(v);save();if(k=="sem"){if($("sm-yr"))$("sm-yr").textContent=semName();semRender();avRender();forRender();}summary();}
 let ADMIN_LIST=[],UNSUB_ADM=null,ADM_ERR="",PRES_ERR="";
 let PREV_ON=new Set();
@@ -4039,6 +4075,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:104,items:[{ic:"✏️",t:"Editar atividades complementares",d:"Novo botão para editar atividades já lançadas, atualizar categoria oficial da Resolução 01/2022, horas, data ou trocar o certificado sem precisar excluir."}]},
  {v:103,items:[{ic:"📜",t:"Horas complementares com Resolução nº 01/2022-COORCON",d:"Seletor oficial de categorias (Ensino, Pesquisa e Extensão), cálculo automático de 50% em eventos e valores fixos (defesas, visita técnica, representante), alerta de tetos (incluindo teto compartilhado de 10h), checklist de comprovantes do Anexo I e relatório PDF atualizado."}]},
  {v:102,items:[{ic:"🗑️",t:"Resetar todos os dados no Mapa do curso",d:"Nova opção com dupla confirmação no Mapa do curso para apagar e recomeçar do zero os dados locais e da nuvem."}]},
  {v:100,items:[{ic:"✨",t:"Planejador no Início, Plano A/B, Metas e Mural de Materiais",d:"Novo card de tarefas de hoje na tela Início, botão Planejar direto nos Avisos, comparador Plano A e Plano B no Simulador de Grade, metas de média na Calculadora e filtro de Materiais e provas nos Fóruns."}]},
