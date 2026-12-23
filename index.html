@@ -529,21 +529,30 @@ main{max-width:1040px;margin:auto}
  .hc-item-side{width:100%;justify-content:space-between}
 }
 
-.map-wrap{position:relative;padding:2px 0}
-.map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.map-wrap{position:relative;padding:4px 0}
+.map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
 .map-rows{position:relative;z-index:2}
-.map-svg path{fill:none;transition:opacity .18s ease,stroke-width .18s ease}
-.map-svg path.e-pre{stroke:var(--pri,#18324F);stroke-width:1.6;opacity:.28}
-.map-svg path.e-co{stroke:#B84A69;stroke-width:1.8;stroke-dasharray:5 4;opacity:.72}
-.map-svg path.e-hi{opacity:1!important;stroke-width:2.5!important}
-.map-svg path.e-dim{opacity:.05!important}
-.mb.m-rel{outline:2px solid var(--pri,#18324F);outline-offset:1px;z-index:3}
-.mb.m-rel-co{outline:2px dashed #B84A69;outline-offset:1px;z-index:3}
-.map-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.map-svg path{fill:none;transition:opacity .15s ease,stroke-width .15s ease;stroke-linecap:round}
+.map-svg path.e-pre{stroke:#18324F;stroke-width:1.8;opacity:.26}
+.map-svg path.e-co{stroke:#B84A69;stroke-width:2;stroke-dasharray:5 4;opacity:.75}
+.map-svg path.e-in{stroke:#18324F;stroke-width:2.8!important;opacity:1!important}
+.map-svg path.e-out{stroke:#15803d;stroke-width:2.8!important;opacity:1!important}
+.map-svg path.e-co-hi{stroke:#B84A69;stroke-width:2.8!important;stroke-dasharray:6 4;opacity:1!important}
+.mb{position:relative;transition:opacity .15s ease,transform .15s ease,box-shadow .15s ease}
+.mb.m-dim{opacity:.28}
+.mb.m-focus{box-shadow:0 0 0 2.5px #18324F,0 6px 18px rgba(24,50,79,.22);z-index:5;transform:translateY(-1px)}
+.mb.m-in{box-shadow:0 0 0 2px #18324F;z-index:4}
+.mb.m-out{box-shadow:0 0 0 2px #15803d;z-index:4}
+.mb.m-rel-co{box-shadow:0 0 0 2px #B84A69;z-index:4}
+.mb-lk-btn{position:absolute;top:4px;right:4px;font-size:10px;line-height:1;padding:2px 4px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;z-index:6}
+.mb-lk-btn:hover,.mb-lk-btn.on{background:#18324F;color:#fff;border-color:#18324F}
+.map-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .map-hd-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.map-bar{margin:0 0 8px;padding:8px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}
 .leg-line{display:inline-block;width:18px;height:0;vertical-align:middle;margin-right:4px}
-.leg-line.pre{border-top:2px solid var(--pri,#18324F)}
-.leg-line.co{border-top:2px dashed #B84A69}
+.leg-line.pre{border-top:2.5px solid #18324F}
+.leg-line.out{border-top:2.5px solid #15803d}
+.leg-line.co{border-top:2.5px dashed #B84A69}
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
  <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
@@ -681,7 +690,7 @@ main{max-width:1040px;margin:auto}
 <section class="view" id="v-faltas"><h2>Contagem de faltas</h2><div class="sum" id="fak"></div><div id="fav"></div>
 <p class="mu" style="font-size:12px">Contagem pessoal, separada das notas e do SIGAA. As faltas são em horas-aula: o limite é 25% da carga, ou seja, 18 faltas em 72 horas-aula (disciplina de 60h). Use +1 e +2 a cada ausência; o histórico guarda a data.</p></section>
 <section class="view" id="v-mapa"><div class="map-hd"><h2 style="margin:0">Mapa do curso</h2><div class="map-hd-act"><button type="button" class="o" id="map-lines-btn" onclick="mapToggleLines()">Linhas: Ligadas</button><button type="button" class="o" onclick="mapReportPdf()">📄 Gerar PDF</button></div></div><div>
-<div class="leg"><span><b style="background:var(--pk)"></b>aprovada</span><span><b style="background:var(--bl)"></b>cursando</span><span><b></b>a cursar</span><span><b style="border:2px solid var(--no)"></b>reprovada</span><span><b style="border:2px solid var(--wa)"></b>reposição</span><span><i class="leg-line pre"></i>pré-requisito</span><span><i class="leg-line co"></i>co-requisito</span></div>
+<div class="leg"><span><b style="background:var(--pk)"></b>aprovada</span><span><b style="background:var(--bl)"></b>cursando</span><span><b></b>a cursar</span><span><b style="border:2px solid var(--no)"></b>reprovada</span><span><b style="border:2px solid var(--wa)"></b>reposição</span><span><i class="leg-line pre"></i>pré-requisito</span><span><i class="leg-line out"></i>destrava</span><span><i class="leg-line co"></i>co-requisito</span></div><div id="map-focus-bar" class="map-bar" style="display:none"></div>
 <div id="mapv"></div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px"><p class="mu" style="font-size:12px;margin:0">Toque numa disciplina para abrir as notas dela.</p><button type="button" class="b-sm" style="color:var(--no);border-color:var(--no)" onclick="resetAllData()">🗑️ Resetar e apagar todos os dados</button></div></div></section>
 <section class="view" id="v-calc"><h2>Calculadora de notas</h2><div class="card">
 <label style="margin-bottom:8px">Disciplina <select id="cc-d" onchange="ccPick(this.value)" style="flex:1;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"></select></label>
@@ -783,7 +792,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=107,SESSION_TS=Date.now();
+const APP_BUILD=108,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -964,48 +973,79 @@ const $=i=>document.getElementById(i);
 let S=JSON.parse(lsGet("disc")||"{}"),user=null,fb=null,tm,SHARED_AV={},SHARED_FOR={},SHARED_MEM={},UNSUB={};
 if(!S._cfg)S={_cfg:{per:1,extra:0,sem:"2026.2"},_fal:{},_comp:[],_avDone:{}};
 const short=n=>n.split(" / ").map(x=>{const w=x.replace(/\b(Dr|Dra|MSc|Prof|Profa)\.?\s/gi,"").trim().split(/\s+/);return w.length>1?w[0]+" "+w[w.length-1]:w[0]}).join(" / ");
-let MAP_SHOW_LINES=true,MAP_HOVER_CODE="";
+let MAP_LINE_MODE="focus",MAP_HOVER_CODE="",MAP_PIN_CODE="";
+function mapDepsOf(code){
+ const rm=REQ_MAP[code]||{};
+ const pre=[...(rm.pre||[])],co=[...(rm.co||[])];
+ const out=[],coBack=[];
+ Object.entries(REQ_MAP).forEach(([k,v])=>{
+  if((v.pre||[]).includes(code))out.push(k);
+  if((v.co||[]).includes(code))coBack.push(k);
+ });
+ return{pre,co:[...new Set([...co,...coBack])],out};
+}
+function mapModeLabel(){
+ return MAP_LINE_MODE==="focus"?"Linhas: Foco (toque 🔗)":MAP_LINE_MODE==="all"?"Linhas: Todas":"Linhas: Desligadas";
+}
 function map(){let h="";
  for(let n=1;n<=10;n++){h+=`<div class="mr"><span class="ml">${n}º</span><div class="mrw">`;
-  C.filter(c=>c.s==n).forEach(c=>{const r=calc(c),e=S[c.c]||{},k={ok:"m-ok",pri:"m-pri",no:"m-no",wa:"m-wa"}[r.k]||"";
+  C.filter(c=>c.s==n).forEach(c=>{const r=calc(c),k={ok:"m-ok",pri:"m-pri",no:"m-no",wa:"m-wa"}[r.k]||"";
    const rs=reqStatus(c.c,false),locked=!k&&rs.blocked,rt=reqTitleTxt(c.c);
-   h+=`<div class="mb ${k}${locked?" m-lock":""}" data-code="${c.c}"${rt?` title="${esc(rt)}"`:""} onmouseenter="mapHover('${c.c}')" onmouseleave="mapHover('')" onclick="openDiscModal('${c.c}')"><b>${locked?'<span class="mb-lk">🔒</span>':""}${esc(dName(c))}</b><small>${c.c} · ${c.h}h</small></div>`;});
+   const dp=mapDepsOf(c.c),hasRel=dp.pre.length+dp.co.length+dp.out.length>0;
+   const pinBtn=hasRel?`<button type="button" class="mb-lk-btn${MAP_PIN_CODE===c.c?" on":""}" title="Ver setas de ${c.c}" onclick="event.stopPropagation();mapPin('${c.c}')">🔗</button>`:"";
+   h+=`<div class="mb ${k}${locked?" m-lock":""}" data-code="${c.c}"${rt?` title="${esc(rt)}"`:""} onmouseenter="mapHover('${c.c}')" onmouseleave="mapHover('')" onclick="openDiscModal('${c.c}')">${pinBtn}<b style="${hasRel?"padding-right:18px":""}">${locked?'<span class="mb-lk">🔒</span>':""}${esc(dName(c))}</b><small>${c.c} · ${c.h}h</small></div>`;});
   h+="</div></div>";}
  $("mapv").innerHTML=`<div class="map-wrap" id="map-wrap"><svg class="map-svg" id="map-svg" aria-hidden="true"></svg><div class="map-rows">${h}</div></div>`;
- const btn=$("map-lines-btn");if(btn)btn.textContent=MAP_SHOW_LINES?"Linhas: Ligadas":"Linhas: Desligadas";
+ const btn=$("map-lines-btn");if(btn)btn.textContent=mapModeLabel();
+ mapUpdateBar();
  requestAnimationFrame(()=>mapDrawLines());
 }
 function mapToggleLines(){
- MAP_SHOW_LINES=!MAP_SHOW_LINES;
- const btn=$("map-lines-btn");if(btn)btn.textContent=MAP_SHOW_LINES?"Linhas: Ligadas":"Linhas: Desligadas";
+ MAP_LINE_MODE=MAP_LINE_MODE==="focus"?"all":MAP_LINE_MODE==="all"?"off":"focus";
+ if(MAP_LINE_MODE==="off")MAP_PIN_CODE="";
+ const btn=$("map-lines-btn");if(btn)btn.textContent=mapModeLabel();
+ mapUpdateBar();
+ mapDrawLines();
+}
+function mapPin(code){
+ MAP_PIN_CODE=(MAP_PIN_CODE===code?"":code);
+ if(MAP_PIN_CODE&&MAP_LINE_MODE==="off"){
+  MAP_LINE_MODE="focus";
+  const btn=$("map-lines-btn");if(btn)btn.textContent=mapModeLabel();
+ }
+ document.querySelectorAll(".mb-lk-btn").forEach(b=>{
+  const p=b.closest(".mb");
+  b.classList.toggle("on",!!(p&&p.getAttribute("data-code")===MAP_PIN_CODE));
+ });
+ mapUpdateBar();
  mapDrawLines();
 }
 function mapHover(code){
  MAP_HOVER_CODE=code||"";
- const wrap=$("map-wrap"),svg=$("map-svg");
- if(!wrap||!svg)return;
- wrap.querySelectorAll(".mb").forEach(el=>el.classList.remove("m-rel","m-rel-co"));
- if(!MAP_SHOW_LINES){svg.innerHTML="";if(MAP_HOVER_CODE)mapDrawLines(true);return;}
- const paths=svg.querySelectorAll("path[data-from]");
- if(!MAP_HOVER_CODE){paths.forEach(p=>p.classList.remove("e-hi","e-dim"));return;}
- const relPre=new Set(),relCo=new Set();
- paths.forEach(p=>{
-  const f=p.getAttribute("data-from"),t=p.getAttribute("data-to"),tp=p.getAttribute("data-type");
-  const hit=(f===MAP_HOVER_CODE||t===MAP_HOVER_CODE);
-  p.classList.toggle("e-hi",hit);
-  p.classList.toggle("e-dim",!hit);
-  if(hit){
-   const other=f===MAP_HOVER_CODE?t:f;
-   if(tp==="co")relCo.add(other);else relPre.add(other);
-  }
- });
- relPre.forEach(cd=>{const el=wrap.querySelector(`.mb[data-code="${cd}"]`);if(el)el.classList.add("m-rel");});
- relCo.forEach(cd=>{const el=wrap.querySelector(`.mb[data-code="${cd}"]`);if(el)el.classList.add("m-rel-co");});
+ if(MAP_PIN_CODE)return;
+ mapUpdateBar();
+ mapDrawLines();
 }
-function mapDrawLines(forceHover){
+function mapActiveCode(){return MAP_PIN_CODE||MAP_HOVER_CODE||"";}
+function mapUpdateBar(){
+ const bar=$("map-focus-bar");if(!bar)return;
+ const cd=mapActiveCode();
+ if(!cd||MAP_LINE_MODE==="off"){bar.style.display="none";bar.innerHTML="";return;}
+ const d=C.find(x=>x.c===cd),dp=mapDepsOf(cd);
+ if(!dp.pre.length&&!dp.co.length&&!dp.out.length){bar.style.display="none";bar.innerHTML="";return;}
+ const parts=[];
+ if(dp.pre.length)parts.push(`<span style="color:#18324F"><b>Pré:</b> ${dp.pre.join(", ")}</span>`);
+ if(dp.co.length)parts.push(`<span style="color:#B84A69"><b>Co:</b> ${dp.co.join(", ")}</span>`);
+ if(dp.out.length)parts.push(`<span style="color:#15803d"><b>Destrava:</b> ${dp.out.join(", ")}</span>`);
+ bar.style.display="flex";
+ bar.innerHTML=`<span><b>${cd}</b> · ${esc(d?dName(d):cd)} &nbsp;—&nbsp; ${parts.join(" &nbsp;·&nbsp; ")}</span>${MAP_PIN_CODE?`<button type="button" class="o" style="padding:2px 8px;font-size:11.5px" onclick="mapPin('')">Limpar</button>`:`<small class="mu">Toque em 🔗 para fixar</small>`}`;
+}
+function mapDrawLines(){
  const wrap=$("map-wrap"),svg=$("map-svg");
  if(!wrap||!svg)return;
- if(!MAP_SHOW_LINES&&!forceHover){svg.innerHTML="";return;}
+ const active=mapActiveCode();
+ wrap.querySelectorAll(".mb").forEach(el=>el.classList.remove("m-dim","m-focus","m-in","m-out","m-rel-co"));
+ if(MAP_LINE_MODE==="off"||(MAP_LINE_MODE==="focus"&&!active)){svg.innerHTML="";return;}
  const wr=wrap.getBoundingClientRect();
  if(!wr.width||!wr.height){svg.innerHTML="";return;}
  svg.setAttribute("viewBox",`0 0 ${wr.width} ${wr.height}`);
@@ -1013,41 +1053,70 @@ function mapDrawLines(forceHover){
  wrap.querySelectorAll(".mb[data-code]").forEach(el=>{
   const rc=el.getBoundingClientRect();
   cards[el.getAttribute("data-code")]={
-   x:rc.left-wr.left,y:rc.top-wr.top,w:rc.width,h:rc.height,
+   el,x:rc.left-wr.left,y:rc.top-wr.top,w:rc.width,h:rc.height,
    cx:rc.left-wr.left+rc.width/2,cy:rc.top-wr.top+rc.height/2
   };
  });
- const priColor=getComputedStyle(document.documentElement).getPropertyValue("--pri").trim()||"#18324F";
- let defs=`<defs><marker id="map-arr-pre" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="${priColor}"/></marker><marker id="map-arr-co" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#B84A69"/></marker></defs>`;
- let out="";
- Object.entries(REQ_MAP).forEach(([to,rm])=>{
-  const b=cards[to];if(!b)return;
-  (rm.pre||[]).forEach(from=>{
-   if(forceHover&&from!==MAP_HOVER_CODE&&to!==MAP_HOVER_CODE)return;
-   const a=cards[from];if(!a)return;
-   const sameRow=Math.abs(a.cy-b.cy)<18;
-   let d;
-   if(sameRow){
-    const x1=a.cx<b.cx?a.x+a.w:a.x,x2=a.cx<b.cx?b.x:b.x+b.w,y=a.cy;
-    d=`M ${x1} ${y} L ${x2} ${y}`;
-   }else{
-    const goDown=b.y>=a.y;
-    const x1=a.cx,y1=goDown?a.y+a.h:a.y;
-    const x2=b.cx,y2=goDown?b.y:b.y+b.h;
-    const dy=Math.max(24,Math.abs(y2-y1)*0.45);
-    d=`M ${x1} ${y1} C ${x1} ${goDown?y1+dy:y1-dy}, ${x2} ${goDown?y2-dy:y2+dy}, ${x2} ${y2}`;
-   }
-   out+=`<path class="e-pre${forceHover?" e-hi":""}" data-from="${from}" data-to="${to}" data-type="pre" marker-end="url(#map-arr-pre)" d="${d}"/>`;
-  });
-  (rm.co||[]).forEach(from=>{
-   if(forceHover&&from!==MAP_HOVER_CODE&&to!==MAP_HOVER_CODE)return;
-   const a=cards[from];if(!a)return;
+ const defs=`<defs>`+
+  `<marker id="map-arr-pre" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#18324F"/></marker>`+
+  `<marker id="map-arr-out" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#15803d"/></marker>`+
+  `<marker id="map-arr-co" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#B84A69"/></marker>`+
+ `</defs>`;
+ const buildPath=(a,b,sameRow)=>{
+  if(sameRow){
    const x1=a.cx<b.cx?a.x+a.w:a.x,x2=a.cx<b.cx?b.x:b.x+b.w;
-   const y1=a.cy,y2=b.cy;
-   const d=`M ${x1} ${y1} L ${x2} ${y2}`;
-   out+=`<path class="e-co${forceHover?" e-hi":""}" data-from="${from}" data-to="${to}" data-type="co" marker-end="url(#map-arr-co)" d="${d}"/>`;
+   return `M ${x1} ${a.cy} L ${x2} ${b.cy}`;
+  }
+  const goDown=b.y>=a.y;
+  const x1=a.cx,y1=goDown?a.y+a.h:a.y;
+  const x2=b.cx,y2=goDown?b.y:b.y+b.h;
+  const dy=Math.max(22,Math.abs(y2-y1)*0.42);
+  return `M ${x1} ${y1} C ${x1} ${goDown?y1+dy:y1-dy}, ${x2} ${goDown?y2-dy:y2+dy}, ${x2} ${y2}`;
+ };
+ let out="";
+ const inSet=new Set(),outSet=new Set(),coSet=new Set();
+ if(active){
+  const dp=mapDepsOf(active);
+  dp.pre.forEach(cd=>inSet.add(cd));
+  dp.out.forEach(cd=>outSet.add(cd));
+  dp.co.forEach(cd=>coSet.add(cd));
+  const cAct=cards[active];
+  if(cAct){
+   dp.pre.forEach(from=>{
+    const a=cards[from];if(!a)return;
+    out+=`<path class="e-in" marker-end="url(#map-arr-pre)" d="${buildPath(a,cAct,Math.abs(a.cy-cAct.cy)<18)}"/>`;
+   });
+   dp.out.forEach(to=>{
+    const b=cards[to];if(!b)return;
+    out+=`<path class="e-out" marker-end="url(#map-arr-out)" d="${buildPath(cAct,b,Math.abs(cAct.cy-b.cy)<18)}"/>`;
+   });
+   dp.co.forEach(other=>{
+    const b=cards[other];if(!b)return;
+    out+=`<path class="e-co-hi" marker-end="url(#map-arr-co)" d="${buildPath(cAct,b,true)}"/>`;
+   });
+  }
+  if(inSet.size||outSet.size||coSet.size){
+   Object.entries(cards).forEach(([cd,obj])=>{
+    if(cd===active)obj.el.classList.add("m-focus");
+    else if(inSet.has(cd))obj.el.classList.add("m-in");
+    else if(outSet.has(cd))obj.el.classList.add("m-out");
+    else if(coSet.has(cd))obj.el.classList.add("m-rel-co");
+    else obj.el.classList.add("m-dim");
+   });
+  }
+ }else{
+  Object.entries(REQ_MAP).forEach(([to,rm])=>{
+   const b=cards[to];if(!b)return;
+   (rm.pre||[]).forEach(from=>{
+    const a=cards[from];if(!a)return;
+    out+=`<path class="e-pre" marker-end="url(#map-arr-pre)" d="${buildPath(a,b,Math.abs(a.cy-b.cy)<18)}"/>`;
+   });
+   (rm.co||[]).forEach(from=>{
+    const a=cards[from];if(!a)return;
+    out+=`<path class="e-co" marker-end="url(#map-arr-co)" d="${buildPath(a,b,true)}"/>`;
+   });
   });
- });
+ }
  svg.innerHTML=defs+out;
 }
 window.addEventListener("resize",()=>{if(CUR_VIEW==="mapa")requestAnimationFrame(()=>mapDrawLines());});
@@ -4493,6 +4562,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:108,items:[{ic:"🎯",t:"Linhas de pré/co-requisitos em modo Foco",d:"Mapa do curso mais limpo: as setas agora ficam por cima dos cards em cores distintas (azul = pré-requisito, verde = destrava, vinho tracejado = co-requisito), com botão 🔗 para fixar no celular e barra de resumo."}]},
  {v:107,items:[{ic:"🔗",t:"Setas de pré/co-requisitos e PDF no Mapa do curso",d:"Linhas SVG sólidas (pré-requisito) e tracejadas (co-requisito) conectando as disciplinas no Mapa, destaque ao passar o mouse, botão para ligar/desligar linhas e exportação em PDF paisagem com tabela de requisitos."}]},
  {v:106,items:[{ic:"📄",t:"Relatório simples em preto e branco",d:"Modelo clássico de tabelas em preto e branco restaurado, mantendo os certificados PDF sem cortes e o botão Imprimir / Salvar PDF funcionando."}]},
  {v:105,items:[{ic:"📄",t:"Novo visual de Horas complementares e relatório PDF corrigido",d:"Tela reorganizada em cards (Progresso → Formulário → Atividades por eixo), comprovantes recolhíveis, impressão via Blob URL funcionando e certificados PDF renderizados página a página sem cortes."}]},
