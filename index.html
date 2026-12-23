@@ -792,7 +792,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=109,SESSION_TS=Date.now();
+const APP_BUILD=110,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -913,10 +913,10 @@ const REQ_MAP={
  CON4703:{pre:["CON4702"]},
  CON4502:{pre:["CON4501"]},
  CON4604:{pre:["CON4603"]},
- CON4408:{pre:["CON4701"]},
+ CON4408:{pre:["CON4107","CON4406"]},
  CON4704:{pre:["CON4703"]},
  CON4503:{pre:["CON4502"]},
- CON4605:{pre:["CON4501"]},
+ CON4605:{pre:["CON4501","CON4603"]},
  CON4203:{pre:["CON4202"]}
 };
 function simEqSet(){
@@ -4562,6 +4562,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:110,items:[{ic:"✅",t:"Pré-requisitos corrigidos conforme Estrutura Curricular oficial",d:"Corrigidos os pré-requisitos de CON4408 (Mercado Financeiro e de Capital: CON4107 e CON4406) e CON4605 (Auditoria Governamental: CON4501 e CON4603) seguindo o fluxograma oficial da UFRN."}]},
  {v:108,items:[{ic:"🎯",t:"Linhas de pré/co-requisitos em modo Foco",d:"Mapa do curso mais limpo: as setas agora ficam por cima dos cards em cores distintas (azul = pré-requisito, verde = destrava, vinho tracejado = co-requisito), com botão 🔗 para fixar no celular e barra de resumo."}]},
  {v:107,items:[{ic:"🔗",t:"Setas de pré/co-requisitos e PDF no Mapa do curso",d:"Linhas SVG sólidas (pré-requisito) e tracejadas (co-requisito) conectando as disciplinas no Mapa, destaque ao passar o mouse, botão para ligar/desligar linhas e exportação em PDF paisagem com tabela de requisitos."}]},
  {v:106,items:[{ic:"📄",t:"Relatório simples em preto e branco",d:"Modelo clássico de tabelas em preto e branco restaurado, mantendo os certificados PDF sem cortes e o botão Imprimir / Salvar PDF funcionando."}]},
