@@ -532,15 +532,15 @@ main{max-width:1040px;margin:auto}
 .map-wrap{position:relative;padding:4px 0}
 .map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
 .map-rows{position:relative;z-index:2}
-.map-svg path{fill:none;transition:opacity .15s ease,stroke-width .15s ease;stroke-linecap:round}
+.map-svg path{fill:none;stroke-linecap:round}
 .map-svg path.e-pre{stroke:#18324F;stroke-width:1.8;opacity:.26}
 .map-svg path.e-co{stroke:#B84A69;stroke-width:2;stroke-dasharray:5 4;opacity:.75}
 .map-svg path.e-in{stroke:#18324F;stroke-width:2.8!important;opacity:1!important}
 .map-svg path.e-out{stroke:#15803d;stroke-width:2.8!important;opacity:1!important}
 .map-svg path.e-co-hi{stroke:#B84A69;stroke-width:2.8!important;stroke-dasharray:6 4;opacity:1!important}
-.mb{position:relative;transition:opacity .15s ease,transform .15s ease,box-shadow .15s ease}
+.mb{position:relative;transition:opacity .12s ease,box-shadow .12s ease}
 .mb.m-dim{opacity:.28}
-.mb.m-focus{box-shadow:0 0 0 2.5px #18324F,0 6px 18px rgba(24,50,79,.22);z-index:5;transform:translateY(-1px)}
+.mb.m-focus{box-shadow:0 0 0 2.5px #18324F,0 6px 18px rgba(24,50,79,.2);z-index:5}
 .mb.m-in{box-shadow:0 0 0 2px #18324F;z-index:4}
 .mb.m-out{box-shadow:0 0 0 2px #15803d;z-index:4}
 .mb.m-rel-co{box-shadow:0 0 0 2px #B84A69;z-index:4}
@@ -690,7 +690,7 @@ main{max-width:1040px;margin:auto}
 <section class="view" id="v-faltas"><h2>Contagem de faltas</h2><div class="sum" id="fak"></div><div id="fav"></div>
 <p class="mu" style="font-size:12px">Contagem pessoal, separada das notas e do SIGAA. As faltas são em horas-aula: o limite é 25% da carga, ou seja, 18 faltas em 72 horas-aula (disciplina de 60h). Use +1 e +2 a cada ausência; o histórico guarda a data.</p></section>
 <section class="view" id="v-mapa"><div class="map-hd"><h2 style="margin:0">Mapa do curso</h2><div class="map-hd-act"><button type="button" class="o" id="map-lines-btn" onclick="mapToggleLines()">Linhas: Ligadas</button><button type="button" class="o" onclick="mapReportPdf()">📄 Gerar PDF</button></div></div><div>
-<div class="leg"><span><b style="background:var(--pk)"></b>aprovada</span><span><b style="background:var(--bl)"></b>cursando</span><span><b></b>a cursar</span><span><b style="border:2px solid var(--no)"></b>reprovada</span><span><b style="border:2px solid var(--wa)"></b>reposição</span><span><i class="leg-line pre"></i>pré-requisito</span><span><i class="leg-line out"></i>destrava</span><span><i class="leg-line co"></i>co-requisito</span></div><div id="map-focus-bar" class="map-bar" style="display:none"></div>
+<div class="leg"><span><b style="background:var(--pk)"></b>aprovada</span><span><b style="background:var(--bl)"></b>cursando</span><span><b></b>a cursar</span><span><b style="border:2px solid var(--no)"></b>reprovada</span><span><b style="border:2px solid var(--wa)"></b>reposição</span><span><i class="leg-line pre"></i>pré-requisito</span><span><i class="leg-line out"></i>destrava</span><span><i class="leg-line co"></i>co-requisito</span></div><div id="map-focus-bar" class="map-bar" style="min-height:36px;visibility:hidden"></div>
 <div id="mapv"></div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px"><p class="mu" style="font-size:12px;margin:0">Toque numa disciplina para abrir as notas dela.</p><button type="button" class="b-sm" style="color:var(--no);border-color:var(--no)" onclick="resetAllData()">🗑️ Resetar e apagar todos os dados</button></div></div></section>
 <section class="view" id="v-calc"><h2>Calculadora de notas</h2><div class="card">
 <label style="margin-bottom:8px">Disciplina <select id="cc-d" onchange="ccPick(this.value)" style="flex:1;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"></select></label>
@@ -792,7 +792,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=108,SESSION_TS=Date.now();
+const APP_BUILD=109,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -1030,14 +1030,14 @@ function mapActiveCode(){return MAP_PIN_CODE||MAP_HOVER_CODE||"";}
 function mapUpdateBar(){
  const bar=$("map-focus-bar");if(!bar)return;
  const cd=mapActiveCode();
- if(!cd||MAP_LINE_MODE==="off"){bar.style.display="none";bar.innerHTML="";return;}
+ if(!cd||MAP_LINE_MODE==="off"){bar.style.visibility="hidden";bar.innerHTML="";return;}
  const d=C.find(x=>x.c===cd),dp=mapDepsOf(cd);
- if(!dp.pre.length&&!dp.co.length&&!dp.out.length){bar.style.display="none";bar.innerHTML="";return;}
+ if(!dp.pre.length&&!dp.co.length&&!dp.out.length){bar.style.visibility="hidden";bar.innerHTML="";return;}
  const parts=[];
  if(dp.pre.length)parts.push(`<span style="color:#18324F"><b>Pré:</b> ${dp.pre.join(", ")}</span>`);
  if(dp.co.length)parts.push(`<span style="color:#B84A69"><b>Co:</b> ${dp.co.join(", ")}</span>`);
  if(dp.out.length)parts.push(`<span style="color:#15803d"><b>Destrava:</b> ${dp.out.join(", ")}</span>`);
- bar.style.display="flex";
+ bar.style.visibility="visible";
  bar.innerHTML=`<span><b>${cd}</b> · ${esc(d?dName(d):cd)} &nbsp;—&nbsp; ${parts.join(" &nbsp;·&nbsp; ")}</span>${MAP_PIN_CODE?`<button type="button" class="o" style="padding:2px 8px;font-size:11.5px" onclick="mapPin('')">Limpar</button>`:`<small class="mu">Toque em 🔗 para fixar</small>`}`;
 }
 function mapDrawLines(){
