@@ -528,6 +528,22 @@ main{max-width:1040px;margin:auto}
  .hc-item-top{flex-direction:column;gap:6px}
  .hc-item-side{width:100%;justify-content:space-between}
 }
+
+.map-wrap{position:relative;padding:2px 0}
+.map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.map-rows{position:relative;z-index:2}
+.map-svg path{fill:none;transition:opacity .18s ease,stroke-width .18s ease}
+.map-svg path.e-pre{stroke:var(--pri,#18324F);stroke-width:1.6;opacity:.28}
+.map-svg path.e-co{stroke:#B84A69;stroke-width:1.8;stroke-dasharray:5 4;opacity:.72}
+.map-svg path.e-hi{opacity:1!important;stroke-width:2.5!important}
+.map-svg path.e-dim{opacity:.05!important}
+.mb.m-rel{outline:2px solid var(--pri,#18324F);outline-offset:1px;z-index:3}
+.mb.m-rel-co{outline:2px dashed #B84A69;outline-offset:1px;z-index:3}
+.map-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.map-hd-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.leg-line{display:inline-block;width:18px;height:0;vertical-align:middle;margin-right:4px}
+.leg-line.pre{border-top:2px solid var(--pri,#18324F)}
+.leg-line.co{border-top:2px dashed #B84A69}
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
  <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
@@ -664,8 +680,8 @@ main{max-width:1040px;margin:auto}
 <section class="view" id="v-simulador"></section>
 <section class="view" id="v-faltas"><h2>Contagem de faltas</h2><div class="sum" id="fak"></div><div id="fav"></div>
 <p class="mu" style="font-size:12px">Contagem pessoal, separada das notas e do SIGAA. As faltas são em horas-aula: o limite é 25% da carga, ou seja, 18 faltas em 72 horas-aula (disciplina de 60h). Use +1 e +2 a cada ausência; o histórico guarda a data.</p></section>
-<section class="view" id="v-mapa"><h2>Mapa do curso</h2><div>
-<div class="leg"><span><b style="background:var(--pk)"></b>aprovada</span><span><b style="background:var(--bl)"></b>cursando</span><span><b></b>a cursar</span><span><b style="border:2px solid var(--no)"></b>reprovada</span><span><b style="border:2px solid var(--wa)"></b>reposição</span></div>
+<section class="view" id="v-mapa"><div class="map-hd"><h2 style="margin:0">Mapa do curso</h2><div class="map-hd-act"><button type="button" class="o" id="map-lines-btn" onclick="mapToggleLines()">Linhas: Ligadas</button><button type="button" class="o" onclick="mapReportPdf()">📄 Gerar PDF</button></div></div><div>
+<div class="leg"><span><b style="background:var(--pk)"></b>aprovada</span><span><b style="background:var(--bl)"></b>cursando</span><span><b></b>a cursar</span><span><b style="border:2px solid var(--no)"></b>reprovada</span><span><b style="border:2px solid var(--wa)"></b>reposição</span><span><i class="leg-line pre"></i>pré-requisito</span><span><i class="leg-line co"></i>co-requisito</span></div>
 <div id="mapv"></div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px"><p class="mu" style="font-size:12px;margin:0">Toque numa disciplina para abrir as notas dela.</p><button type="button" class="b-sm" style="color:var(--no);border-color:var(--no)" onclick="resetAllData()">🗑️ Resetar e apagar todos os dados</button></div></div></section>
 <section class="view" id="v-calc"><h2>Calculadora de notas</h2><div class="card">
 <label style="margin-bottom:8px">Disciplina <select id="cc-d" onchange="ccPick(this.value)" style="flex:1;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"></select></label>
@@ -767,7 +783,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=106,SESSION_TS=Date.now();
+const APP_BUILD=107,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -948,13 +964,215 @@ const $=i=>document.getElementById(i);
 let S=JSON.parse(lsGet("disc")||"{}"),user=null,fb=null,tm,SHARED_AV={},SHARED_FOR={},SHARED_MEM={},UNSUB={};
 if(!S._cfg)S={_cfg:{per:1,extra:0,sem:"2026.2"},_fal:{},_comp:[],_avDone:{}};
 const short=n=>n.split(" / ").map(x=>{const w=x.replace(/\b(Dr|Dra|MSc|Prof|Profa)\.?\s/gi,"").trim().split(/\s+/);return w.length>1?w[0]+" "+w[w.length-1]:w[0]}).join(" / ");
+let MAP_SHOW_LINES=true,MAP_HOVER_CODE="";
 function map(){let h="";
  for(let n=1;n<=10;n++){h+=`<div class="mr"><span class="ml">${n}º</span><div class="mrw">`;
   C.filter(c=>c.s==n).forEach(c=>{const r=calc(c),e=S[c.c]||{},k={ok:"m-ok",pri:"m-pri",no:"m-no",wa:"m-wa"}[r.k]||"";
    const rs=reqStatus(c.c,false),locked=!k&&rs.blocked,rt=reqTitleTxt(c.c);
-   h+=`<div class="mb ${k}${locked?" m-lock":""}"${rt?` title="${esc(rt)}"`:""} onclick="openDiscModal('${c.c}')"><b>${locked?'<span class="mb-lk">🔒</span>':""}${esc(dName(c))}</b><small>${c.c} · ${c.h}h</small></div>`;});
+   h+=`<div class="mb ${k}${locked?" m-lock":""}" data-code="${c.c}"${rt?` title="${esc(rt)}"`:""} onmouseenter="mapHover('${c.c}')" onmouseleave="mapHover('')" onclick="openDiscModal('${c.c}')"><b>${locked?'<span class="mb-lk">🔒</span>':""}${esc(dName(c))}</b><small>${c.c} · ${c.h}h</small></div>`;});
   h+="</div></div>";}
- $("mapv").innerHTML=h;}
+ $("mapv").innerHTML=`<div class="map-wrap" id="map-wrap"><svg class="map-svg" id="map-svg" aria-hidden="true"></svg><div class="map-rows">${h}</div></div>`;
+ const btn=$("map-lines-btn");if(btn)btn.textContent=MAP_SHOW_LINES?"Linhas: Ligadas":"Linhas: Desligadas";
+ requestAnimationFrame(()=>mapDrawLines());
+}
+function mapToggleLines(){
+ MAP_SHOW_LINES=!MAP_SHOW_LINES;
+ const btn=$("map-lines-btn");if(btn)btn.textContent=MAP_SHOW_LINES?"Linhas: Ligadas":"Linhas: Desligadas";
+ mapDrawLines();
+}
+function mapHover(code){
+ MAP_HOVER_CODE=code||"";
+ const wrap=$("map-wrap"),svg=$("map-svg");
+ if(!wrap||!svg)return;
+ wrap.querySelectorAll(".mb").forEach(el=>el.classList.remove("m-rel","m-rel-co"));
+ if(!MAP_SHOW_LINES){svg.innerHTML="";if(MAP_HOVER_CODE)mapDrawLines(true);return;}
+ const paths=svg.querySelectorAll("path[data-from]");
+ if(!MAP_HOVER_CODE){paths.forEach(p=>p.classList.remove("e-hi","e-dim"));return;}
+ const relPre=new Set(),relCo=new Set();
+ paths.forEach(p=>{
+  const f=p.getAttribute("data-from"),t=p.getAttribute("data-to"),tp=p.getAttribute("data-type");
+  const hit=(f===MAP_HOVER_CODE||t===MAP_HOVER_CODE);
+  p.classList.toggle("e-hi",hit);
+  p.classList.toggle("e-dim",!hit);
+  if(hit){
+   const other=f===MAP_HOVER_CODE?t:f;
+   if(tp==="co")relCo.add(other);else relPre.add(other);
+  }
+ });
+ relPre.forEach(cd=>{const el=wrap.querySelector(`.mb[data-code="${cd}"]`);if(el)el.classList.add("m-rel");});
+ relCo.forEach(cd=>{const el=wrap.querySelector(`.mb[data-code="${cd}"]`);if(el)el.classList.add("m-rel-co");});
+}
+function mapDrawLines(forceHover){
+ const wrap=$("map-wrap"),svg=$("map-svg");
+ if(!wrap||!svg)return;
+ if(!MAP_SHOW_LINES&&!forceHover){svg.innerHTML="";return;}
+ const wr=wrap.getBoundingClientRect();
+ if(!wr.width||!wr.height){svg.innerHTML="";return;}
+ svg.setAttribute("viewBox",`0 0 ${wr.width} ${wr.height}`);
+ const cards={};
+ wrap.querySelectorAll(".mb[data-code]").forEach(el=>{
+  const rc=el.getBoundingClientRect();
+  cards[el.getAttribute("data-code")]={
+   x:rc.left-wr.left,y:rc.top-wr.top,w:rc.width,h:rc.height,
+   cx:rc.left-wr.left+rc.width/2,cy:rc.top-wr.top+rc.height/2
+  };
+ });
+ const priColor=getComputedStyle(document.documentElement).getPropertyValue("--pri").trim()||"#18324F";
+ let defs=`<defs><marker id="map-arr-pre" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="${priColor}"/></marker><marker id="map-arr-co" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#B84A69"/></marker></defs>`;
+ let out="";
+ Object.entries(REQ_MAP).forEach(([to,rm])=>{
+  const b=cards[to];if(!b)return;
+  (rm.pre||[]).forEach(from=>{
+   if(forceHover&&from!==MAP_HOVER_CODE&&to!==MAP_HOVER_CODE)return;
+   const a=cards[from];if(!a)return;
+   const sameRow=Math.abs(a.cy-b.cy)<18;
+   let d;
+   if(sameRow){
+    const x1=a.cx<b.cx?a.x+a.w:a.x,x2=a.cx<b.cx?b.x:b.x+b.w,y=a.cy;
+    d=`M ${x1} ${y} L ${x2} ${y}`;
+   }else{
+    const goDown=b.y>=a.y;
+    const x1=a.cx,y1=goDown?a.y+a.h:a.y;
+    const x2=b.cx,y2=goDown?b.y:b.y+b.h;
+    const dy=Math.max(24,Math.abs(y2-y1)*0.45);
+    d=`M ${x1} ${y1} C ${x1} ${goDown?y1+dy:y1-dy}, ${x2} ${goDown?y2-dy:y2+dy}, ${x2} ${y2}`;
+   }
+   out+=`<path class="e-pre${forceHover?" e-hi":""}" data-from="${from}" data-to="${to}" data-type="pre" marker-end="url(#map-arr-pre)" d="${d}"/>`;
+  });
+  (rm.co||[]).forEach(from=>{
+   if(forceHover&&from!==MAP_HOVER_CODE&&to!==MAP_HOVER_CODE)return;
+   const a=cards[from];if(!a)return;
+   const x1=a.cx<b.cx?a.x+a.w:a.x,x2=a.cx<b.cx?b.x:b.x+b.w;
+   const y1=a.cy,y2=b.cy;
+   const d=`M ${x1} ${y1} L ${x2} ${y2}`;
+   out+=`<path class="e-co${forceHover?" e-hi":""}" data-from="${from}" data-to="${to}" data-type="co" marker-end="url(#map-arr-co)" d="${d}"/>`;
+  });
+ });
+ svg.innerHTML=defs+out;
+}
+window.addEventListener("resize",()=>{if(CUR_VIEW==="mapa")requestAnimationFrame(()=>mapDrawLines());});
+function mapReportPdf(){
+ const rows=[];
+ let nOk=0,nCur=0,nPen=0;
+ for(let n=1;n<=10;n++){
+  const list=C.filter(c=>c.s==n);
+  if(!list.length)continue;
+  const cells=list.map(c=>{
+   const r=calc(c),k=r.k||"";
+   if(k==="ok")nOk++;else if(k==="pri")nCur++;else nPen++;
+   const rs=reqStatus(c.c,false),locked=!k&&rs.blocked;
+   const cls=k==="ok"?"ok":k==="pri"?"cur":k==="no"?"no":k==="wa"?"wa":locked?"lk":"";
+   return `<div class="mb ${cls}" data-code="${c.c}"><b>${locked?"🔒 ":""}${esc(dName(c))}</b><small>${c.c} · ${c.h}h</small></div>`;
+  }).join("");
+  rows.push(`<div class="mr"><div class="ml">${n}º</div><div class="mrw">${cells}</div></div>`);
+ }
+ const reqRows=Object.entries(REQ_MAP).map(([cd,rm])=>{
+  const d=C.find(x=>x.c===cd);
+  const pre=(rm.pre||[]).join(", ")||"—";
+  const co=(rm.co||[]).join(", ")||"—";
+  return `<tr><td><b>${cd}</b></td><td>${esc(d?dName(d):cd)}</td><td>${pre}</td><td>${co}</td></tr>`;
+ }).join("");
+ const emitted=new Date().toLocaleDateString("pt-BR");
+ const reqJson=JSON.stringify(REQ_MAP).replace(/</g,"\u003c");
+ const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa do Curso — ${esc(fullName())}</title><style>
+@page{size:A4 landscape;margin:10mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;margin:0;padding:14px;color:#1e293b;background:#f1f5f9;font-size:11px}
+.bar-act{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding:8px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:8px}
+.btn-p{border:0;background:#18324F;color:#fff;padding:8px 14px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12px}
+.sheet{background:#fff;padding:14px;border-radius:8px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #18324F;padding-bottom:8px;margin-bottom:10px}
+.hd h1{margin:0;font-size:18px;color:#18324F}
+.hd p{margin:2px 0 0;font-size:11px;color:#475569}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:10.5px;color:#334155}
+.leg span{display:inline-flex;align-items:center;gap:4px}
+.leg b{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid #94a3b8;background:#fff}
+.leg .lp{display:inline-block;width:18px;border-top:2px solid #18324F}
+.leg .lc{display:inline-block;width:18px;border-top:2px dashed #B84A69}
+.map-wrap{position:relative}
+.map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.map-rows{position:relative;z-index:2;display:grid;gap:9px}
+.mr{display:grid;grid-template-columns:28px 1fr;gap:6px;align-items:stretch}
+.ml{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#18324F;background:#e2e8f0;border-radius:6px}
+.mrw{display:flex;flex-wrap:nowrap;gap:6px}
+.mb{flex:1 1 0;min-width:0;padding:5px 6px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;line-height:1.25}
+.mb b{display:block;font-size:9.8px;color:#0f172a;word-break:break-word}
+.mb small{display:block;font-size:8.6px;color:#475569;margin-top:2px}
+.mb.ok{background:#fce7f3;border-color:#db2777}
+.mb.cur{background:#dbeafe;border-color:#1d4ed8}
+.mb.no{background:#fee2e2;border-color:#dc2626}
+.mb.wa{background:#fef3c7;border-color:#d97706}
+.mb.lk{background:#f8fafc;border-style:dashed}
+.req-sec{page-break-before:always;break-before:page;margin-top:14px}
+.req-sec h2{font-size:14px;color:#18324F;margin:0 0 8px;border-bottom:2px solid #18324F;padding-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:10.5px}
+th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left}
+th{background:#18324F;color:#fff}
+@media print{
+ body{background:#fff;padding:0}
+ .sheet{box-shadow:none;padding:0;border-radius:0}
+ .no-p{display:none!important}
+}
+</style></head><body>
+<div class="bar-act no-p"><span style="font-size:11.5px;color:#475569"><b>Dica:</b> em "Destino", escolha <b>Salvar como PDF</b>, orientação <b>Paisagem</b> e <b>Gráficos em segundo plano</b> ativado.</span><button type="button" class="btn-p" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div>
+<div class="sheet">
+ <div class="hd">
+  <div><h1>Mapa do Curso · Ciências Contábeis (UFRN)</h1><p>${esc(fullName())} · Emitido em ${emitted}</p></div>
+  <p style="text-align:right"><b>${nOk}</b> aprovadas · <b>${nCur}</b> cursando · <b>${nPen}</b> a cursar/outras</p>
+ </div>
+ <div class="leg">
+  <span><b style="background:#fce7f3;border-color:#db2777"></b>aprovada</span>
+  <span><b style="background:#dbeafe;border-color:#1d4ed8"></b>cursando</span>
+  <span><b></b>a cursar</span>
+  <span><b style="background:#fee2e2;border-color:#dc2626"></b>reprovada</span>
+  <span><b style="background:#fef3c7;border-color:#d97706"></b>reposição</span>
+  <span><i class="lp"></i>pré-requisito</span>
+  <span><i class="lc"></i>co-requisito</span>
+ </div>
+ <div class="map-wrap" id="pw"><svg class="map-svg" id="ps"></svg><div class="map-rows">${rows.join("")}</div></div>
+ <div class="req-sec">
+  <h2>Tabela de Pré-requisitos e Co-requisitos</h2>
+  <table><thead><tr><th style="width:90px">Código</th><th>Disciplina</th><th style="width:180px">Pré-requisitos</th><th style="width:140px">Co-requisitos</th></tr></thead><tbody>${reqRows}</tbody></table>
+ </div>
+</div>
+<script>
+const RM=${reqJson};
+function draw(){
+ const wrap=document.getElementById("pw"),svg=document.getElementById("ps");
+ if(!wrap||!svg)return;
+ const wr=wrap.getBoundingClientRect();
+ svg.setAttribute("viewBox","0 0 "+wr.width+" "+wr.height);
+ const cards={};
+ wrap.querySelectorAll(".mb[data-code]").forEach(el=>{
+  const rc=el.getBoundingClientRect();
+  cards[el.getAttribute("data-code")]={x:rc.left-wr.left,y:rc.top-wr.top,w:rc.width,h:rc.height,cx:rc.left-wr.left+rc.width/2,cy:rc.top-wr.top+rc.height/2};
+ });
+ let s='<defs><marker id="ap" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#18324F"/></marker><marker id="ac" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#B84A69"/></marker></defs>';
+ Object.entries(RM).forEach(([to,rm])=>{
+  const b=cards[to];if(!b)return;
+  (rm.pre||[]).forEach(from=>{
+   const a=cards[from];if(!a)return;
+   const x1=a.cx,y1=a.y+a.h,x2=b.cx,y2=b.y,dy=Math.max(12,Math.abs(y2-y1)*0.45);
+   s+='<path fill="none" stroke="#18324F" stroke-width="1.2" stroke-opacity="0.42" marker-end="url(#ap)" d="M '+x1+' '+y1+' C '+x1+' '+(y1+dy)+', '+x2+' '+(y2-dy)+', '+x2+' '+y2+'"/>';
+  });
+  (rm.co||[]).forEach(from=>{
+   const a=cards[from];if(!a)return;
+   const x1=a.cx<b.cx?a.x+a.w:a.x,x2=a.cx<b.cx?b.x:b.x+b.w;
+   s+='<path fill="none" stroke="#B84A69" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.88" marker-end="url(#ac)" d="M '+x1+' '+a.cy+' L '+x2+' '+b.cy+'"/>';
+  });
+ });
+ svg.innerHTML=s;
+}
+window.addEventListener("load",()=>setTimeout(draw,80));
+window.addEventListener("resize",draw);
+window.addEventListener("beforeprint",draw);
+<\/script></body></html>`;
+ const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const w=window.open(url,"_blank");
+ if(!w){URL.revokeObjectURL(url);toast("Permita pop-ups para visualizar/imprimir o PDF.");return;}
+ setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(_){}},120000);
+}
 function syncMetaTheme(t){const dk=t=="dark"||(t!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);const mt=$("meta-theme");if(mt)mt.content=dk?"#10151E":"#F5F6F9";}
 function setTheme(t){const r=document.documentElement;if(t=="light"||t=="dark")r.dataset.theme=t;else r.removeAttribute("data-theme");lsSet("theme",t);syncMetaTheme(t);}
 try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{const t=lsGet("theme")||"auto";if(t==="auto")syncMetaTheme("auto");});}catch(e){}
@@ -1771,6 +1989,7 @@ function openSemAdvModal(){
   <button onclick="advSemConfirm('${esc(nxt)}')">Sim, mudar para ${esc(nxt)}</button>
  </div>`;
  bg.hidden=false;
+ if(v==="mapa")setTimeout(()=>mapDrawLines(),60);
 }
 function advSemConfirm(nxt){
  cfg("sem",nxt);toast("Semestre atualizado para "+nxt+"!");
@@ -4274,6 +4493,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:107,items:[{ic:"🔗",t:"Setas de pré/co-requisitos e PDF no Mapa do curso",d:"Linhas SVG sólidas (pré-requisito) e tracejadas (co-requisito) conectando as disciplinas no Mapa, destaque ao passar o mouse, botão para ligar/desligar linhas e exportação em PDF paisagem com tabela de requisitos."}]},
  {v:106,items:[{ic:"📄",t:"Relatório simples em preto e branco",d:"Modelo clássico de tabelas em preto e branco restaurado, mantendo os certificados PDF sem cortes e o botão Imprimir / Salvar PDF funcionando."}]},
  {v:105,items:[{ic:"📄",t:"Novo visual de Horas complementares e relatório PDF corrigido",d:"Tela reorganizada em cards (Progresso → Formulário → Atividades por eixo), comprovantes recolhíveis, impressão via Blob URL funcionando e certificados PDF renderizados página a página sem cortes."}]},
  {v:104,items:[{ic:"✏️",t:"Editar atividades complementares",d:"Novo botão para editar atividades já lançadas, atualizar categoria oficial da Resolução 01/2022, horas, data ou trocar o certificado sem precisar excluir."}]},
