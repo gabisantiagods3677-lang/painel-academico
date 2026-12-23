@@ -792,7 +792,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=112,SESSION_TS=Date.now();
+const APP_BUILD=113,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -2702,7 +2702,7 @@ function simRenderList(){
   return `${grpHdr}<div style="padding:10px 0;border-top:1px solid var(--bd)${isBlocked?";opacity:.72":""}">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
     <div><b style="font-size:13.5px">${esc(info.n)}</b> <small class="mu">${esc(code)}${eq!==code?` · equiv. ${esc(eq)}`:""}</small></div>
-    ${stBadge}
+    <span style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center">${novaBadge(code)}${stBadge}</span>
    </div>
    ${reqNote}
    <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
@@ -4206,6 +4206,15 @@ const NOVA_ESTRUTURA_2026={
   ]}
  ]
 };
+const NOVA_CODE_MAP={};
+NOVA_ESTRUTURA_2026.niveis.forEach(nv=>{
+ const tag=nv.t.startsWith("Componentes Complementares")?"Complementar":nv.t.startsWith("Componentes Optativos")?"Optativa":nv.t.replace(" Nível","º nível");
+ nv.items.forEach(([c])=>{NOVA_CODE_MAP[c]=tag;});
+});
+function novaBadge(code){
+ const tag=NOVA_CODE_MAP[code];
+ return tag?`<span class="b" style="background:rgba(184,74,105,.12);color:#9f1239;border:1px solid rgba(184,74,105,.32);font-size:10.5px" title="Pertence à Nova Estrutura Curricular (Código 05 · vigência 2026.1)">Nova 2026.1 · ${esc(tag)}</span>`:"";
+}
 function novaFilter(raw){
  const box=$("nova-list");if(!box)return;
  const q=String(raw||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -4650,6 +4659,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:113,items:[{ic:"🏷️",t:"Selo da Nova Estrutura 2026.1 no Simulador de Grade",d:"Disciplinas da estrutura Código 05 agora mostram automaticamente a etiqueta com o período correspondente (ex.: Nova 2026.1 · 2º nível ou Optativa)."}]},
  {v:112,items:[{ic:"📚",t:"Nova Estrutura Curricular (2026.1) no Guia UFRN",d:"Adicionada aba de consulta com todos os níveis (1º ao 8º), complementares (CON5901) e 43 optativas da estrutura Código 05, com busca rápida — sem alterar a grade atual do painel."}]},
  {v:111,items:[{ic:"✅",t:"Pré-requisitos atualizados",d:"Removido o pré-requisito de CON4408 (Mercado Financeiro e de Capital) e mantida a correção de CON4605 (Auditoria Governamental: CON4501 e CON4603)."}]},
  {v:108,items:[{ic:"🎯",t:"Linhas de pré/co-requisitos em modo Foco",d:"Mapa do curso mais limpo: as setas agora ficam por cima dos cards em cores distintas (azul = pré-requisito, verde = destrava, vinho tracejado = co-requisito), com botão 🔗 para fixar no celular e barra de resumo."}]},
