@@ -792,7 +792,7 @@ main{max-width:1040px;margin:auto}
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=110,SESSION_TS=Date.now();
+const APP_BUILD=112,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -913,7 +913,6 @@ const REQ_MAP={
  CON4703:{pre:["CON4702"]},
  CON4502:{pre:["CON4501"]},
  CON4604:{pre:["CON4603"]},
- CON4408:{pre:["CON4107","CON4406"]},
  CON4704:{pre:["CON4703"]},
  CON4503:{pre:["CON4502"]},
  CON4605:{pre:["CON4501","CON4603"]},
@@ -4101,9 +4100,10 @@ function guiaRender(){
  const el=$("guiav");if(!el)return;
  const cal=curUfrnCal();
  const pct=integralPct(),obg=C.filter(c=>c.s<=8),obgDone=obg.filter(c=>calc(c).k==="ok").length;
- const tabs=`<div class="sug-tabs" style="max-width:360px;margin-bottom:12px">
+ const tabs=`<div class="sug-tabs" style="max-width:580px;flex-wrap:wrap;margin-bottom:12px">
   <button class="${GUIA_TAB==="cal"?"on":""}" onclick="GUIA_TAB='cal';guiaRender()">📅 Calendário UFRN</button>
   <button class="${GUIA_TAB==="reg"?"on":""}" onclick="GUIA_TAB='reg';guiaRender()">📜 Regulamento</button>
+  <button class="${GUIA_TAB==="nova"?"on":""}" onclick="GUIA_TAB='nova';guiaRender()">📚 Nova Estrutura Curricular</button>
  </div>`;
  if(GUIA_TAB==="cal"){
   const perCards=`<div class="sum" style="margin-bottom:12px">${(cal.periods||[]).map(p=>`<div class="card"><small>Período ${esc(p.sem)}</small><b style="font-size:15px">${esc(p.ini)} a ${esc(p.fim)}</b><span class="kpi-sub">Consolidação: ${esc(p.con)}${p.rec?` · ${esc(p.rec)}`:""}</span></div>`).join("")}</div>`;
@@ -4114,7 +4114,7 @@ function guiaRender(){
    <div class="sug-pills" id="cal-pills"></div>
   </div><div id="cal-list"></div>`;
   calFilter("");
- }else{
+ }else if(GUIA_TAB==="reg"){
   const marcos=`<div class="card" style="margin-bottom:12px">
    <div class="card-hd" style="margin-bottom:6px"><div><h3 style="margin:0">Seus marcos no regulamento</h3><small class="mu">Integralização atual: <b>${pct}%</b> · Obrigatórias: <b>${obgDone}/${obg.length}</b></small></div></div>
    <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -4129,6 +4129,94 @@ function guiaRender(){
   </div><div id="reg-list"></div>`;
   regFilter("");
  }
+ if(GUIA_TAB==="nova"){
+  const n=NOVA_ESTRUTURA_2026;
+  const kpis=`<div class="sum" style="margin-bottom:12px">
+   <div class="card"><small>Carga Mínima</small><b>${n.meta.min}</b><span class="kpi-sub">Máx. ${n.meta.maxSem}/semestre</span></div>
+   <div class="card"><small>Obrigatórias</small><b>${n.meta.obg}</b><span class="kpi-sub">Aula: 2100h · Orient.: 150h</span></div>
+   <div class="card"><small>Optativas</small><b>${n.meta.opt}</b><span class="kpi-sub">2580h ofertadas</span></div>
+   <div class="card"><small>Complementares</small><b>${n.meta.comp}</b><span class="kpi-sub">CON5901 · Presencial</span></div>
+  </div>`;
+  const note=`<div class="card" style="margin-bottom:12px;border-left:4px solid var(--pri);font-size:12.5px"><b>Apenas para consulta:</b> esta é a nova Estrutura Curricular <b>Código 05</b> (vigência <b>2026.1</b> · Ciências Contábeis UFRN · prazo 8 a 12 semestres · EAD 405h/600h · máx. 180h eletivas). Ela <b>não</b> substitui nem altera a grade atual do seu painel.</div>`;
+  const search=`<div class="card" style="margin-bottom:12px"><input id="nova-q" type="search" placeholder="Buscar disciplina ou código (ex.: CON5403, Custos, Auditoria, LIBRAS...)" oninput="novaFilter(this.value)" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px"></div>`;
+  el.innerHTML=tabs+note+kpis+search+`<div id="nova-list"></div>`;
+  novaFilter("");
+ }
+}
+const NOVA_ESTRUTURA_2026={
+ meta:{min:"3000h",obg:"2250h",opt:"540h",comp:"210h",maxSem:"420h"},
+ niveis:[
+  {t:"Componentes Complementares",ch:"210h",items:[["CON5901","ATIVIDADES COMPLEMENTARES","210h"]]},
+  {t:"1º Nível",ch:"360h",items:[
+   ["ADM0001","INTRODUCAO A ADMINISTRACAO","60h"],["CON5101","CONTABILIDADE BÁSICA I","60h"],
+   ["CON5401","MATEMÁTICA FINANCEIRA","60h"],["CON5402","MATEMÁTICA ELEMENTAR","30h"],
+   ["CON5701","HISTÓRIA DA CONTABILIDADE","30h"],["DPR0039","ELEMENTOS DE DIREITO EMPRESARIAL","60h"],
+   ["LET0301","PRATICA DE LEITURA E PRODUCAO DE TEXTOS I","60h"]
+  ]},
+  {t:"2º Nível",ch:"360h",items:[
+   ["CON5102","CONTABILIDADE BÁSICA II","60h"],["CON5301","ELEMENTOS ADMINISTRATIVOS E TRIBUTÁRIOS","60h"],
+   ["CON5403","INTRODUÇÃO AO MERCADO DE CAPITAIS","60h"],["CON5404","MÉTODOS QUANTITATIVOS APLICADOS À CONTABILIDADE I","60h"],
+   ["DPR0038","DIREITO E LEGISLAÇÃO TRABALHISTA","60h"],["ECO0001","INTRODUCAO A ECONOMIA I","60h"]
+  ]},
+  {t:"3º Nível",ch:"360h",items:[
+   ["CON5103","CONTABILIDADE INTERMEDIÁRIA I","60h"],["CON5106","CONTABILIDADE TRIBUTÁRIA","60h"],
+   ["CON5405","MÉTODOS QUANTITATIVOS APLICADOS À CONTABILIDADE II","60h"],["CON5406","DESENVOLVIMENTO SUSTENTÁVEL: ASPECTOS AMBIENTAL, SOCIAL E GOVERNANÇA CORPORATIVA (ASG)","60h"],
+   ["CON5601","PRÁTICA CONTÁBIL I","60h"],["CON5702","MÉTODOS DE PESQUISA EM CONTABILIDADE","60h"]
+  ]},
+  {t:"4º Nível",ch:"300h",items:[
+   ["CON5104","CONTABILIDADE INTERMEDIÁRIA II","60h"],["CON5107","PLANEJAMENTO TRIBUTÁRIO","60h"],
+   ["CON5201","CONTABILIDADE DE CUSTOS","60h"],["CON5302","FINANÇAS E ORÇAMENTO DO SETOR PÚBLICO","60h"],
+   ["CON5602","PRÁTICA CONTÁBIL II","60h"]
+  ]},
+  {t:"5º Nível",ch:"360h",items:[
+   ["CON5105","CONTABILIDADE AVANÇADA","60h"],["CON5108","ANÁLISE DE RELATÓRIOS CONTÁBEIS EMPRESARIAIS","60h"],
+   ["CON5202","ANÁLISE DE CUSTOS","60h"],["CON5303","CONTABILIDADE APLICADA AO SETOR PÚBLICO","60h"],
+   ["CON5304","NORMAS CONTÁBEIS APLICADAS AO SETOR PÚBLICO","60h"],["CON5703","TEORIA DA CONTABILIDADE","60h"]
+  ]},
+  {t:"6º Nível",ch:"300h",items:[
+   ["CON5203","CONTROLADORIA EMPRESARIAL","60h"],["CON5305","ANÁLISE FINANCEIRA DO SETOR PÚBLICO","60h"],
+   ["CON5407","FINANÇAS CORPORATIVAS","60h"],["CON5501","AUDITORIA CONTÁBIL","60h"],
+   ["CON5502","PERÍCIA CONTÁBIL","60h"]
+  ]},
+  {t:"7º Nível",ch:"90h",items:[["CON5704","PROJETO EM CONTABILIDADE","90h"]]},
+  {t:"8º Nível",ch:"120h",items:[["CON5706","TRABALHO DE CONCLUSÃO DE CURSO","120h"]]},
+  {t:"Componentes Optativos (60h cada)",ch:"2580h ofertadas",items:[
+   ["CON3116","EDUCAÇÃO FISCAL","60h"],["CON4108","CONTABILIDADE DAS EMPRESAS RURAIS","60h"],
+   ["CON4109","CONTABILIDADE DAS INSTITUIÇÕES FINANCEIRAS","60h"],["CON4110","CONTABILIDADE HOTELEIRA","60h"],
+   ["CON4111","CONTABILIDADE DA CONSTRUÇÃO CIVIL E IMOBILIÁRIA","60h"],["CON4112","CONTABILIDADE HOSPITALAR","60h"],
+   ["CON4114","CONTABILIDADE APLICADA ÀS COOPERATIVAS","60h"],["CON4115","CONTABILIDADE APLICADA ÀS FUNDAÇÕES E ASSOCIAÇÕES","60h"],
+   ["CON4116","CONTABILIDADE ATUARIAL","60h"],["CON4117","CONTABILIDADE APLICADA ÀS PEQUENAS E MÉDIAS EMPRESAS","60h"],
+   ["CON4204","PESQUISA OPERACIONAL PARA CIÊNCIAS CONTÁBEIS","60h"],["CON4606","CONTROLADORIA GOVERNAMENTAL","60h"],
+   ["CON4705","GESTÃO DE CUSTOS","60h"],["CON4706","SISTEMA DE INFORMAÇÕES GERENCIAIS","60h"],
+   ["CON4709","EMPREENDEDORISMO PARA CONTADORES","60h"],["CON4710","RESPONSABILIDADE SOCIAL CORPORATIVA DA CONTABILIDADE","60h"],
+   ["CON4712","CONTABILIDADE DE INTERESSE SOCIAL","60h"],["CON5109","TÓPICOS ESPECIAIS DE CONTABILIDADE AVANÇADA","60h"],
+   ["CON5204","GESTÃO ESTRATÉGICA DE CUSTOS","60h"],["CON5207","CONTABILIDADE AMBIENTAL E SOCIAL","60h"],
+   ["CON5209","PRÁTICA DE ORÇAMENTO EMPRESARIAL","60h"],["CON5210","GESTÃO DE ESTOQUE E ARMAZENAGEM","60h"],
+   ["CON5306","PRÁTICA CONTÁBIL DO SETOR PÚBLICO","60h"],["CON5307","ANÁLISE E AVALIAÇÃO DE RELATÓRIOS GOVERNAMENTAIS","60h"],
+   ["CON5308","CONTROLADORIA APLICADA AO SETOR PÚBLICO","60h"],["CON5309","AUDITORIA APLICADA AO SETOR PÚBLICO","60h"],
+   ["CON5408","MERCADO DE CAPITAIS","60h"],["CON5409","DERIVATIVOS","60h"],
+   ["CON5410","GOVERNANÇA CORPORATIVA","60h"],["CON5411","AVALIAÇÃO DE EMPRESAS","60h"],
+   ["CON5412","FINANÇAS COMPORTAMENTAIS","60h"],["CON5413","EDUCAÇÃO FINANCEIRA","60h"],
+   ["CON5414","ANÁLISE DA DECISÃO","60h"],["CON5415","MATEMÁTICA E CÁLCULO APLICADOS À CONTABILIDADE","60h"],
+   ["CON5416","LÓGICA DE PROGRAMAÇÃO APLICADA À GESTÃO","60h"],["CON5417","MÉTODOS ESTATÍSTICOS DE PREVISÃO","60h"],
+   ["CON5418","ANÁLISE DE DADOS PARA TOMADA DE DECISÃO","60h"],["CON5503","AUDITORIA E CONTROLE SOCIAL","60h"],
+   ["CON5504","NORMAS PROFISSIONAIS E PROCESSO ADMINISTRATIVO FISCAL EM CONTABILIDADE","60h"],
+   ["CON5604","CASOS DE CONTROLADORIA","60h"],["CON5606","ATENDIMENTOS CONTÁBEIS II","60h"],
+   ["CON5607","ATENDIMENTOS CONTÁBEIS I","60h"],["LET0568","LÍNGUA BRASILEIRA DE SINAIS - LIBRAS","60h"]
+  ]}
+ ]
+};
+function novaFilter(raw){
+ const box=$("nova-list");if(!box)return;
+ const q=String(raw||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const secs=NOVA_ESTRUTURA_2026.niveis.map(nv=>{
+  const list=q?nv.items.filter(([c,n])=>norm(c).includes(q)||norm(n).includes(q)):nv.items;
+  if(!list.length)return "";
+  const rows=list.map(([c,n,ch])=>`<div class="t" style="padding:7px 0;border-top:1px solid var(--bd);font-size:12.5px"><span><b>${esc(c)}</b> · ${esc(n)}</span><span class="mu" style="white-space:nowrap">${esc(ch)}</span></div>`).join("");
+  return `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><b>${esc(nv.t)}</b><small class="mu">${esc(nv.ch)} · ${list.length} item(ns)</small></div>${rows}</div>`;
+ }).filter(Boolean).join("");
+ box.innerHTML=secs||`<div class="card" style="font-size:12.5px;color:var(--mu)">Nenhuma disciplina encontrada para "${esc(raw)}".</div>`;
 }
 function calFilter(raw){
  const box=$("cal-list"),pills=$("cal-pills"),cal=curUfrnCal(),td=hoje();
@@ -4562,7 +4650,8 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
- {v:110,items:[{ic:"✅",t:"Pré-requisitos corrigidos conforme Estrutura Curricular oficial",d:"Corrigidos os pré-requisitos de CON4408 (Mercado Financeiro e de Capital: CON4107 e CON4406) e CON4605 (Auditoria Governamental: CON4501 e CON4603) seguindo o fluxograma oficial da UFRN."}]},
+ {v:112,items:[{ic:"📚",t:"Nova Estrutura Curricular (2026.1) no Guia UFRN",d:"Adicionada aba de consulta com todos os níveis (1º ao 8º), complementares (CON5901) e 43 optativas da estrutura Código 05, com busca rápida — sem alterar a grade atual do painel."}]},
+ {v:111,items:[{ic:"✅",t:"Pré-requisitos atualizados",d:"Removido o pré-requisito de CON4408 (Mercado Financeiro e de Capital) e mantida a correção de CON4605 (Auditoria Governamental: CON4501 e CON4603)."}]},
  {v:108,items:[{ic:"🎯",t:"Linhas de pré/co-requisitos em modo Foco",d:"Mapa do curso mais limpo: as setas agora ficam por cima dos cards em cores distintas (azul = pré-requisito, verde = destrava, vinho tracejado = co-requisito), com botão 🔗 para fixar no celular e barra de resumo."}]},
  {v:107,items:[{ic:"🔗",t:"Setas de pré/co-requisitos e PDF no Mapa do curso",d:"Linhas SVG sólidas (pré-requisito) e tracejadas (co-requisito) conectando as disciplinas no Mapa, destaque ao passar o mouse, botão para ligar/desligar linhas e exportação em PDF paisagem com tabela de requisitos."}]},
  {v:106,items:[{ic:"📄",t:"Relatório simples em preto e branco",d:"Modelo clássico de tabelas em preto e branco restaurado, mantendo os certificados PDF sem cortes e o botão Imprimir / Salvar PDF funcionando."}]},
