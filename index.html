@@ -989,7 +989,7 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=126,SESSION_TS=Date.now();
+const APP_BUILD=127,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -1234,7 +1234,7 @@ function map(){let h="";
    const mobReq=(dp.pre.length||dp.co.length)?`<div class="mb-req-mob">${dp.pre.length?`<span>Pré: ${dp.pre.join(", ")}</span>`:""}${dp.co.length?`<span class="co">Co: ${dp.co.join(", ")}</span>`:""}</div>`:"";
    h+=`<div class="mb ${k}${locked?" m-lock":""}" data-code="${c.c}"${rt?` title="${esc(rt)}"`:""} onmouseenter="mapHover('${c.c}')" onmouseleave="mapHover('')" onclick="openDiscModal('${c.c}')">${pinBtn}<b style="${hasRel?"padding-right:18px":""}">${locked?'<span class="mb-lk">🔒</span>':""}<span class="mb-n-desk">${esc(dName(c))}</span><span class="mb-n-mob">${esc(mapAbbr(dName(c)))}</span></b><small><span class="mb-n-desk">${c.c} · ${c.h}h</span><span class="mb-n-mob">${c.c}</span></small>${mobReq}</div>`;});
   h+="</div></div>";}
- $("mapv").innerHTML=`<p class="map-scroll-hint">← Deslize para o lado para ver todas as 5 colunas →</p><div class="map-scroll"><div class="map-wrap" id="map-wrap"><svg class="map-svg" id="map-svg" aria-hidden="true"></svg><div class="map-rows">${h}</div></div></div>`;
+ $("mapv").innerHTML=`<div class="map-scroll"><div class="map-wrap" id="map-wrap"><svg class="map-svg" id="map-svg" aria-hidden="true"></svg><div class="map-rows">${h}</div></div></div>`;
  const btn=$("map-lines-btn");if(btn)btn.textContent=mapModeLabel();
  mapUpdateBar();
  requestAnimationFrame(()=>mapDrawLines());
@@ -3499,7 +3499,7 @@ function perfRender(){
      <div class="perf-sec-title">🖼️ Molduras de integralização</div>
      <small class="mu">Uma moldura nova a cada 10% · você está em <b>${pct}%</b></small>
     </div>
-    ${activeFrame()?`<button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="setProfileFrame('')">Sem moldura</button>`:""}
+
    </div>
    <div class="frame-grid">
     <button type="button" class="frame-card${!activeFrame()?" on":""}" onclick="setProfileFrame('')">
@@ -5716,7 +5716,8 @@ function resetAllData(){
  if(conf.trim()!=="APAGAR"){toast("Ação cancelada: digite APAGAR para confirmar.");return;}
  const keepSem=(S._cfg&&S._cfg.sem)||"2026.2";
  S={_cfg:{per:1,extra:0,sem:keepSem},_fal:{},_comp:[],_avDone:{}};
- save(true);
+ save(true,true);
+ try{lsSet("app_theme","classico");applyAppTheme("classico");}catch(_){}
  try{if(typeof syncAllActive==="function")syncAllActive();}catch(_){}
  try{render();}catch(_){}
  toast("Todos os dados foram resetados com sucesso.");
