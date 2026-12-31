@@ -989,7 +989,7 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=127,SESSION_TS=Date.now();
+const APP_BUILD=129,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -4644,10 +4644,11 @@ const REG_ITEMS=[
 function curUfrnCal(){return (ROLES&&ROLES.ufrnCal&&ROLES.ufrnCal.events&&ROLES.ufrnCal.events.length)?ROLES.ufrnCal:UFRN_CAL_DEF;}
 let FMT_DATA=null,UNSUB_FMT=null,FMT_TAB="voto",FMT_EDIT_PH=null,FMT_EDIT_PAY=null;
 function fmtMyEmail(){return user&&user.email?String(user.email).toLowerCase():"";}
-function fmtDef(){return {members:[],photographers:[],votes:{},votingOpen:true,winnerId:"",payments:{},updatedAt:Date.now()};}
+function fmtDef(){return {members:[],admins:[],photographers:[],votes:{},votingOpen:true,winnerId:"",payments:{},updatedAt:Date.now()};}
 function fmtNorm(raw){
  const d=Object.assign(fmtDef(),raw||{});
  d.members=Array.isArray(d.members)?[...new Set(d.members.map(e=>String(e||"").trim().toLowerCase()).filter(Boolean))]:[];
+ d.admins=Array.isArray(d.admins)?[...new Set(d.admins.map(e=>String(e||"").trim().toLowerCase()).filter(Boolean))]:[];
  d.photographers=Array.isArray(d.photographers)?d.photographers:[];
  d.votes=d.votes&&typeof d.votes==="object"?d.votes:{};
  d.payments=d.payments&&typeof d.payments==="object"?d.payments:{};
@@ -4655,17 +4656,31 @@ function fmtNorm(raw){
  d.winnerId=d.winnerId||"";
  return d;
 }
-function fmtCanAccess(){
+function fmtIsAdmin(){
  if(!user)return false;
  if(isAdmin())return true;
+ const em=fmtMyEmail();
+ return !!(em&&FMT_DATA&&Array.isArray(FMT_DATA.admins)&&FMT_DATA.admins.includes(em));
+}
+function fmtCanAccess(){
+ if(!user)return false;
+ if(fmtIsAdmin())return true;
  const em=fmtMyEmail();
  return !!(em&&FMT_DATA&&Array.isArray(FMT_DATA.members)&&FMT_DATA.members.includes(em));
 }
 function fmtBRL(v){const n=Number(v)||0;return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
 function fmtParseNum(s){return Number(String(s||"").replace(/\./g,"").replace(",",".").replace(/[^\d.-]/g,""))||0;}
-async function fmtSaveDoc(patch){
- if(!fb||!user||!isAdmin()){toast("Apenas a administração pode alterar estas informações.");return false;}
+async function fmtSaveDoc(patch,allowMember){
+ if(!fb||!user){toast("Faça login primeiro.");return false;}
+ const isCo=fmtIsAdmin();
+ if(!isCo&&!(allowMember&&fmtCanAccess())){toast("Apenas a administração da Formatura pode alterar estas informações.");return false;}
+ if("admins" in patch&&!isAdmin()){toast("Apenas a administradora geral pode gerenciar co-administradores.");return false;}
  try{
+  if(!isCo&&allowMember){
+   await fb.F.updateDoc(fb.F.doc(fb.db,"formatura","dados"),patch);
+   FMT_DATA=fmtNorm({...fmtNorm(FMT_DATA),...patch});
+   fmtRender();return true;
+  }
   const next=fmtNorm({...fmtNorm(FMT_DATA),...patch,updatedAt:Date.now()});
   await fb.F.setDoc(fb.F.doc(fb.db,"formatura","dados"),next);
   FMT_DATA=next;
@@ -4688,12 +4703,12 @@ async function fmtVote(phId){
  }catch(e){console.error(e);toast("Erro ao votar: "+(e.message||"verifique sua permissão"));}
 }
 function fmtToggleVoteOpen(){
- if(!isAdmin())return;
+ if(!fmtIsAdmin())return;
  const d=fmtNorm(FMT_DATA);
  fmtSaveDoc({votingOpen:!d.votingOpen}).then(ok=>{if(ok)toast(!d.votingOpen?"Votação reaberta!":"Votação encerrada!");});
 }
 function fmtSetWinner(id){
- if(!isAdmin())return;
+ if(!fmtIsAdmin())return;
  const d=fmtNorm(FMT_DATA);
  const next=(d.winnerId===id?"":id);
  fmtSaveDoc({winnerId:next}).then(ok=>{if(ok)toast(next?"Fotógrafo vencedor definido!":"Seleção de vencedor removida.");});
@@ -4712,16 +4727,16 @@ function fmtSavePh(){
  const contato=($("fmt-ph-ct")?$("fmt-ph-ct").value:"").trim();
  const list=[...d.photographers];
  if(FMT_EDIT_PH==="__new__"){
-  list.push({id:"ph"+Date.now(),nome,preco,parcelas,incluso,contato});
+  list.push({id:"ph"+Date.now(),nome,preco,parcelas,incluso,contato,updatedBy:fmtMyEmail()});
  }else{
   const idx=list.findIndex(x=>x.id===FMT_EDIT_PH);
-  if(idx>=0)list[idx]={...list[idx],nome,preco,parcelas,incluso,contato};
+  if(idx>=0)list[idx]={...list[idx],nome,preco,parcelas,incluso,contato,updatedBy:fmtMyEmail()};
  }
  FMT_EDIT_PH=null;
- fmtSaveDoc({photographers:list}).then(ok=>{if(ok)toast("Fotógrafo salvo!");});
+ fmtSaveDoc({photographers:list},true).then(ok=>{if(ok)toast("Fotógrafo salvo!");});
 }
 function fmtDelPh(id){
- if(!isAdmin()||!confirm("Excluir esta opção de fotógrafo?"))return;
+ if(!fmtIsAdmin()||!confirm("Excluir esta opção de fotógrafo?"))return;
  const d=fmtNorm(FMT_DATA);
  const votes={...d.votes};
  Object.keys(votes).forEach(k=>{if(votes[k]===id)delete votes[k];});
@@ -4731,8 +4746,21 @@ function fmtDelPh(id){
   winnerId:d.winnerId===id?"":d.winnerId
  }).then(ok=>{if(ok)toast("Opção excluída.");});
 }
+let FMT_MEM_FLT="";
+function fmtAddMemberDirect(em,nm){
+ if(!fmtIsAdmin())return;
+ em=String(em||"").trim().toLowerCase();
+ nm=String(nm||"").trim();
+ if(!em||!em.includes("@")){toast("E-mail inválido.");return;}
+ const d=fmtNorm(FMT_DATA);
+ if(d.members.includes(em)){toast("Esse usuário já está autorizado.");return;}
+ const members=[...d.members,em];
+ const payments={...d.payments};
+ if(!payments[em])payments[em]={nome:nm||em.split("@")[0],status:"pendente",valorTotal:0,valorPago:0,parcelasPagas:"",obs:"",ts:Date.now()};
+ fmtSaveDoc({members,payments}).then(ok=>{if(ok)toast((nm||em)+" adicionado(a)!");});
+}
 function fmtAddMember(){
- if(!isAdmin())return;
+ if(!fmtIsAdmin())return;
  const em=($("fmt-mem-em")?$("fmt-mem-em").value:"").trim().toLowerCase();
  const nm=($("fmt-mem-nm")?$("fmt-mem-nm").value:"").trim();
  if(!em||!em.includes("@")){toast("Digite um e-mail válido.");return;}
@@ -4743,14 +4771,24 @@ function fmtAddMember(){
  if(!payments[em])payments[em]={nome:nm||em.split("@")[0],status:"pendente",valorTotal:0,valorPago:0,parcelasPagas:"",obs:"",ts:Date.now()};
  fmtSaveDoc({members,payments}).then(ok=>{if(ok){if($("fmt-mem-em"))$("fmt-mem-em").value="";if($("fmt-mem-nm"))$("fmt-mem-nm").value="";toast("Participante adicionado!");}});
 }
+function fmtToggleCoAdmin(em){
+ if(!isAdmin()){toast("Apenas a administradora geral pode gerenciar co-administradores.");return;}
+ em=String(em||"").trim().toLowerCase();
+ if(!em)return;
+ const d=fmtNorm(FMT_DATA);
+ const has=d.admins.includes(em);
+ const admins=has?d.admins.filter(x=>x!==em):[...d.admins,em];
+ const members=d.members.includes(em)?d.members:[...d.members,em];
+ fmtSaveDoc({admins,members}).then(ok=>{if(ok)toast(has?"Co-admin removido.":"Co-admin da Formatura adicionado!");});
+}
 function fmtDelMember(em){
- if(!isAdmin()||!confirm(`Remover ${em} do acesso à Formatura?`))return;
+ if(!fmtIsAdmin()||!confirm(`Remover ${em} do acesso à Formatura?`))return;
  const d=fmtNorm(FMT_DATA);
  const votes={...d.votes};delete votes[em];
- fmtSaveDoc({members:d.members.filter(x=>x!==em),votes}).then(ok=>{if(ok)toast("Acesso removido.");});
+ fmtSaveDoc({members:d.members.filter(x=>x!==em),admins:d.admins.filter(x=>x!==em),votes}).then(ok=>{if(ok)toast("Acesso removido.");});
 }
 function fmtApplyWinnerPrice(){
- if(!isAdmin())return;
+ if(!fmtIsAdmin())return;
  const d=fmtNorm(FMT_DATA);
  const win=d.photographers.find(x=>x.id===d.winnerId);
  if(!win||!win.preco){toast("Defina primeiro um fotógrafo vencedor com preço preenchido.");return;}
@@ -4764,7 +4802,7 @@ function fmtApplyWinnerPrice(){
  fmtSaveDoc({payments}).then(ok=>{if(ok)toast("Valores atualizados para toda a turma!");});
 }
 function fmtSavePay(em){
- if(!isAdmin())return;
+ if(!fmtIsAdmin())return;
  const d=fmtNorm(FMT_DATA);
  const nome=($("fmt-py-nm")?$("fmt-py-nm").value:"").trim()||em.split("@")[0];
  const valorTotal=fmtParseNum($("fmt-py-vt")?$("fmt-py-vt").value:"");
@@ -4782,7 +4820,7 @@ function fmtRender(){
   el.innerHTML=`<div class="card"><b>Acesso restrito</b><p class="mu" style="margin:6px 0 0">Somente os participantes autorizados pela administração podem ver os dados da Formatura.</p></div>`;
   return;
  }
- const d=fmtNorm(FMT_DATA),adm=isAdmin(),myEm=fmtMyEmail(),myVote=d.votes[myEm]||"";
+ const d=fmtNorm(FMT_DATA),adm=fmtIsAdmin(),supAdm=isAdmin(),myEm=fmtMyEmail(),myVote=d.votes[myEm]||"";
  const totalVotes=Object.keys(d.votes).length;
  const winner=d.photographers.find(x=>x.id===d.winnerId)||null;
  const tabs=`<div class="sug-tabs" style="max-width:520px;flex-wrap:wrap;margin-bottom:12px">
@@ -4793,9 +4831,9 @@ function fmtRender(){
  const hdr=`<div class="card-hd" style="margin-bottom:10px"><div><h2 style="margin:0">Formatura · Fotos (Grupo privado)</h2><small class="mu">${d.members.length} participante(s) com acesso · ${d.votingOpen?"Votação aberta":"Votação encerrada"}</small></div>${winner?`<span class="chip" style="border-color:#15803d;color:#15803d">🏆 ${esc(winner.nome)}</span>`:""}</div>`;
  let body="";
  if(FMT_TAB==="voto"){
-  const admCtrl=adm?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"><button type="button" onclick="fmtOpenPhForm('__new__')">+ Adicionar fotógrafo</button><button type="button" class="o" onclick="fmtToggleVoteOpen()">${d.votingOpen?"Encerrar votação":"Reabrir votação"}</button></div>`:"";
+  const admCtrl=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px"><button type="button" onclick="fmtOpenPhForm('__new__')">+ Adicionar fotógrafo</button>${adm?`<button type="button" class="o" onclick="fmtToggleVoteOpen()">${d.votingOpen?"Encerrar votação":"Reabrir votação"}</button>`:`<span style="font-size:12.5px;color:var(--mu)">${d.votingOpen?"Votação aberta — você pode votar, editar ou adicionar fotógrafos.":"Votação encerrada (você ainda pode complementar informações)."}</span>`}</div>`;
   let phForm="";
-  if(adm&&FMT_EDIT_PH){
+  if(FMT_EDIT_PH){
    const cur=FMT_EDIT_PH==="__new__"?{nome:"",preco:"",parcelas:"",incluso:"",contato:""}:(d.photographers.find(x=>x.id===FMT_EDIT_PH)||{});
    phForm=`<div class="card" style="margin-bottom:12px"><b>${FMT_EDIT_PH==="__new__"?"➕ Novo fotógrafo / pacote":"✏️ Editar fotógrafo"}</b>
     <div class="fmt-form">
@@ -4817,7 +4855,7 @@ function fmtRender(){
    return `<div class="fmt-card${isWin?" win":""}${isMine?" mine":""}">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
      <div><b style="font-size:15px">${esc(ph.nome)}</b>${isWin?` <span class="fmt-st pago">🏆 Escolhido</span>`:""}</div>
-     ${adm?`<span style="display:flex;gap:4px"><button type="button" class="o" style="padding:2px 6px;font-size:11px" onclick="fmtOpenPhForm('${ph.id}')" title="Editar">✏️</button><button type="button" class="o" style="padding:2px 6px;font-size:11px" onclick="fmtDelPh('${ph.id}')" title="Excluir">×</button></span>`:""}
+     <span style="display:flex;gap:4px"><button type="button" class="o" style="padding:2px 6px;font-size:11px" onclick="fmtOpenPhForm('${ph.id}')" title="Editar ou acrescentar detalhes">✏️</button>${adm?`<button type="button" class="o" style="padding:2px 6px;font-size:11px" onclick="fmtDelPh('${ph.id}')" title="Excluir">×</button>`:""}</span>
     </div>
     <div class="fmt-price">${fmtBRL(ph.preco)} ${ph.parcelas?`<small class="mu" style="font-size:12px;font-weight:500">· ${esc(ph.parcelas)}</small>`:""}</div>
     ${ph.incluso?`<p style="margin:0;font-size:12.5px;line-height:1.4">${esc(ph.incluso)}</p>`:""}
@@ -4832,7 +4870,7 @@ function fmtRender(){
      </div>
     </div>
    </div>`;
-  }).join("")+`</div>`:`<div class="card" style="font-size:13px;color:var(--mu)">Nenhum fotógrafo cadastrado ainda.${adm?" Clique em <b>+ Adicionar fotógrafo</b> para começar a votação.":""}</div>`;
+  }).join("")+`</div>`:`<div class="card" style="font-size:13px;color:var(--mu)">Nenhum fotógrafo cadastrado ainda. Clique em <b>+ Adicionar fotógrafo</b> para começar.</div>`;
   body=admCtrl+phForm+phCards;
  }else if(FMT_TAB==="pag"){
   const listEm=[...new Set([...d.members,...Object.keys(d.payments)])];
@@ -4881,8 +4919,25 @@ function fmtRender(){
   }).join(""):`<div class="card" style="font-size:13px;color:var(--mu)">Nenhum participante cadastrado ainda. Adicione e-mails na aba <b>Participantes</b>.</div>`;
   body=kpis+admPayBar+rows;
  }else if(FMT_TAB==="mem"&&adm){
-  const addBox=`<div class="card" style="margin-bottom:12px">
-   <b>➕ Autorizar usuário</b>
+  const knownUsers=(typeof ADMIN_LIST!=="undefined"&&Array.isArray(ADMIN_LIST)?ADMIN_LIST:[])
+   .filter(u=>u&&u.email&&String(u.email).toLowerCase()!==ADMIN_EMAIL)
+   .map(u=>({email:String(u.email).trim().toLowerCase(),nome:String(u.nome||u.name||u.email.split("@")[0]).trim()}))
+   .filter((u,i,a)=>a.findIndex(x=>x.email===u.email)===i)
+   .sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+  const flt=String(FMT_MEM_FLT||"").trim().toLowerCase();
+  const shownUsers=flt?knownUsers.filter(u=>u.nome.toLowerCase().includes(flt)||u.email.includes(flt)):knownUsers;
+  const pickBox=`<div class="card" style="margin-bottom:12px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+    <b>👥 Usuários já logados no site (${knownUsers.length})</b>
+    <input value="${esc(FMT_MEM_FLT)}" placeholder="Buscar nome ou e-mail..." oninput="FMT_MEM_FLT=this.value;fmtRender();const i=$('fmt-mem-flt-in');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}" id="fmt-mem-flt-in" style="max-width:220px;padding:5px 9px;font-size:12.5px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)">
+   </div>
+   <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:0">${shownUsers.length?shownUsers.map(u=>{
+    const already=d.members.includes(u.email);
+    return `<div class="t" style="padding:7px 0;border-top:1px solid var(--bd-soft);gap:8px"><span style="min-width:0"><b>${esc(u.nome)}</b><br><small class="mu">${esc(u.email)}</small></span>${already?`<span class="b ok" style="flex:none">✓ Autorizado</span>`:`<button type="button" style="padding:4px 10px;font-size:12px;flex:none" onclick="fmtAddMemberDirect('${esc(u.email).replace(/'/g,"\\'")}','${esc(u.nome).replace(/'/g,"\\'")}')">+ Adicionar</button>`}</div>`;
+   }).join(""):`<small class="mu">${knownUsers.length?"Nenhum usuário encontrado para essa busca.":"Nenhum outro usuário logado ainda."}</small>`}</div>
+  </div>`;
+  const addBox=pickBox+`<div class="card" style="margin-bottom:12px">
+   <b>➕ Ou autorizar manualmente por e-mail</b>
    <p class="mu" style="margin:4px 0 8px;font-size:12px">Somente você e os e-mails listados abaixo conseguem ver e acessar a aba Formatura.</p>
    <div class="fmt-form">
     <input id="fmt-mem-em" type="email" placeholder="E-mail da conta Google (ex.: nome@gmail.com)">
@@ -4892,7 +4947,7 @@ function fmtRender(){
   </div>`;
   const memList=d.members.length?d.members.map(em=>{
    const nm=(d.payments[em]&&d.payments[em].nome)||em.split("@")[0];
-   return `<div class="t" style="padding:8px 0;border-top:1px solid var(--bd)"><span><b>${esc(nm)}</b><br><small class="mu">${esc(em)}</small></span><button type="button" class="o" style="padding:3px 9px;font-size:12px;color:var(--no);border-color:var(--no)" onclick="fmtDelMember('${em}')">Remover</button></div>`;
+   const isCo=d.admins.includes(em);return `<div class="t" style="padding:8px 0;border-top:1px solid var(--bd);gap:8px;flex-wrap:wrap"><span><b>${esc(nm)}</b>${isCo?' <span class="b pri" style="font-size:10.5px;padding:1px 7px">👑 Co-admin</span>':""}<br><small class="mu">${esc(em)}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap">${supAdm?`<button type="button" class="o" style="padding:3px 9px;font-size:12px" onclick="fmtToggleCoAdmin('${em}')">${isCo?"Tirar admin":"Tornar admin"}</button>`:""}<button type="button" class="o" style="padding:3px 9px;font-size:12px;color:var(--no);border-color:var(--no)" onclick="fmtDelMember('${em}')">Remover</button></span></div>`;
   }).join(""):`<small class="mu">Nenhum participante autorizado ainda.</small>`;
   body=addBox+`<div class="card"><b>Participantes autorizados (${d.members.length})</b><div style="margin-top:6px">${memList}</div></div>`;
  }
@@ -5485,6 +5540,8 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:129,items:[{ic:"👑",t:"Co-administrador exclusivo de Fotos Formatura",d:"A administradora geral agora pode promover participantes para administrar somente a aba Fotos Formatura (votação, fotógrafos, vencedor, pagamentos e participantes)."}]},
+ {v:128,items:[{ic:"📸",t:"Colaboração de fotógrafos em Fotos Formatura",d:"Participantes autorizados agora podem adicionar novos fotógrafos e editar ou complementar informações dos pacotes (exclusão, vencedor e pagamentos continuam restritos à administração)."}]},
  {v:125,items:[{ic:"🖼️",t:"Molduras ilustradas oficiais de Ciências Contábeis",d:"As 10 molduras de integralização agora usam a arte metálica e esmaltada completa (da Partida Dobrada até Contador) embutida no app."}]},
  {v:123,items:[{ic:"🪪",t:"Novo visual de Meu perfil e molduras contábeis ilustradas",d:"Cartão de perfil com cor personalizável e marca d'água de balança, atalhos rápidos, Editar perfil em 3 abas (Aparência, Progresso e Meus dados) e as 10 molduras de integralização redesenhadas."}]},
  {v:120,items:[{ic:"🛡️",t:"Proteção automática contra perda de dados na sincronização",d:"O app agora nunca sobrescreve a nuvem com dados vazios, bloqueia substituições acidentais em tempo real e mantém um backup local automático para recuperação em Meu perfil."}]},
