@@ -664,6 +664,66 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 .cc-tgl input{width:16px;height:16px;accent-color:var(--pri);cursor:pointer}
 .pln-grp.has-cc{border-left:4px solid var(--cc-bd,var(--bd))}
 
+
+/* v123: Novo Meu perfil + Editar perfil (identidade contábil) */
+.pf-hero-card{position:relative;overflow:hidden;border:2px solid var(--bd);border-radius:22px;padding:24px 20px 18px;box-shadow:4px 4px 0px var(--pf-sh,var(--bd));background:var(--pf-bg,var(--card));margin-bottom:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.pf-hero-card.compact{flex-direction:row;text-align:left;padding:16px 18px;gap:16px;align-items:center}
+.pf-wm{position:absolute;right:-14px;bottom:-18px;width:155px;height:155px;opacity:.11;pointer-events:none;z-index:0}
+.pf-hero-card>*:not(.pf-wm){position:relative;z-index:1}
+.pf-name{margin:4px 0 0;font-family:"Fraunces",Georgia,serif;font-size:26px;line-height:1.12;color:var(--tx);font-weight:700}
+.pf-hero-card.compact .pf-name{font-size:21px;margin:0}
+.pf-sub{font-size:13px;color:var(--mu);font-weight:500}
+.pf-lvl-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:99px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:700;margin-top:4px}
+.pf-edit-link{background:transparent;border:0;box-shadow:none;padding:4px 6px;color:var(--tx);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:2px}
+.pf-edit-link:hover{opacity:.75;transform:none;box-shadow:none}
+.pf-stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:14px;border-top:1px solid rgba(30,58,95,.16)}
+.pf-stat b{display:block;font-size:21px;font-weight:800;color:var(--tx);line-height:1.1}
+.pf-stat small{font-size:11.5px;color:var(--mu);font-weight:600}
+.pf-avt-btn{position:relative;display:inline-flex;cursor:pointer}
+.pf-cam{position:absolute;right:-2px;bottom:0;z-index:4;width:28px;height:28px;border-radius:50%;background:var(--card);border:1.5px solid var(--bd);display:grid;place-items:center;font-size:13px;box-shadow:1.5px 1.5px 0 var(--bd)}
+.pf-scuts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.pf-scut{background:transparent;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--tx);font:inherit}
+.pf-scut:hover{transform:translateY(-1px);box-shadow:none}
+.pf-scut-ic{width:54px;height:54px;border-radius:16px;border:1.5px solid var(--bd);background:var(--pf-bg,var(--pastel-b));box-shadow:2.5px 2.5px 0 var(--pf-sh,var(--bd));display:grid;place-items:center;font-size:22px;color:var(--tx)}
+.pf-scut b{font-size:11.5px;font-weight:700;line-height:1.2}
+.pf-tabs{display:flex;border-bottom:1.5px solid var(--bd-soft);margin:4px 0 14px;gap:4px}
+.pf-tab{flex:1;background:transparent;border:0;border-bottom:2.5px solid transparent;border-radius:0;box-shadow:none;padding:10px 8px;font-size:13.5px;font-weight:600;color:var(--mu);cursor:pointer;margin-bottom:-1.5px}
+.pf-tab:hover{color:var(--tx);transform:none;box-shadow:none;background:transparent}
+.pf-tab.on{color:var(--tx);border-bottom-color:var(--pri);font-weight:800}
+.pf-swatches{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pf-sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;box-shadow:none;padding:0;cursor:pointer;color:var(--tx);font:inherit}
+.pf-sw:hover{transform:none;box-shadow:none}
+.pf-sw-dot{width:44px;height:44px;border-radius:50%;border:2px solid rgba(30,58,95,.25);display:grid;place-items:center;font-size:16px;font-weight:800;position:relative;color:#17253B}
+.pf-sw.on .pf-sw-dot{border:3px solid #C89B2D;box-shadow:0 0 0 2px var(--card) inset}
+.pf-sw.locked .pf-sw-dot{opacity:.72}
+.pf-sw-lock{position:absolute;right:-3px;bottom:-2px;font-size:12px;background:var(--card);border-radius:50%;width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--bd-soft)}
+.pf-sw b{font-size:11px;font-weight:600;color:var(--tx)}
+.pf-sw small{font-size:9.5px;color:var(--mu);margin-top:-3px}
+.pf-lvl-list{display:flex;flex-direction:column;gap:0}
+.pf-lvl-row{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid var(--bd-soft)}
+.pf-lvl-row:last-child{border-bottom:0}
+.pf-lvl-row.cur{background:var(--pastel-b);border-radius:12px;padding:11px 10px;margin:2px -4px}
+.pf-lvl-meta{flex:1;min-width:0}
+.pf-lvl-meta b{display:block;font-size:14px;color:var(--tx)}
+.pf-lvl-meta small{font-size:12px;color:var(--mu)}
+.pf-lvl-st{text-align:right;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pf-lvl-st.ok{color:var(--ok)}
+.pf-lvl-st.cur{color:var(--pri)}
+.pf-lvl-st.lk{color:var(--mu)}
+/* Modo escuro harmonizado para o cartão de perfil */
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .pf-hero-card{border-color:var(--bd)}
+ :root:not([data-theme="light"]) .pf-stats{border-top-color:rgba(255,255,255,.14)}
+}
+:root[data-theme="dark"] .pf-stats{border-top-color:rgba(255,255,255,.14)}
+@media(max-width:520px){
+ .frame-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pf-name{font-size:23px}
+ .pf-stat b{font-size:18px}
+ .pf-scuts{gap:6px}
+ .pf-scut-ic{width:48px;height:48px;font-size:20px;border-radius:14px}
+}
+
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
  <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
@@ -904,7 +964,7 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=122,SESSION_TS=Date.now();
+const APP_BUILD=123,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -3180,27 +3240,30 @@ const DISC_PALETTE=[
  {id:"ardosia",bg:"#E6EAF0",bd:"#5B6C82",tx:"#253345"}
 ];
 function frameSVG(id){
- switch(String(id||"")){
+ const k=String(id||"");
+ if(!k)return "";
+ const u="frg"+k;
+ switch(k){
   case "10":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#C7B99D" stroke-width="2" stroke-dasharray="5 3.5"/><circle cx="50" cy="50" r="39.5" fill="none" stroke="#DDD2BA" stroke-width="1"/><path d="M50 11 C53 4,60 4,58 10 C55 13,51 12,50 11Z" fill="#7D9A72"/><path d="M50 11 C47 6,43 6,44 10 C46 12,49 12,50 11Z" fill="#9BB58F"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F1E6CE"/><stop offset="50%" stop-color="#C9B28B"/><stop offset="100%" stop-color="#8E7550"/></linearGradient></defs><circle cx="50" cy="50" r="44.5" fill="none" stroke="url(#${u}a)" stroke-width="5.5"/><circle cx="50" cy="50" r="47" fill="none" stroke="#856D49" stroke-width="1"/><circle cx="50" cy="50" r="41.2" fill="none" stroke="#7E6744" stroke-width="1.1"/><circle cx="50" cy="50" r="44.5" fill="none" stroke="#6E5838" stroke-width="1" stroke-dasharray="1.5 5"/><path d="M50 3 C54 6,53 11,50 13 C47 11,46 6,50 3Z" fill="#EFE4CC" stroke="#7E6744" stroke-width=".9"/><line x1="50" y1="5" x2="50" y2="12" stroke="#7E6744" stroke-width=".9"/><path d="M34 91 L50 87 L66 91" fill="none" stroke="#8E7550" stroke-width="1.4" stroke-linecap="round"/></svg>`;
   case "20":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#1E3A5F" stroke-width="2.2"/><circle cx="50" cy="50" r="39.5" fill="none" stroke="#4D6C94" stroke-width="1.2"/><line x1="50" y1="6" x2="50" y2="10.5" stroke="#1E3A5F" stroke-width="2"/><line x1="50" y1="89.5" x2="50" y2="94" stroke="#1E3A5F" stroke-width="2"/><line x1="6" y1="50" x2="10.5" y2="50" stroke="#1E3A5F" stroke-width="2"/><line x1="89.5" y1="50" x2="94" y2="50" stroke="#1E3A5F" stroke-width="2"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5B7898"/><stop offset="50%" stop-color="#274668"/><stop offset="100%" stop-color="#142942"/></linearGradient></defs><circle cx="50" cy="50" r="44.5" fill="none" stroke="url(#${u}a)" stroke-width="6.5"/><circle cx="50" cy="50" r="47.8" fill="none" stroke="#BAC7D5" stroke-width="1.2"/><circle cx="50" cy="50" r="41" fill="none" stroke="#CBD6E2" stroke-width="1.1"/><circle cx="50" cy="5.5" r="1.8" fill="#E3EBF3"/><circle cx="50" cy="94.5" r="1.8" fill="#E3EBF3"/><circle cx="5.5" cy="50" r="1.8" fill="#E3EBF3"/><circle cx="94.5" cy="50" r="1.8" fill="#E3EBF3"/><circle cx="18.5" cy="18.5" r="1.6" fill="#CBD6E2"/><circle cx="81.5" cy="18.5" r="1.6" fill="#CBD6E2"/><circle cx="18.5" cy="81.5" r="1.6" fill="#CBD6E2"/><circle cx="81.5" cy="81.5" r="1.6" fill="#CBD6E2"/></svg>`;
   case "30":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke="#6E9472" stroke-width="1.3"/><path d="M16 74 C9 62,8 42,16 28 C21 19,30 13,40 10" fill="none" stroke="#5A7F5E" stroke-width="1.6" stroke-linecap="round"/><path d="M84 74 C91 62,92 42,84 28 C79 19,70 13,60 10" fill="none" stroke="#5A7F5E" stroke-width="1.6" stroke-linecap="round"/><path d="M13 62 Q7 58 10 53 Q15 55 13 62ZM11 46 Q5 42 9 37 Q14 40 11 46ZM16 30 Q12 24 17 21 Q21 26 16 30ZM28 17 Q26 11 32 10 Q34 15 28 17Z" fill="#7CA37F"/><path d="M87 62 Q93 58 90 53 Q85 55 87 62ZM89 46 Q95 42 91 37 Q86 40 89 46ZM84 30 Q88 24 83 21 Q79 26 84 30ZM72 17 Q74 11 68 10 Q66 15 72 17Z" fill="#7CA37F"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#96BF9A"/><stop offset="55%" stop-color="#56825C"/><stop offset="100%" stop-color="#35573A"/></linearGradient><radialGradient id="${u}g"><stop offset="0%" stop-color="#DE5D6E"/><stop offset="100%" stop-color="#8C1E2E"/></radialGradient></defs><circle cx="50" cy="50" r="43.5" fill="none" stroke="url(#${u}a)" stroke-width="4.5"/><circle cx="50" cy="50" r="46" fill="none" stroke="#3B5E40" stroke-width="1"/><path d="M13 68 Q6 62 9 56 Q16 59 13 68ZM10 50 Q3 45 7 39 Q15 43 10 50ZM14 32 Q9 25 15 20 Q21 26 14 32ZM27 17 Q24 9 32 9 Q34 15 27 17Z" fill="#77A37B" stroke="#3B5E40" stroke-width=".6"/><path d="M87 68 Q94 62 91 56 Q84 59 87 68ZM90 50 Q97 45 93 39 Q85 43 90 50ZM86 32 Q91 25 85 20 Q79 26 86 32ZM73 17 Q76 9 68 9 Q66 15 73 17Z" fill="#77A37B" stroke="#3B5E40" stroke-width=".6"/><circle cx="50" cy="91.5" r="6.2" fill="url(#${u}g)" stroke="#631320" stroke-width="1.1"/><circle cx="50" cy="91.5" r="3.6" fill="none" stroke="#F0A5AF" stroke-width=".8"/></svg>`;
   case "40":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#246B78" stroke-width="2"/><circle cx="50" cy="50" r="39" fill="none" stroke="#246B78" stroke-width="1.2" stroke-dasharray="2.5 3.5"/><circle cx="50" cy="8.5" r="2.1" fill="#2A7B8C"/><circle cx="50" cy="91.5" r="2.1" fill="#2A7B8C"/><circle cx="8.5" cy="50" r="2.1" fill="#2A7B8C"/><circle cx="91.5" cy="50" r="2.1" fill="#2A7B8C"/><circle cx="20.6" cy="20.6" r="1.7" fill="#4E9AA8"/><circle cx="79.4" cy="20.6" r="1.7" fill="#4E9AA8"/><circle cx="20.6" cy="79.4" r="1.7" fill="#4E9AA8"/><circle cx="79.4" cy="79.4" r="1.7" fill="#4E9AA8"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5EB2C2"/><stop offset="50%" stop-color="#226F7E"/><stop offset="100%" stop-color="#144954"/></linearGradient><linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F1D58A"/><stop offset="100%" stop-color="#9A7228"/></linearGradient></defs><circle cx="50" cy="50" r="44" fill="none" stroke="url(#${u}a)" stroke-width="6"/><circle cx="50" cy="50" r="47.2" fill="none" stroke="url(#${u}b)" stroke-width="1.4"/><circle cx="50" cy="50" r="40.8" fill="none" stroke="url(#${u}b)" stroke-width="1.2"/><polygon points="50,-1 53.5,8.5 46.5,8.5" fill="url(#${u}b)" stroke="#75551B" stroke-width=".6"/><polygon points="50,101 53.5,91.5 46.5,91.5" fill="url(#${u}b)" stroke="#75551B" stroke-width=".6"/><polygon points="-1,50 8.5,46.5 8.5,53.5" fill="url(#${u}b)" stroke="#75551B" stroke-width=".6"/><polygon points="101,50 91.5,46.5 91.5,53.5" fill="url(#${u}b)" stroke="#75551B" stroke-width=".6"/><circle cx="20" cy="20" r="1.7" fill="#F1D58A"/><circle cx="80" cy="20" r="1.7" fill="#F1D58A"/><circle cx="20" cy="80" r="1.7" fill="#F1D58A"/><circle cx="80" cy="80" r="1.7" fill="#F1D58A"/></svg>`;
   case "50":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#7A2B45" stroke-width="6"/><circle cx="50" cy="50" r="45" fill="none" stroke="#591C30" stroke-width="1"/><circle cx="50" cy="50" r="39" fill="none" stroke="#A84A6A" stroke-width="1"/><path d="M36 86 L47 92 L43 97 L34 92 Z" fill="#8C3350" stroke="#591C30" stroke-width=".9"/><path d="M64 86 L53 92 L57 97 L66 92 Z" fill="#8C3350" stroke="#591C30" stroke-width=".9"/><circle cx="50" cy="91" r="4" fill="#A84A6A" stroke="#591C30" stroke-width="1"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B04868"/><stop offset="50%" stop-color="#761E38"/><stop offset="100%" stop-color="#4A0F22"/></linearGradient><linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6DC92"/><stop offset="100%" stop-color="#9A7124"/></linearGradient></defs><path d="M5 43 L11 50 L5 57 L13 57 L13 43 Z" fill="#63172E" stroke="#3D0B1B" stroke-width=".8"/><path d="M95 43 L89 50 L95 57 L87 57 L87 43 Z" fill="#63172E" stroke="#3D0B1B" stroke-width=".8"/><circle cx="50" cy="50" r="44.5" fill="none" stroke="url(#${u}a)" stroke-width="7"/><circle cx="50" cy="50" r="48" fill="none" stroke="url(#${u}b)" stroke-width="1.3"/><circle cx="50" cy="50" r="40.8" fill="none" stroke="url(#${u}b)" stroke-width="1.2"/><circle cx="50" cy="8.5" r="6.8" fill="#591529" stroke="url(#${u}b)" stroke-width="1.4"/><path d="M46 9 L54 9 M50 5.5 L50 12 M46 9 L44.5 11.5 L47.5 11.5 Z M54 9 L52.5 11.5 L55.5 11.5 Z" fill="none" stroke="#F6DC92" stroke-width=".95" stroke-linecap="round"/></svg>`;
   case "60":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#366088" stroke-width="1.8"/><circle cx="50" cy="50" r="39" fill="none" stroke="#366088" stroke-width="1.4"/><circle cx="50" cy="50" r="42" fill="none" stroke="#5D87AD" stroke-width="4" stroke-dasharray="3 4.35"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#769CC4"/><stop offset="50%" stop-color="#284F7A"/><stop offset="100%" stop-color="#173152"/></linearGradient><radialGradient id="${u}g"><stop offset="0%" stop-color="#A8D8FF"/><stop offset="55%" stop-color="#2B72C4"/><stop offset="100%" stop-color="#123A70"/></radialGradient></defs><circle cx="50" cy="50" r="44" fill="none" stroke="url(#${u}a)" stroke-width="6.5"/><circle cx="50" cy="50" r="47.4" fill="none" stroke="#D5E3F0" stroke-width="1.3"/><circle cx="50" cy="50" r="40.6" fill="none" stroke="#D5E3F0" stroke-width="1.2"/><polygon points="50,0 55,6 50,12 45,6" fill="url(#${u}g)" stroke="#DCEBFF" stroke-width=".8"/><polygon points="50,88 55,94 50,100 45,94" fill="url(#${u}g)" stroke="#DCEBFF" stroke-width=".8"/><polygon points="0,50 6,45 12,50 6,55" fill="url(#${u}g)" stroke="#DCEBFF" stroke-width=".8"/><polygon points="88,50 94,45 100,50 94,55" fill="url(#${u}g)" stroke="#DCEBFF" stroke-width=".8"/></svg>`;
   case "70":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43.5" fill="none" stroke="#A0783E" stroke-width="2"/><circle cx="50" cy="50" r="39.5" fill="none" stroke="#C69D5E" stroke-width="1.3"/><path d="M22 79 Q31 90 45 92 M78 79 Q69 90 55 92" fill="none" stroke="#9A7238" stroke-width="2" stroke-linecap="round"/><path d="M18 73 Q12 69 14 63 Q20 65 18 73ZM24 81 Q18 81 17 75 Q23 74 24 81ZM32 87 Q27 90 24 84 Q30 82 32 87Z" fill="#B68B4C"/><path d="M82 73 Q88 69 86 63 Q80 65 82 73ZM76 81 Q82 81 83 75 Q77 74 76 81ZM68 87 Q73 90 76 84 Q70 82 68 87Z" fill="#B68B4C"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E3BF86"/><stop offset="50%" stop-color="#9A6F38"/><stop offset="100%" stop-color="#5B3D1A"/></linearGradient></defs><circle cx="50" cy="50" r="44" fill="none" stroke="url(#${u}a)" stroke-width="6.2"/><circle cx="50" cy="50" r="47.2" fill="none" stroke="#4D3215" stroke-width="1"/><circle cx="50" cy="50" r="40.8" fill="none" stroke="#F0D4A2" stroke-width="1.1"/><path d="M18 76 Q10 70 13 63 Q20 67 18 76ZM25 84 Q18 87 17 80 Q24 78 25 84ZM34 90 Q28 94 26 87 Q32 84 34 90Z" fill="#C29354" stroke="#5B3D1A" stroke-width=".6"/><path d="M82 76 Q90 70 87 63 Q80 67 82 76ZM75 84 Q82 87 83 80 Q76 78 75 84ZM66 90 Q72 94 74 87 Q68 84 66 90Z" fill="#C29354" stroke="#5B3D1A" stroke-width=".6"/><path d="M50 0 L54 9 L50 13 L46 9 Z" fill="#F2D7A4" stroke="#5B3D1A" stroke-width=".9"/><circle cx="50" cy="7.5" r="1.2" fill="#5B3D1A"/></svg>`;
   case "80":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="13" y="13" width="74" height="74" rx="4" fill="none" stroke="#C48A82" stroke-width="2"/><rect x="13" y="13" width="74" height="74" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#D7A199" stroke-width="1.6"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#B77870" stroke-width="2.2"/><circle cx="50" cy="50" r="38" fill="none" stroke="#E0B6B0" stroke-width="1"/><polygon points="50,3 53,9 50,14 47,9" fill="#C48A82"/><polygon points="50,86 53,91 50,97 47,91" fill="#C48A82"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F2D0C8"/><stop offset="50%" stop-color="#C88B81"/><stop offset="100%" stop-color="#8A564E"/></linearGradient></defs><rect x="11" y="11" width="78" height="78" rx="6" fill="none" stroke="url(#${u}a)" stroke-width="5"/><rect x="14.5" y="14.5" width="71" height="71" rx="4" fill="none" stroke="#F8E4DE" stroke-width="1"/><circle cx="50" cy="50" r="41.8" fill="none" stroke="url(#${u}a)" stroke-width="3.6"/><circle cx="14" cy="14" r="3" fill="#FAF0ED" stroke="#8A564E" stroke-width="1"/><circle cx="86" cy="14" r="3" fill="#FAF0ED" stroke="#8A564E" stroke-width="1"/><circle cx="14" cy="86" r="3" fill="#FAF0ED" stroke="#8A564E" stroke-width="1"/><circle cx="86" cy="86" r="3" fill="#FAF0ED" stroke="#8A564E" stroke-width="1"/></svg>`;
   case "90":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#D4A63B" stroke-width="2.6"/><circle cx="50" cy="50" r="38.5" fill="none" stroke="#E9C766" stroke-width="1"/><circle cx="50" cy="50" r="45.5" fill="none" stroke="#C49228" stroke-width="1.2" stroke-dasharray="2 3.8"/><path d="M50 2 L51.8 6.5 L56.5 8 L51.8 9.5 L50 14 L48.2 9.5 L43.5 8 L48.2 6.5 Z" fill="#D4A63B"/><path d="M50 86 L51.8 90.5 L56.5 92 L51.8 93.5 L50 98 L48.2 93.5 L43.5 92 L48.2 90.5 Z" fill="#D4A63B"/><path d="M2 50 L6.5 48.2 L8 43.5 L9.5 48.2 L14 50 L9.5 51.8 L8 56.5 L6.5 51.8 Z" fill="#D4A63B"/><path d="M86 50 L90.5 48.2 L92 43.5 L93.5 48.2 L98 50 L93.5 51.8 L92 56.5 L90.5 51.8 Z" fill="#D4A63B"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF0A8"/><stop offset="45%" stop-color="#D9A836"/><stop offset="100%" stop-color="#8C6214"/></linearGradient></defs><circle cx="50" cy="50" r="43.5" fill="none" stroke="url(#${u}a)" stroke-width="6"/><circle cx="50" cy="50" r="47.2" fill="none" stroke="#8C6214" stroke-width="1.2" stroke-dasharray="2.5 3.2"/><path d="M50 1 L52.5 6.5 L58 8 L52.5 9.5 L50 15 L47.5 9.5 L42 8 L47.5 6.5 Z" fill="url(#${u}a)" stroke="#75500D" stroke-width=".6"/><circle cx="14" cy="30" r="3.2" fill="#D13B52" stroke="#F8E299" stroke-width="1"/><circle cx="86" cy="30" r="3.2" fill="#2E9E6E" stroke="#F8E299" stroke-width="1"/><path d="M24 85 Q50 96 76 85 L72 93 Q50 102 28 93 Z" fill="url(#${u}a)" stroke="#75500D" stroke-width="1"/></svg>`;
   case "100":
-   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 83 C10 70,9 43,21 26" fill="none" stroke="#C2962E" stroke-width="2.2" stroke-linecap="round"/><path d="M78 83 C90 70,91 43,79 26" fill="none" stroke="#C2962E" stroke-width="2.2" stroke-linecap="round"/><path d="M16 74 Q8 69 11 61 Q18 65 16 74ZM12 58 Q4 53 8 46 Q15 50 12 58ZM14 42 Q8 36 13 30 Q18 35 14 42ZM25 84 Q18 88 18 80 Q24 78 25 84ZM35 90 Q30 96 27 89 Q33 85 35 90Z" fill="#D4A838"/><path d="M84 74 Q92 69 89 61 Q82 65 84 74ZM88 58 Q96 53 92 46 Q85 50 88 58ZM86 42 Q92 36 87 30 Q82 35 86 42ZM75 84 Q82 88 82 80 Q76 78 75 84ZM65 90 Q70 96 73 89 Q67 85 65 90Z" fill="#D4A838"/><polygon points="50,-3 66,4 50,11 34,4" fill="#1E3A5F" stroke="#0F223A" stroke-width=".8"/><path d="M40 7.5 L40 13 Q50 17 60 13 L60 7.5" fill="#1E3A5F"/><line x1="66" y1="4" x2="66" y2="14" stroke="#D4A838" stroke-width="1.6"/><circle cx="66" cy="14.5" r="1.8" fill="#D4A838"/></svg>`;
+   return `<svg class="avt-frame-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF0AC"/><stop offset="50%" stop-color="#D4A22E"/><stop offset="100%" stop-color="#8A6012"/></linearGradient><radialGradient id="${u}g"><stop offset="0%" stop-color="#4FD19B"/><stop offset="100%" stop-color="#145A3D"/></radialGradient></defs><path d="M20 84 C7 70,6 42,19 24" fill="none" stroke="url(#${u}a)" stroke-width="2.6" stroke-linecap="round"/><path d="M80 84 C93 70,94 42,81 24" fill="none" stroke="url(#${u}a)" stroke-width="2.6" stroke-linecap="round"/><path d="M15 74 Q6 68 9 60 Q18 64 15 74ZM10 56 Q2 50 7 43 Q15 47 10 56ZM13 38 Q7 32 13 26 Q19 31 13 38ZM25 85 Q17 90 17 81 Q24 79 25 85ZM35 91 Q29 97 26 90 Q33 86 35 91Z" fill="url(#${u}a)" stroke="#75500D" stroke-width=".6"/><path d="M85 74 Q94 68 91 60 Q82 64 85 74ZM90 56 Q98 50 93 43 Q85 47 90 56ZM87 38 Q93 32 87 26 Q81 31 87 38ZM75 85 Q83 90 83 81 Q76 79 75 85ZM65 91 Q71 97 74 90 Q67 86 65 91Z" fill="url(#${u}a)" stroke="#75500D" stroke-width=".6"/><polygon points="50,-4 69,3.5 50,11 31,3.5" fill="#1E3A5F" stroke="#0C1C30" stroke-width=".9"/><path d="M39 7.5 L39 14 Q50 18.5 61 14 L61 7.5" fill="#1E3A5F" stroke="#0C1C30" stroke-width=".7"/><line x1="69" y1="3.5" x2="69" y2="15" stroke="#D4A22E" stroke-width="1.8"/><circle cx="69" cy="15.5" r="2" fill="#FFF0AC"/><circle cx="50" cy="91.5" r="7.5" fill="url(#${u}g)" stroke="url(#${u}a)" stroke-width="1.8"/><path d="M50 86.5 L50 96.5 M46.5 89 Q50 87 53.5 89 M47 92.5 Q50 90.5 53 92.5" fill="none" stroke="#FFF0AC" stroke-width=".95" stroke-linecap="round"/></svg>`;
   default: return "";
  }
 }
@@ -3285,64 +3348,182 @@ async function perfPhoto(inp){
  img.src=url;
 }
 function perfDelPhoto(){if(S._cfg)delete S._cfg.photo;save(true);perfRender();hero();authUI();toast("Foto removida.");}
+const CARD_COLORS=[
+ {id:"padrao",name:"Original",bg:"var(--card)",sh:"var(--bd)",pct:0},
+ {id:"areia",name:"Areia",bg:"#F5EFE4",sh:"#9C8668",pct:0},
+ {id:"menta",name:"Menta",bg:"#E3F3EA",sh:"#2E7D5B",pct:0},
+ {id:"ceu",name:"Céu",bg:"#E3EFF8",sh:"#2B6291",pct:0},
+ {id:"lilas",name:"Lavanda",bg:"#EEE6F7",sh:"#6B4E96",pct:40},
+ {id:"ouro",name:"Ouro",bg:"#F8EED3",sh:"#B08420",pct:70}
+];
+const PF_WM_SVG=`<svg class="pf-wm" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="60" y1="22" x2="60" y2="96"/><line x1="40" y1="96" x2="80" y2="96"/><line x1="22" y1="36" x2="98" y2="36"/><path d="M22 36 L10 64 Q22 72 34 64 Z"/><path d="M98 36 L86 64 Q98 72 110 64 Z"/><circle cx="60" cy="20" r="4"/></g></svg>`;
+let PERF_MODE="view",PERF_TAB="aparencia";
+function activeCardColor(){
+ const id=(S._cfg&&S._cfg.cardColor)||"padrao";
+ const c=CARD_COLORS.find(x=>x.id===id)||CARD_COLORS[0];
+ return integralPct()>=c.pct?c:CARD_COLORS[0];
+}
+function setCardColor(id){
+ const c=CARD_COLORS.find(x=>x.id===id);if(!c)return;
+ const pct=integralPct();
+ if(pct<c.pct){toast(`Cor ${c.name} desbloqueia com ${c.pct}% integralizado (você está em ${pct}%).`);return;}
+ (S._cfg=S._cfg||{}).cardColor=id;
+ save();perfRender();
+ toast(id==="padrao"?"Cartão voltou ao original!":"Cor do cartão alterada para "+c.name+"!");
+}
+function curMilestone(pct){
+ let m=null;
+ for(const f of PROFILE_FRAMES){if(pct>=f.pct)m=f;}
+ return m;
+}
 function perfRender(){
  const el=$("perfv");if(!el)return;
- const g=S._cfg||{};
- el.innerHTML=`<div class="card" style="margin-bottom:12px">
-  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px">
+ const g=S._cfg||{},pct=integralPct(),ms=curMilestone(pct);
+ const doneCnt=C.filter(c=>calc(c).k=="ok").length;
+ const compH=Math.round((typeof compCalcCaps==="function"?compCalcCaps(S._comp||[]).totEff:0)||0);
+ const cc=activeCardColor();
+ const isDark=document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);
+ const cardStyle=(cc.id!=="padrao"&&!isDark)?`style="--pf-bg:${cc.bg};--pf-sh:${cc.sh}"`:`style="--pf-bg:var(--card);--pf-sh:var(--bd)"`;
+ const lvlBadge=ms?`${pct}% · ${esc(ms.name)}`:`${pct}% integralizado`;
+
+ if(PERF_MODE==="view"){
+  el.innerHTML=`<div class="pf-hero-card" ${cardStyle}>
+   ${PF_WM_SVG}
    ${avtHTML("avt-lg")}
-   <div style="display:flex;flex-direction:column;gap:8px">
-    <div><b>${esc(fullName())}</b>${user&&user.email?`<br><small class="mu">${esc(user.email)}</small>`:""}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-     <label class="o" style="padding:6px 11px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;color:var(--pri);font-weight:500">📷 Trocar foto<input type="file" accept="image/*" hidden onchange="perfPhoto(this)"></label>
-     ${g.photo?`<button class="o" onclick="perfDelPhoto()">Remover foto</button>`:""}
+   <div class="pf-name">${esc(fullName())}</div>
+   <div class="pf-sub">${esc(userCourse())}${g.mat?` · ${esc(g.mat)}`:""}</div>
+   <span class="pf-lvl-pill">${lvlBadge}</span>
+   <button type="button" class="pf-edit-link" onclick="PERF_MODE='edit';PERF_TAB='aparencia';perfRender()">Editar perfil</button>
+   <div class="pf-stats">
+    <div class="pf-stat"><b>${pct}%</b><small>integralizado</small></div>
+    <div class="pf-stat"><b>${doneCnt}</b><small>concluídas</small></div>
+    <div class="pf-stat"><b>${compH}h</b><small>comp.</small></div>
+   </div>
+  </div>
+  <div class="pf-scuts" ${cardStyle}>
+   <button type="button" class="pf-scut" onclick="go2('semestre')"><span class="pf-scut-ic">📅</span><b>Semestre</b></button>
+   <button type="button" class="pf-scut" onclick="go2('planejador')"><span class="pf-scut-ic">📋</span><b>Planejador</b></button>
+   <button type="button" class="pf-scut" onclick="go2('mapa')"><span class="pf-scut-ic">🗺️</span><b>Mapa</b></button>
+   <button type="button" class="pf-scut" onclick="go2('horas')"><span class="pf-scut-ic">🏅</span><b>Horas comp.</b></button>
+  </div>
+  <div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <small class="mu">${user?`Conta na nuvem: <b>${esc(user.email||"")}</b>`:"Não conectado"}</small>
+   <div style="display:flex;gap:6px;flex-wrap:wrap">${lsGet("disc_bak")?`<button type="button" class="o" style="padding:5px 11px;font-size:12px" onclick="restoreLocalBackup()">♻️ Restaurar backup</button>`:""}<button type="button" class="o" style="padding:5px 11px;font-size:12px" onclick="syncNow()">🔄 Sincronizar</button></div>
+  </div>`;
+  return;
+ }
+
+ const previewCard=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+  <button type="button" class="o" style="padding:5px 11px;font-size:12.5px" onclick="PERF_MODE='view';perfRender()">← Voltar ao perfil</button>
+  <button type="button" style="padding:5px 13px;font-size:12.5px" onclick="PERF_MODE='view';perfRender()">✓ Concluir</button>
+ </div>
+ <div class="pf-hero-card compact" ${cardStyle}>
+  ${PF_WM_SVG}
+  <label class="pf-avt-btn" title="Trocar foto">${avtHTML("avt-lg")}<span class="pf-cam">📷</span><input type="file" accept="image/*" hidden onchange="perfPhoto(this)"></label>
+  <div style="min-width:0;flex:1">
+   <div class="pf-name">${esc(fullName())}</div>
+   <div class="pf-sub">${esc(userCourse())}</div>
+   <span class="pf-lvl-pill">${lvlBadge}</span>
+  </div>
+ </div>`;
+
+ const tabs=`<div class="pf-tabs">
+  <button type="button" class="pf-tab${PERF_TAB==="aparencia"?" on":""}" onclick="PERF_TAB='aparencia';perfRender()">Aparência</button>
+  <button type="button" class="pf-tab${PERF_TAB==="progresso"?" on":""}" onclick="PERF_TAB='progresso';perfRender()">Progresso</button>
+  <button type="button" class="pf-tab${PERF_TAB==="dados"?" on":""}" onclick="PERF_TAB='dados';perfRender()">Meus dados</button>
+ </div>`;
+
+ let tabBody="";
+ if(PERF_TAB==="aparencia"){
+  tabBody=`<div class="card" style="margin-bottom:12px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div class="perf-sec-title">🪪 Cor do cartão</div>
+    ${cc.id!=="padrao"?`<button type="button" class="o" style="padding:4px 10px;font-size:11.5px" onclick="setCardColor('padrao')">↺ Voltar ao original</button>`:""}
+   </div>
+   <div class="pf-swatches">${CARD_COLORS.map(c=>{
+    const unl=pct>=c.pct,on=cc.id===c.id;
+    const swBg=c.id==="padrao"?"var(--card)":c.bg;
+    return `<button type="button" class="pf-sw${on?" on":""}${unl?"":" locked"}" onclick="setCardColor('${c.id}')">
+     <span class="pf-sw-dot" style="background:${swBg}">${on?"✓":""}${!unl?`<span class="pf-sw-lock">🔒</span>`:""}</span>
+     <b>${esc(c.name)}</b>${!unl?`<small>${c.pct}%</small>`:""}
+    </button>`;
+   }).join("")}</div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div>
+     <div class="perf-sec-title">🖼️ Molduras de integralização</div>
+     <small class="mu">Uma moldura nova a cada 10% · você está em <b>${pct}%</b></small>
+    </div>
+    ${activeFrame()?`<button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="setProfileFrame('')">Sem moldura</button>`:""}
+   </div>
+   <div class="frame-grid">
+    <button type="button" class="frame-card${!activeFrame()?" on":""}" onclick="setProfileFrame('')">
+     <div class="frame-preview"><span class="fp-core"></span></div>
+     <b>Sem moldura</b>
+     <small>${!activeFrame()?"Em uso":"Limpa"}</small>
+    </button>
+    ${PROFILE_FRAMES.map(f=>{
+     const unl=pct>=f.pct,on=activeFrame()===f.id;
+     return `<button type="button" class="frame-card${on?" on":""}${unl?"":" locked"}" onclick="setProfileFrame('${f.id}')">
+      <div class="frame-preview"><span class="fp-core"></span>${frameSVG(f.id)}</div>
+      <b>${esc(f.name)}</b>
+      <small>${unl?(on?"Em uso":f.pct+"% ✓"):`🔒 ${f.pct}%`}</small>
+     </button>`;
+    }).join("")}
+   </div>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div>
+     <div class="perf-sec-title">🎨 Tema de cores do app</div>
+     <small class="mu">Altera as cores da interface inteira (claro e escuro).</small>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center">
+     ${[["auto","Auto"],["light","☀️ Claro"],["dark","🌙 Escuro"]].map(([m,lbl])=>{const cur=lsGet("theme")||"auto";return `<button type="button" class="${cur===m?"":"o"}" style="padding:4px 9px;font-size:12px" onclick="setTheme('${m}');if($('tb'))$('tb').value='${m}';perfRender()">${lbl}</button>`;}).join("")}
     </div>
    </div>
-  </div>
-  <div class="tcc-grid tcc-f">
-   <label>Nome de exibição<input value="${esc(g.user||(user&&user.displayName)||"")}" placeholder="Seu nome" oninput="perfSet('user',this.value)"></label>
-   <label>Curso / Instituição<input value="${esc(g.curso||"Ciências Contábeis · UFRN")}" placeholder="Ex: Ciências Contábeis · UFRN" oninput="perfSet('curso',this.value)"></label>
-   <label>Matrícula<input value="${esc(g.mat||"")}" placeholder="Ex: 20230017196" oninput="perfSet('mat',this.value)"></label>
-   <label>Semestre atual<input value="${esc(semName())}" placeholder="Ex: 2026.2" onchange="perfSet('sem',this.value)"></label>
-  </div>
- <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><small class="mu">${user?`Conta na nuvem: <b>${esc(user.email||"")}</b>`:"Não conectado"}</small><div style="display:flex;gap:6px;flex-wrap:wrap">${lsGet("disc_bak")?`<button type="button" class="o" style="padding:5px 11px;font-size:12px" onclick="restoreLocalBackup()">♻️ Restaurar backup local</button>`:""}<button type="button" class="o" style="padding:5px 11px;font-size:12px" onclick="syncNow()">🔄 Sincronizar agora</button></div></div>
- </div>
- <div class="card" style="margin-bottom:12px">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-   <div>
-    <div class="perf-sec-title">🖼️ Molduras de perfil</div>
-    <small class="mu">Uma nova moldura é desbloqueada a cada 10% integralizado · você está em <b>${integralPct()}%</b></small>
+   <div class="theme-grid">${APP_THEMES.map(t=>{
+    const on=activeTheme()===t.id;
+    return `<button type="button" class="theme-card${on?" on":""}" onclick="setAppTheme('${t.id}')">
+     <div class="theme-mock"><span style="background:${t.side}"></span><em style="background:${t.bg}"></em></div>
+     <div class="theme-sw"><i style="background:${t.side}"></i><i style="background:${t.pri}"></i><i style="background:${t.soft}"></i></div>
+     <b>${esc(t.name)}${on?" ✓":""}</b>
+    </button>`;
+   }).join("")}</div>
+  </div>`;
+ }else if(PERF_TAB==="progresso"){
+  tabBody=`<div class="card">
+   <div class="perf-sec-title" style="margin-bottom:4px">Todos os marcos (10% a 100%)</div>
+   <small class="mu" style="display:block;margin-bottom:10px">Conforme você conclui disciplinas, suas molduras contábeis vão sendo desbloqueadas para sempre.</small>
+   <div class="pf-lvl-list">${PROFILE_FRAMES.map(f=>{
+    const unl=pct>=f.pct,isCur=ms&&ms.id===f.id;
+    return `<div class="pf-lvl-row${isCur?" cur":""}">
+     <div class="frame-preview" style="width:52px;height:52px;flex:none"><span class="fp-core" style="width:36px;height:36px"></span>${frameSVG(f.id)}</div>
+     <div class="pf-lvl-meta"><b>${f.pct}% · ${esc(f.name)}</b><small>${f.pct}% integralizado</small></div>
+     <div class="pf-lvl-st ${isCur?"cur":unl?"ok":"lk"}">${isCur?"Você está aqui":unl?"✓ Conquistada":`🔒 ${f.pct}%`}</div>
+    </div>`;
+   }).join("")}</div>
+  </div>`;
+ }else{
+  tabBody=`<div class="card">
+   <div class="tcc-grid tcc-f">
+    <label>Nome de exibição<input value="${esc(g.user||(user&&user.displayName)||"")}" placeholder="Seu nome" oninput="perfSet('user',this.value)"></label>
+    <label>Curso / Instituição<input value="${esc(g.curso||"Ciências Contábeis · UFRN")}" placeholder="Ex: Ciências Contábeis · UFRN" oninput="perfSet('curso',this.value)"></label>
+    <label>Matrícula<input value="${esc(g.mat||"")}" placeholder="Ex: 20230017196" oninput="perfSet('mat',this.value)"></label>
+    <label>Semestre atual<input value="${esc(semName())}" placeholder="Ex: 2026.2" onchange="perfSet('sem',this.value)"></label>
    </div>
-   ${activeFrame()?`<button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="setProfileFrame('')">Sem moldura</button>`:""}
-  </div>
-  <div class="frame-grid">${PROFILE_FRAMES.map(f=>{
-   const pct=integralPct(),unl=pct>=f.pct,on=activeFrame()===f.id;
-   return `<button type="button" class="frame-card${on?" on":""}${unl?"":" locked"}" onclick="setProfileFrame('${f.id}')">
-    <div class="frame-preview"><span class="fp-core"></span>${frameSVG(f.id)}</div>
-    <b>${esc(f.name)}</b>
-    <small>${unl?(on?"Em uso":f.pct+"% ✓"):`🔒 ${f.pct}%`}</small>
-   </button>`;
-  }).join("")}</div>
- </div>
- <div class="card" style="margin-bottom:12px">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-   <div>
-    <div class="perf-sec-title">🎨 Tema de cores do app</div>
-    <small class="mu">Altera as cores da interface inteira (funciona no modo claro e no escuro).</small>
+   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label class="o" style="padding:6px 11px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;color:var(--pri);font-weight:600">📷 Trocar foto<input type="file" accept="image/*" hidden onchange="perfPhoto(this)"></label>
+    ${g.photo?`<button type="button" class="o" onclick="perfDelPhoto()">Remover foto</button>`:""}
    </div>
-   <div style="display:flex;gap:4px;align-items:center">
-    ${[["auto","Auto"],["light","☀️ Claro"],["dark","🌙 Escuro"]].map(([m,lbl])=>{const cur=lsGet("theme")||"auto";return `<button type="button" class="${cur===m?"":"o"}" style="padding:4px 9px;font-size:12px" onclick="setTheme('${m}');if($('tb'))$('tb').value='${m}';perfRender()">${lbl}</button>`;}).join("")}
+   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <small class="mu">${user?`Conta na nuvem: <b>${esc(user.email||"")}</b>`:"Não conectado"}</small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${lsGet("disc_bak")?`<button type="button" class="o" style="padding:5px 11px;font-size:12px" onclick="restoreLocalBackup()">♻️ Restaurar backup</button>`:""}<button type="button" class="o" style="padding:5px 11px;font-size:12px" onclick="syncNow()">🔄 Sincronizar agora</button></div>
    </div>
-  </div>
-  <div class="theme-grid">${APP_THEMES.map(t=>{
-   const on=activeTheme()===t.id;
-   return `<button type="button" class="theme-card${on?" on":""}" onclick="setAppTheme('${t.id}')">
-    <div class="theme-mock"><span style="background:${t.side}"></span><em style="background:${t.bg}"></em></div>
-    <div class="theme-sw"><i style="background:${t.side}"></i><i style="background:${t.pri}"></i><i style="background:${t.soft}"></i></div>
-    <b>${esc(t.name)}${on?" ✓":""}</b>
-   </button>`;
-  }).join("")}</div>
- </div>`;
+  </div>`;
+ }
+ el.innerHTML=previewCard+tabs+tabBody;
 }
 function dashSemRow(c){const e=S[c.c]||{},o=semInfo(c),f=fal(c.c),tot=Math.round(c.h*1.2),lim=falLim(c),fk=f.t>lim?"no":f.t>=lim-4?"wa":"ok";
  const grades=[["U1",e.a],["U2",e.b],["U3",e.c]].map(([l,v])=>{const has=v!=null&&v!=="";return `<span class="pill${has?"":" empty"}">${l}: ${has?`<strong>${esc(String(v))}</strong>`:"–"}</span>`;}).join("");
@@ -5260,6 +5441,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:123,items:[{ic:"🪪",t:"Novo visual de Meu perfil e molduras contábeis ilustradas",d:"Cartão de perfil com cor personalizável e marca d'água de balança, atalhos rápidos, Editar perfil em 3 abas (Aparência, Progresso e Meus dados) e as 10 molduras de integralização redesenhadas."}]},
  {v:120,items:[{ic:"🛡️",t:"Proteção automática contra perda de dados na sincronização",d:"O app agora nunca sobrescreve a nuvem com dados vazios, bloqueia substituições acidentais em tempo real e mantém um backup local automático para recuperação em Meu perfil."}]},
  {v:119,items:[{ic:"🖼️",t:"10 molduras de perfil e 5 temas de cores do app",d:"Novo visual em Meu perfil: escolha entre Clássico, Oceano, Lavanda, Biblioteca e Terracota, e desbloqueie molduras a cada 10% integralizado (de Partida Dobrada até Contador)."},{ic:"🎨",t:"Color code opcional no Planejador e nos Horários",d:"Defina cores por disciplina no Planejador de estudos e ative a opção para colorir também a grade de Horários."}]},
  {v:117,items:[{ic:"📸",t:"Aba privada Formatura (votação, preços e pagamentos)",d:"Novo módulo restrito aos e-mails autorizados pela administração: votação de fotógrafos com preços e placar em tempo real, definição de vencedor e controle financeiro de pagamentos."}]},
