@@ -665,27 +665,36 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 .pln-grp.has-cc{border-left:4px solid var(--cc-bd,var(--bd))}
 
 
-/* v123: Novo Meu perfil + Editar perfil (identidade contábil) */
-.pf-hero-card{position:relative;overflow:hidden;border:2px solid var(--bd);border-radius:22px;padding:24px 20px 18px;box-shadow:4px 4px 0px var(--pf-sh,var(--bd));background:var(--pf-bg,var(--card));margin-bottom:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+/* v124: Meu perfil + Editar perfil (fiel à prévia aprovada) */
+#perfv{max-width:500px;margin:0 auto;padding:2px 0 18px}
+.pf-hero-card{position:relative;overflow:hidden;border:2px solid var(--bd);border-radius:24px;padding:26px 22px 20px;box-shadow:4px 4px 0px var(--pf-sh,var(--bd));background:var(--pf-bg,#EAF4EE);margin-bottom:16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}
+.pf-hero-card::before{content:"";position:absolute;inset:6px;border-radius:18px;border:1px solid rgba(186,154,82,.45);pointer-events:none;z-index:0}
 .pf-hero-card.compact{flex-direction:row;text-align:left;padding:16px 18px;gap:16px;align-items:center}
-.pf-wm{position:absolute;right:-14px;bottom:-18px;width:155px;height:155px;opacity:.11;pointer-events:none;z-index:0}
+.pf-hero-card .avt-wrap.sz-lg{width:120px;height:120px}
+.pf-hero-card .avt-wrap .avt-lg{width:88px;height:88px;font-size:32px}
+.pf-hero-card.compact .avt-wrap.sz-lg{width:92px;height:92px}
+.pf-hero-card.compact .avt-wrap .avt-lg{width:68px;height:68px;font-size:24px}
+.pf-wm{position:absolute;right:-6px;bottom:-10px;width:152px;height:152px;color:#B5944E;opacity:.16;pointer-events:none;z-index:0}
 .pf-hero-card>*:not(.pf-wm){position:relative;z-index:1}
-.pf-name{margin:4px 0 0;font-family:"Fraunces",Georgia,serif;font-size:26px;line-height:1.12;color:var(--tx);font-weight:700}
+.pf-name{margin:6px 0 0;font-family:"Fraunces",Georgia,serif;font-size:28px;line-height:1.12;color:var(--tx);font-weight:700}
 .pf-hero-card.compact .pf-name{font-size:21px;margin:0}
-.pf-sub{font-size:13px;color:var(--mu);font-weight:500}
-.pf-lvl-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:99px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:700;margin-top:4px}
-.pf-edit-link{background:transparent;border:0;box-shadow:none;padding:4px 6px;color:var(--tx);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:2px}
+.pf-sub{font-size:13.5px;color:var(--mu);font-weight:500}
+.pf-lvl-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 13px;border-radius:99px;border:1.5px solid var(--bd);background:rgba(255,255,255,.78);color:var(--tx);font-size:12px;font-weight:700;margin-top:5px}
+.pf-edit-link{background:transparent;border:0;box-shadow:none;padding:4px 8px;color:var(--tx);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:2px}
 .pf-edit-link:hover{opacity:.75;transform:none;box-shadow:none}
-.pf-stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:14px;border-top:1px solid rgba(30,58,95,.16)}
-.pf-stat b{display:block;font-size:21px;font-weight:800;color:var(--tx);line-height:1.1}
+.pf-stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:14px;border-top:1px solid rgba(30,58,95,.16)}
+.pf-stat{padding:0 6px}
+.pf-stat:not(:last-child){border-right:1px solid rgba(30,58,95,.16)}
+.pf-stat b{display:block;font-size:22px;font-weight:800;color:var(--tx);line-height:1.15}
 .pf-stat small{font-size:11.5px;color:var(--mu);font-weight:600}
 .pf-avt-btn{position:relative;display:inline-flex;cursor:pointer}
-.pf-cam{position:absolute;right:-2px;bottom:0;z-index:4;width:28px;height:28px;border-radius:50%;background:var(--card);border:1.5px solid var(--bd);display:grid;place-items:center;font-size:13px;box-shadow:1.5px 1.5px 0 var(--bd)}
-.pf-scuts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.pf-cam{position:absolute;right:0;bottom:2px;z-index:4;width:28px;height:28px;border-radius:50%;background:var(--card);border:1.5px solid var(--bd);display:grid;place-items:center;font-size:13px;box-shadow:1.5px 1.5px 0 var(--bd)}
+.pf-scuts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 4px 16px}
 .pf-scut{background:transparent;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--tx);font:inherit}
 .pf-scut:hover{transform:translateY(-1px);box-shadow:none}
-.pf-scut-ic{width:54px;height:54px;border-radius:16px;border:1.5px solid var(--bd);background:var(--pf-bg,var(--pastel-b));box-shadow:2.5px 2.5px 0 var(--pf-sh,var(--bd));display:grid;place-items:center;font-size:22px;color:var(--tx)}
-.pf-scut b{font-size:11.5px;font-weight:700;line-height:1.2}
+.pf-scut-ic{width:62px;height:62px;border-radius:18px;border:1.5px solid var(--bd);background:var(--pf-bg,#EAF4EE);box-shadow:2.5px 2.5px 0 var(--pf-sh,var(--bd));display:grid;place-items:center;color:var(--tx)}
+.pf-scut-ic svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pf-scut b{font-size:12px;font-weight:700;line-height:1.2}
 .pf-tabs{display:flex;border-bottom:1.5px solid var(--bd-soft);margin:4px 0 14px;gap:4px}
 .pf-tab{flex:1;background:transparent;border:0;border-bottom:2.5px solid transparent;border-radius:0;box-shadow:none;padding:10px 8px;font-size:13.5px;font-weight:600;color:var(--mu);cursor:pointer;margin-bottom:-1.5px}
 .pf-tab:hover{color:var(--tx);transform:none;box-shadow:none;background:transparent}
@@ -693,7 +702,7 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 .pf-swatches{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .pf-sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;box-shadow:none;padding:0;cursor:pointer;color:var(--tx);font:inherit}
 .pf-sw:hover{transform:none;box-shadow:none}
-.pf-sw-dot{width:44px;height:44px;border-radius:50%;border:2px solid rgba(30,58,95,.25);display:grid;place-items:center;font-size:16px;font-weight:800;position:relative;color:#17253B}
+.pf-sw-dot{width:46px;height:46px;border-radius:50%;border:2px solid rgba(30,58,95,.22);display:grid;place-items:center;font-size:17px;font-weight:800;position:relative;color:#17253B}
 .pf-sw.on .pf-sw-dot{border:3px solid #C89B2D;box-shadow:0 0 0 2px var(--card) inset}
 .pf-sw.locked .pf-sw-dot{opacity:.72}
 .pf-sw-lock{position:absolute;right:-3px;bottom:-2px;font-size:12px;background:var(--card);border-radius:50%;width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--bd-soft)}
@@ -710,20 +719,24 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 .pf-lvl-st.ok{color:var(--ok)}
 .pf-lvl-st.cur{color:var(--pri)}
 .pf-lvl-st.lk{color:var(--mu)}
-/* Modo escuro harmonizado para o cartão de perfil */
+#perfv .frame-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Modo escuro harmonizado */
 @media(prefers-color-scheme:dark){
- :root:not([data-theme="light"]) .pf-hero-card{border-color:var(--bd)}
- :root:not([data-theme="light"]) .pf-stats{border-top-color:rgba(255,255,255,.14)}
+ :root:not([data-theme="light"]) .pf-hero-card{border-color:var(--bd);background:var(--card)}
+ :root:not([data-theme="light"]) .pf-lvl-pill{background:var(--bg)}
+ :root:not([data-theme="light"]) .pf-scut-ic{background:var(--card)}
+ :root:not([data-theme="light"]) .pf-stats,:root:not([data-theme="light"]) .pf-stat:not(:last-child){border-color:rgba(255,255,255,.14)}
 }
-:root[data-theme="dark"] .pf-stats{border-top-color:rgba(255,255,255,.14)}
-@media(max-width:520px){
- .frame-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .pf-name{font-size:23px}
- .pf-stat b{font-size:18px}
- .pf-scuts{gap:6px}
- .pf-scut-ic{width:48px;height:48px;font-size:20px;border-radius:14px}
+:root[data-theme="dark"] .pf-hero-card{background:var(--card)}
+:root[data-theme="dark"] .pf-lvl-pill{background:var(--bg)}
+:root[data-theme="dark"] .pf-scut-ic{background:var(--card)}
+:root[data-theme="dark"] .pf-stats,:root[data-theme="dark"] .pf-stat:not(:last-child){border-color:rgba(255,255,255,.14)}
+@media(max-width:440px){
+ .pf-hero-card .avt-wrap.sz-lg{width:106px;height:106px}
+ .pf-hero-card .avt-wrap .avt-lg{width:78px;height:78px}
+ .pf-scut-ic{width:54px;height:54px;border-radius:16px}
+ .pf-stat b{font-size:19px}
 }
-
 </style></head><body>
 <div id="sug-mdl" class="mdl-bg" hidden onclick="if(event.target===this)sugToggle(false)">
  <div class="mdl-box" style="max-width:560px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:90vh" role="dialog" aria-modal="true"><div id="sug-dd" style="display:flex;flex-direction:column;max-height:90vh"></div></div>
@@ -964,7 +977,7 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=123,SESSION_TS=Date.now();
+const APP_BUILD=124,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -3349,7 +3362,7 @@ async function perfPhoto(inp){
 }
 function perfDelPhoto(){if(S._cfg)delete S._cfg.photo;save(true);perfRender();hero();authUI();toast("Foto removida.");}
 const CARD_COLORS=[
- {id:"padrao",name:"Original",bg:"var(--card)",sh:"var(--bd)",pct:0},
+ {id:"padrao",name:"Original",bg:"#EAF4EE",sh:"#2B5B4A",pct:0},
  {id:"areia",name:"Areia",bg:"#F5EFE4",sh:"#9C8668",pct:0},
  {id:"menta",name:"Menta",bg:"#E3F3EA",sh:"#2E7D5B",pct:0},
  {id:"ceu",name:"Céu",bg:"#E3EFF8",sh:"#2B6291",pct:0},
@@ -3383,7 +3396,7 @@ function perfRender(){
  const compH=Math.round((typeof compCalcCaps==="function"?compCalcCaps(S._comp||[]).totEff:0)||0);
  const cc=activeCardColor();
  const isDark=document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);
- const cardStyle=(cc.id!=="padrao"&&!isDark)?`style="--pf-bg:${cc.bg};--pf-sh:${cc.sh}"`:`style="--pf-bg:var(--card);--pf-sh:var(--bd)"`;
+ const cardStyle=(!isDark)?`style="--pf-bg:${cc.bg};--pf-sh:${cc.sh}"`:`style="--pf-bg:var(--card);--pf-sh:var(--bd)"`;
  const lvlBadge=ms?`${pct}% · ${esc(ms.name)}`:`${pct}% integralizado`;
 
  if(PERF_MODE==="view"){
@@ -3401,10 +3414,10 @@ function perfRender(){
    </div>
   </div>
   <div class="pf-scuts" ${cardStyle}>
-   <button type="button" class="pf-scut" onclick="go2('semestre')"><span class="pf-scut-ic">📅</span><b>Semestre</b></button>
-   <button type="button" class="pf-scut" onclick="go2('planejador')"><span class="pf-scut-ic">📋</span><b>Planejador</b></button>
-   <button type="button" class="pf-scut" onclick="go2('mapa')"><span class="pf-scut-ic">🗺️</span><b>Mapa</b></button>
-   <button type="button" class="pf-scut" onclick="go2('horas')"><span class="pf-scut-ic">🏅</span><b>Horas comp.</b></button>
+   <button type="button" class="pf-scut" onclick="go2('semestre')"><span class="pf-scut-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 14h2M14 14h2M8 17h2"/></svg></span><b>Semestre</b></button>
+   <button type="button" class="pf-scut" onclick="go2('planejador')"><span class="pf-scut-ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><b>Planejador</b></button>
+   <button type="button" class="pf-scut" onclick="go2('mapa')"><span class="pf-scut-ic"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span><b>Mapa</b></button>
+   <button type="button" class="pf-scut" onclick="go2('horas')"><span class="pf-scut-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><b>Horas comp.</b></button>
   </div>
   <div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
    <small class="mu">${user?`Conta na nuvem: <b>${esc(user.email||"")}</b>`:"Não conectado"}</small>
