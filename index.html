@@ -989,7 +989,7 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=130,SESSION_TS=Date.now();
+const APP_BUILD=131,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -4936,7 +4936,7 @@ function fmtRender(){
   body=kpis+admPayBar+rows;
  }else if(FMT_TAB==="mem"&&adm){
   const knownUsers=(typeof ADMIN_LIST!=="undefined"&&Array.isArray(ADMIN_LIST)?ADMIN_LIST:[])
-   .filter(u=>u&&u.email&&String(u.email).toLowerCase()!==ADMIN_EMAIL)
+   .filter(u=>u&&u.email)
    .map(u=>({email:String(u.email).trim().toLowerCase(),nome:String(u.nome||u.name||u.email.split("@")[0]).trim()}))
    .filter((u,i,a)=>a.findIndex(x=>x.email===u.email)===i)
    .sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
@@ -4945,11 +4945,12 @@ function fmtRender(){
   const pickBox=`<div class="card" style="margin-bottom:12px">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
     <b>👥 Usuários já logados no site (${knownUsers.length})</b>
+    ${!d.members.includes(ADMIN_EMAIL)?`<button type="button" class="o" style="padding:4px 10px;font-size:12px" onclick="fmtAddMemberDirect('${ADMIN_EMAIL}','${esc(fullName()).replace(/'/g,"\\'")}')">+ Me incluir como participante</button>`:""}
     <input value="${esc(FMT_MEM_FLT)}" placeholder="Buscar nome ou e-mail..." oninput="FMT_MEM_FLT=this.value;fmtRender();const i=$('fmt-mem-flt-in');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}" id="fmt-mem-flt-in" style="max-width:220px;padding:5px 9px;font-size:12.5px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)">
    </div>
    <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:0">${shownUsers.length?shownUsers.map(u=>{
     const already=d.members.includes(u.email);
-    return `<div class="t" style="padding:7px 0;border-top:1px solid var(--bd-soft);gap:8px"><span style="min-width:0"><b>${esc(u.nome)}</b><br><small class="mu">${esc(u.email)}</small></span>${already?`<span class="b ok" style="flex:none">✓ Autorizado</span>`:`<button type="button" style="padding:4px 10px;font-size:12px;flex:none" onclick="fmtAddMemberDirect('${esc(u.email).replace(/'/g,"\\'")}','${esc(u.nome).replace(/'/g,"\\'")}')">+ Adicionar</button>`}</div>`;
+    return `<div class="t" style="padding:7px 0;border-top:1px solid var(--bd-soft);gap:8px"><span style="min-width:0"><b>${esc(u.nome)}</b>${u.email===ADMIN_EMAIL?' <small class="mu">(você)</small>':""}<br><small class="mu">${esc(u.email)}</small></span>${already?`<span class="b ok" style="flex:none">✓ Autorizado</span>`:`<button type="button" style="padding:4px 10px;font-size:12px;flex:none" onclick="fmtAddMemberDirect('${esc(u.email).replace(/'/g,"\\'")}','${esc(u.nome).replace(/'/g,"\\'")}')">+ Adicionar</button>`}</div>`;
    }).join(""):`<small class="mu">${knownUsers.length?"Nenhum usuário encontrado para essa busca.":"Nenhum outro usuário logado ainda."}</small>`}</div>
   </div>`;
   const addBox=pickBox+`<div class="card" style="margin-bottom:12px">
