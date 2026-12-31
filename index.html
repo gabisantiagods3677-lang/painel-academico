@@ -989,7 +989,7 @@ html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=129,SESSION_TS=Date.now();
+const APP_BUILD=130,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -4802,16 +4802,31 @@ function fmtApplyWinnerPrice(){
  fmtSaveDoc({payments}).then(ok=>{if(ok)toast("Valores atualizados para toda a turma!");});
 }
 function fmtSavePay(em){
- if(!fmtIsAdmin())return;
+ const isCo=fmtIsAdmin(),myEm=fmtMyEmail();
+ if(!isCo&&(em!==myEm||!fmtCanAccess())){toast("Você só pode atualizar o seu próprio pagamento.");return;}
  const d=fmtNorm(FMT_DATA);
- const nome=($("fmt-py-nm")?$("fmt-py-nm").value:"").trim()||em.split("@")[0];
- const valorTotal=fmtParseNum($("fmt-py-vt")?$("fmt-py-vt").value:"");
+ const cur=d.payments[em]||{nome:em.split("@")[0],status:"pendente",valorTotal:0,valorPago:0,parcelasPagas:"",obs:""};
  const valorPago=fmtParseNum($("fmt-py-vp")?$("fmt-py-vp").value:"");
  const parcelasPagas=($("fmt-py-pp")?$("fmt-py-pp").value:"").trim();
- const status=$("fmt-py-st")?$("fmt-py-st").value:"pendente";
  const obs=($("fmt-py-ob")?$("fmt-py-ob").value:"").trim();
+ let nome=cur.nome||em.split("@")[0];
+ let valorTotal=Number(cur.valorTotal)||0;
+ let status=valorTotal>0&&valorPago>=valorTotal?"pago":(valorPago>0?"parcial":"pendente");
+ if(isCo){
+  nome=($("fmt-py-nm")?$("fmt-py-nm").value:"").trim()||nome;
+  valorTotal=fmtParseNum($("fmt-py-vt")?$("fmt-py-vt").value:"");
+  const stSel=$("fmt-py-st")?$("fmt-py-st").value:"";
+  status=stSel||(valorTotal>0&&valorPago>=valorTotal?"pago":(valorPago>0?"parcial":"pendente"));
+ }
  const payments={...d.payments,[em]:{nome,status,valorTotal,valorPago,parcelasPagas,obs,ts:Date.now()}};
  FMT_EDIT_PAY=null;
+ if(!isCo){
+  fb.F.updateDoc(fb.F.doc(fb.db,"formatura","dados"),{payments}).then(()=>{
+   FMT_DATA=fmtNorm({...fmtNorm(FMT_DATA),payments});
+   fmtRender();toast("Seu pagamento foi atualizado!");
+  }).catch(e=>{console.error(e);toast("Erro ao salvar pagamento: "+(e.message||e.code||"verifique as regras"));});
+  return;
+ }
  fmtSaveDoc({payments}).then(ok=>{if(ok)toast("Pagamento atualizado!");});
 }
 function fmtRender(){
@@ -4873,7 +4888,8 @@ function fmtRender(){
   }).join("")+`</div>`:`<div class="card" style="font-size:13px;color:var(--mu)">Nenhum fotógrafo cadastrado ainda. Clique em <b>+ Adicionar fotógrafo</b> para começar.</div>`;
   body=admCtrl+phForm+phCards;
  }else if(FMT_TAB==="pag"){
-  const listEm=[...new Set([...d.members,...Object.keys(d.payments)])];
+  const allEm=[...new Set([...d.members,...Object.keys(d.payments)])];
+  const listEm=adm?allEm:(myEm?[myEm]:[]);
   let totVal=0,totPago=0,nPago=0,nParc=0,nPend=0;
   listEm.forEach(em=>{
    const p=d.payments[em]||{};
@@ -4882,24 +4898,24 @@ function fmtRender(){
    if(p.status==="pago")nPago++;else if(p.status==="parcial")nParc++;else nPend++;
   });
   const pctGeral=totVal>0?Math.min(100,Math.round((totPago/totVal)*100)):0;
-  const kpis=`<div class="sum" style="margin-bottom:12px">
+  const kpis=adm?`<div class="sum" style="margin-bottom:12px">
    <div class="card"><small>Total arrecadado</small><b>${fmtBRL(totPago)}</b><span class="kpi-sub">de ${fmtBRL(totVal)} (${pctGeral}%)</span></div>
    <div class="card"><small>Falta receber</small><b>${fmtBRL(Math.max(0,totVal-totPago))}</b><span class="kpi-sub">${nPend+nParc} pendente(s)/parcial(is)</span></div>
    <div class="card"><small>Situação</small><b>${nPago} pago(s)</b><span class="kpi-sub">${nParc} parcial · ${nPend} pendente</span></div>
-  </div>`;
+  </div>`:`<div class="card" style="margin-bottom:12px;padding:10px 14px"><small class="mu">🔒 Por privacidade, apenas você e a administração visualizam os dados e a porcentagem do seu pagamento.</small></div>`;
   const admPayBar=adm&&winner&&winner.preco?`<div style="margin-bottom:10px"><button type="button" class="o" onclick="fmtApplyWinnerPrice()">⚡ Aplicar preço de ${esc(winner.nome)} (${fmtBRL(winner.preco)}) para todos</button></div>`:"";
   const rows=listEm.length?listEm.map(em=>{
    const p=d.payments[em]||{nome:em.split("@")[0],status:"pendente",valorTotal:0,valorPago:0,parcelasPagas:"",obs:""};
    const isMe=em===myEm;
    const stLbl=p.status==="pago"?"Pago":p.status==="parcial"?"Parcial":"Pendente";
    const pct=p.valorTotal>0?Math.min(100,Math.round(((Number(p.valorPago)||0)/p.valorTotal)*100)):0;
-   if(adm&&FMT_EDIT_PAY===em){
+   if((adm||isMe)&&FMT_EDIT_PAY===em){
     return `<div class="fmt-pay-row">
      <b>✏️ Editando: ${esc(em)}</b>
      <div class="fmt-form">
-      <input id="fmt-py-nm" placeholder="Nome" value="${esc(p.nome||"")}">
+      ${adm?`<input id="fmt-py-nm" placeholder="Nome" value="${esc(p.nome||"")}">
       <select id="fmt-py-st"><option value="pendente"${p.status==="pendente"?" selected":""}>Pendente</option><option value="parcial"${p.status==="parcial"?" selected":""}>Parcial</option><option value="pago"${p.status==="pago"?" selected":""}>Pago</option></select>
-      <input id="fmt-py-vt" inputmode="decimal" placeholder="Valor total (R$)" value="${p.valorTotal?esc(String(p.valorTotal).replace(".",",")):""}">
+      <input id="fmt-py-vt" inputmode="decimal" placeholder="Valor total (R$)" value="${p.valorTotal?esc(String(p.valorTotal).replace(".",",")):""}">`:`<div style="grid-column:1/-1;font-size:12.5px;color:var(--mu)">Valor total do pacote: <b>${fmtBRL(p.valorTotal)}</b> (definido pela administração)</div>`}
       <input id="fmt-py-vp" inputmode="decimal" placeholder="Valor pago (R$)" value="${p.valorPago?esc(String(p.valorPago).replace(".",",")):""}">
       <input id="fmt-py-pp" placeholder="Parcelas pagas (ex.: 3/10)" value="${esc(p.parcelasPagas||"")}">
       <input id="fmt-py-ob" placeholder="Observação / comprovante" value="${esc(p.obs||"")}">
@@ -4910,7 +4926,7 @@ function fmtRender(){
    return `<div class="fmt-pay-row" style="${isMe?"border-color:var(--pri,#18324F)":""}">
     <div class="fmt-pay-hd">
      <span><b>${esc(p.nome||em.split("@")[0])}</b>${isMe?' <small class="mu">(você)</small>':""}<br><small class="mu">${esc(em)}</small></span>
-     <span style="display:flex;align-items:center;gap:6px"><span class="fmt-st ${p.status||"pendente"}">${stLbl}</span>${adm?`<button type="button" class="o" style="padding:2px 7px;font-size:11.5px" onclick="FMT_EDIT_PAY='${em}';fmtRender()">✏️</button>`:""}</span>
+     <span style="display:flex;align-items:center;gap:6px"><span class="fmt-st ${p.status||"pendente"}">${stLbl}</span>${(adm||isMe)?`<button type="button" class="o" style="padding:2px 8px;font-size:11.5px" onclick="FMT_EDIT_PAY='${em}';fmtRender()" title="${isMe&&!adm?"Atualizar meu pagamento":"Editar"}">${isMe&&!adm?"✏️ Atualizar":"✏️"}</button>`:""}</span>
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12px"><span>Pago: <b>${fmtBRL(p.valorPago)}</b> de <b>${fmtBRL(p.valorTotal)}</b>${p.parcelasPagas?` · ${esc(p.parcelasPagas)}`:""}</span><span>${pct}%</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
@@ -5540,6 +5556,7 @@ async function syncNow(){
  }catch(e){toast("Erro ao sincronizar: "+(e.message||e.code||"verifique a conexão"));}
 }
 const APP_CHANGELOG=[
+ {v:130,items:[{ic:"💰",t:"Pagamento privado e autoatualizável em Fotos Formatura",d:"Cada participante agora vê e atualiza apenas o próprio pagamento (valor pago, parcelas e comprovante). A porcentagem e os totais da turma ficam visíveis somente para a administração."}]},
  {v:129,items:[{ic:"👑",t:"Co-administrador exclusivo de Fotos Formatura",d:"A administradora geral agora pode promover participantes para administrar somente a aba Fotos Formatura (votação, fotógrafos, vencedor, pagamentos e participantes)."}]},
  {v:128,items:[{ic:"📸",t:"Colaboração de fotógrafos em Fotos Formatura",d:"Participantes autorizados agora podem adicionar novos fotógrafos e editar ou complementar informações dos pacotes (exclusão, vencedor e pagamentos continuam restritos à administração)."}]},
  {v:125,items:[{ic:"🖼️",t:"Molduras ilustradas oficiais de Ciências Contábeis",d:"As 10 molduras de integralização agora usam a arte metálica e esmaltada completa (da Partida Dobrada até Contador) embutida no app."}]},
