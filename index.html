@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>try{var t=localStorage.getItem("theme");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t;var dk=t=="dark"||(t!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);var mt=document.getElementById("meta-theme");if(mt)mt.content=dk?"#10151E":"#F5F6F9"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t;var pal=localStorage.getItem("app_theme");if(pal&&pal!="classico")document.documentElement.dataset.palette=pal;var dk=t=="dark"||(t!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);var mt=document.getElementById("meta-theme");if(mt)mt.content=dk?"#10151E":"#F5F6F9"}catch(e){}</script>
 <style>
 :root{--bg:#F5F6F9;--card:#FCFDFE;--tx:#17253B;--ink:#17253B;--side-bg:#1E3A5F;--mu:#5C6B82;--bd:#1E3A5F;--bd-soft:#DCE2EC;--pri:#C05C7E;--pri-hover:#A84A6A;--pri-d:#1E3A5F;--rose:#C05C7E;--pastel-b:#DCE8F6;--pastel-r:#F7E1E8;--blue-soft:#DCE8F6;--pink-soft:#F7E1E8;--ok:#14533D;--no:#881D34;--wa:#7A4B0E;--cu:#7A4B0E;--pk:#DCF2EA;--pkt:#14533D;--bl:#FDF0D5;--blt:#7A4B0E;--sh:3px 3px 0px #1E3A5F;--sh-pink:4px 4px 0px #C05C7E;--sh-paper:3px 3px 0px #1E3A5F;--sh-sticker:4px 4px 0px #C05C7E}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151E;--card:#171F2C;--tx:#EDF2F8;--ink:#EDF2F8;--side-bg:#1E3A5F;--mu:#94A3B8;--bd:#394E6B;--bd-soft:#232F42;--pri:#DC7B9B;--pri-hover:#E68FA9;--pri-d:#17253B;--rose:#DC7B9B;--pastel-b:#22354F;--pastel-r:#3D2430;--blue-soft:#22354F;--pink-soft:#3D2430;--ok:#8EE3C4;--no:#F7A3B4;--wa:#F7D58B;--cu:#F7D58B;--pk:#183B30;--pkt:#8EE3C4;--bl:#3D2E14;--blt:#F7D58B;--sh:3px 3px 0px #080C12;--sh-pink:4px 4px 0px #9E4765;--sh-paper:3px 3px 0px #080C12;--sh-sticker:4px 4px 0px #9E4765}}
@@ -167,8 +167,19 @@ body{padding:0}
 .onb-acts button{flex:1 1 160px;padding:10px 14px;font-weight:600}
 .brand-ico{width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-right:6px}
 .app-shell{display:flex;min-height:100vh}
-#side{width:242px;flex:none;background:var(--side-bg);color:#F5F6F9;border:2px solid var(--bd);border-radius:24px;margin:12px 0 12px 12px;padding:12px 11px;display:flex;flex-direction:column;gap:6px;position:sticky;top:12px;height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:none;z-index:45;box-shadow:5px 5px 0px var(--pri)}
-#side::-webkit-scrollbar{display:none}
+#side{width:242px;flex:none;background:var(--side-bg);color:#F5F6F9;border:2px solid var(--bd);border-radius:24px;margin:12px 0 12px 12px;padding:10px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.32) transparent;z-index:45;box-shadow:5px 5px 0px var(--pri)}
+#side::-webkit-scrollbar{width:5px}
+#side::-webkit-scrollbar-track{background:transparent;margin:14px 0}
+#side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:99px}
+#side::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.45)}
+@media (max-height:820px){
+ #side{padding:8px 9px;gap:3px}
+ #side .side-hd{padding:2px 4px 6px}
+ #side .brand-ico{width:40px;height:40px;border-radius:12px}
+ #side .mi{padding:4px 9px;font-size:12.5px;gap:8px;border-radius:10px}
+ #side .side-sep{margin:2.5px 6px}
+ #side .side-ft{gap:4px}
+}
 .side-hd{display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 4px 8px;border-bottom:1px solid rgba(255,255,255,.14);position:relative}
 .brand{background:#FCFDFE;color:#17253B;font-size:11px;letter-spacing:.1em;padding:7px 11px;border-radius:14px;text-decoration:none;white-space:nowrap;font-weight:700;display:inline-flex;align-items:center;border:1.5px solid #17253B;box-shadow:2.5px 2.5px 0px #C05C7E}
 #side .brand{padding:0;border-radius:18px;background:#F5F6F9;box-shadow:3.5px 3.5px 0px #C05C7E}
@@ -588,10 +599,22 @@ main{max-width:1040px;margin:auto}
 @media(max-width:600px){.fmt-form{grid-template-columns:1fr}.fmt-grid{grid-template-columns:1fr}}
 
 /* v119: Temas de cores do app (interface) */
-html[data-theme="oceano"]{--bg:#F1F6F8;--card:#FAFDFE;--tx:#153642;--ink:#153642;--side-bg:#1E5263;--mu:#526F7A;--bd:#1E5263;--bd-soft:#D1E3E9;--pri:#2A7B8C;--pri-hover:#1F616F;--pri-d:#1E5263;--rose:#2A7B8C;--pastel-b:#D8ECF0;--pastel-r:#E2F1F4;--blue-soft:#D8ECF0;--pink-soft:#E2F1F4;--sh:3px 3px 0px #1E5263;--sh-pink:4px 4px 0px #2A7B8C;--sh-paper:3px 3px 0px #1E5263;--sh-sticker:4px 4px 0px #2A7B8C}
-html[data-theme="lavanda"]{--bg:#F5F3F8;--card:#FCFBFE;--tx:#2B213D;--ink:#2B213D;--side-bg:#433560;--mu:#6A5E80;--bd:#433560;--bd-soft:#DFD8EA;--pri:#6E5A94;--pri-hover:#59467C;--pri-d:#433560;--rose:#8E72B5;--pastel-b:#E8E2F2;--pastel-r:#EFE9F7;--blue-soft:#E8E2F2;--pink-soft:#EFE9F7;--sh:3px 3px 0px #433560;--sh-pink:4px 4px 0px #6E5A94;--sh-paper:3px 3px 0px #433560;--sh-sticker:4px 4px 0px #6E5A94}
-html[data-theme="biblioteca"]{--bg:#F7F5EE;--card:#FDFCF8;--tx:#1B3529;--ink:#1B3529;--side-bg:#1F4A38;--mu:#556B5F;--bd:#1F4A38;--bd-soft:#D8DED6;--pri:#9E7B2E;--pri-hover:#826422;--pri-d:#1F4A38;--rose:#9E7B2E;--pastel-b:#E0ECE5;--pastel-r:#F4EDD8;--blue-soft:#E0ECE5;--pink-soft:#F4EDD8;--sh:3px 3px 0px #1F4A38;--sh-pink:4px 4px 0px #9E7B2E;--sh-paper:3px 3px 0px #1F4A38;--sh-sticker:4px 4px 0px #9E7B2E}
-html[data-theme="terracota"]{--bg:#F8F3EF;--card:#FEFCFA;--tx:#3D2118;--ink:#3D2118;--side-bg:#7D3B28;--mu:#7A5A4E;--bd:#7D3B28;--bd-soft:#E8D8CF;--pri:#B85A3A;--pri-hover:#99472B;--pri-d:#7D3B28;--rose:#C97A4E;--pastel-b:#F4E1D8;--pastel-r:#F9ECE4;--blue-soft:#F4E1D8;--pink-soft:#F9ECE4;--sh:3px 3px 0px #7D3B28;--sh-pink:4px 4px 0px #B85A3A;--sh-paper:3px 3px 0px #7D3B28;--sh-sticker:4px 4px 0px #B85A3A}
+html[data-palette="oceano"]{--bg:#F1F6F8;--card:#FAFDFE;--tx:#153642;--ink:#153642;--side-bg:#1E5263;--mu:#526F7A;--bd:#1E5263;--bd-soft:#D1E3E9;--pri:#2A7B8C;--pri-hover:#1F616F;--pri-d:#1E5263;--rose:#2A7B8C;--pastel-b:#D8ECF0;--pastel-r:#E2F1F4;--blue-soft:#D8ECF0;--pink-soft:#E2F1F4;--sh:3px 3px 0px #1E5263;--sh-pink:4px 4px 0px #2A7B8C;--sh-paper:3px 3px 0px #1E5263;--sh-sticker:4px 4px 0px #2A7B8C}
+html[data-palette="lavanda"]{--bg:#F5F3F8;--card:#FCFBFE;--tx:#2B213D;--ink:#2B213D;--side-bg:#433560;--mu:#6A5E80;--bd:#433560;--bd-soft:#DFD8EA;--pri:#6E5A94;--pri-hover:#59467C;--pri-d:#433560;--rose:#8E72B5;--pastel-b:#E8E2F2;--pastel-r:#EFE9F7;--blue-soft:#E8E2F2;--pink-soft:#EFE9F7;--sh:3px 3px 0px #433560;--sh-pink:4px 4px 0px #6E5A94;--sh-paper:3px 3px 0px #433560;--sh-sticker:4px 4px 0px #6E5A94}
+html[data-palette="biblioteca"]{--bg:#F7F5EE;--card:#FDFCF8;--tx:#1B3529;--ink:#1B3529;--side-bg:#1F4A38;--mu:#556B5F;--bd:#1F4A38;--bd-soft:#D8DED6;--pri:#9E7B2E;--pri-hover:#826422;--pri-d:#1F4A38;--rose:#9E7B2E;--pastel-b:#E0ECE5;--pastel-r:#F4EDD8;--blue-soft:#E0ECE5;--pink-soft:#F4EDD8;--sh:3px 3px 0px #1F4A38;--sh-pink:4px 4px 0px #9E7B2E;--sh-paper:3px 3px 0px #1F4A38;--sh-sticker:4px 4px 0px #9E7B2E}
+html[data-palette="terracota"]{--bg:#F8F3EF;--card:#FEFCFA;--tx:#3D2118;--ink:#3D2118;--side-bg:#7D3B28;--mu:#7A5A4E;--bd:#7D3B28;--bd-soft:#E8D8CF;--pri:#B85A3A;--pri-hover:#99472B;--pri-d:#7D3B28;--rose:#C97A4E;--pastel-b:#F4E1D8;--pastel-r:#F9ECE4;--blue-soft:#F4E1D8;--pink-soft:#F9ECE4;--sh:3px 3px 0px #7D3B28;--sh-pink:4px 4px 0px #B85A3A;--sh-paper:3px 3px 0px #7D3B28;--sh-sticker:4px 4px 0px #B85A3A}
+
+/* Variantes escuras harmonizadas para cada paleta */
+@media(prefers-color-scheme:dark){
+ html[data-palette="oceano"]:not([data-theme="light"]){--bg:#0E1A1F;--card:#14242B;--tx:#E8F3F6;--ink:#E8F3F6;--side-bg:#173D4A;--mu:#8FB0BA;--bd:#2C6070;--bd-soft:#1D3842;--pri:#4CA4B8;--pri-hover:#62B5C7;--pri-d:#14242B;--rose:#4CA4B8;--pastel-b:#1B3741;--pastel-r:#1E3F4A;--blue-soft:#1B3741;--pink-soft:#1E3F4A;--sh:3px 3px 0px #091216;--sh-pink:4px 4px 0px #4CA4B8;--sh-paper:3px 3px 0px #091216;--sh-sticker:4px 4px 0px #4CA4B8}
+ html[data-palette="lavanda"]:not([data-theme="light"]){--bg:#15121D;--card:#1E1929;--tx:#F0ECF7;--ink:#F0ECF7;--side-bg:#33274B;--mu:#A398B8;--bd:#58457D;--bd-soft:#2B233B;--pri:#9F87CC;--pri-hover:#B29DDA;--pri-d:#1E1929;--rose:#9F87CC;--pastel-b:#2A223A;--pastel-r:#322846;--blue-soft:#2A223A;--pink-soft:#322846;--sh:3px 3px 0px #0C0A12;--sh-pink:4px 4px 0px #9F87CC;--sh-paper:3px 3px 0px #0C0A12;--sh-sticker:4px 4px 0px #9F87CC}
+ html[data-palette="biblioteca"]:not([data-theme="light"]){--bg:#101915;--card:#17241E;--tx:#EEF2EC;--ink:#EEF2EC;--side-bg:#1B3E30;--mu:#94A89B;--bd:#31624D;--bd-soft:#22352B;--pri:#C9A44D;--pri-hover:#D8B666;--pri-d:#17241E;--rose:#C9A44D;--pastel-b:#1E3328;--pastel-r:#2F2A1A;--blue-soft:#1E3328;--pink-soft:#2F2A1A;--sh:3px 3px 0px #090F0C;--sh-pink:4px 4px 0px #C9A44D;--sh-paper:3px 3px 0px #090F0C;--sh-sticker:4px 4px 0px #C9A44D}
+ html[data-palette="terracota"]:not([data-theme="light"]){--bg:#1A120F;--card:#241915;--tx:#F7EEEA;--ink:#F7EEEA;--side-bg:#5A2A1C;--mu:#B4968B;--bd:#8C4834;--bd-soft:#35251F;--pri:#D97A58;--pri-hover:#E48F70;--pri-d:#241915;--rose:#D97A58;--pastel-b:#33221C;--pastel-r:#3B261E;--blue-soft:#33221C;--pink-soft:#3B261E;--sh:3px 3px 0px #0E0907;--sh-pink:4px 4px 0px #D97A58;--sh-paper:3px 3px 0px #0E0907;--sh-sticker:4px 4px 0px #D97A58}
+}
+html[data-palette="oceano"][data-theme="dark"]{--bg:#0E1A1F;--card:#14242B;--tx:#E8F3F6;--ink:#E8F3F6;--side-bg:#173D4A;--mu:#8FB0BA;--bd:#2C6070;--bd-soft:#1D3842;--pri:#4CA4B8;--pri-hover:#62B5C7;--pri-d:#14242B;--rose:#4CA4B8;--pastel-b:#1B3741;--pastel-r:#1E3F4A;--blue-soft:#1B3741;--pink-soft:#1E3F4A;--sh:3px 3px 0px #091216;--sh-pink:4px 4px 0px #4CA4B8;--sh-paper:3px 3px 0px #091216;--sh-sticker:4px 4px 0px #4CA4B8}
+html[data-palette="lavanda"][data-theme="dark"]{--bg:#15121D;--card:#1E1929;--tx:#F0ECF7;--ink:#F0ECF7;--side-bg:#33274B;--mu:#A398B8;--bd:#58457D;--bd-soft:#2B233B;--pri:#9F87CC;--pri-hover:#B29DDA;--pri-d:#1E1929;--rose:#9F87CC;--pastel-b:#2A223A;--pastel-r:#322846;--blue-soft:#2A223A;--pink-soft:#322846;--sh:3px 3px 0px #0C0A12;--sh-pink:4px 4px 0px #9F87CC;--sh-paper:3px 3px 0px #0C0A12;--sh-sticker:4px 4px 0px #9F87CC}
+html[data-palette="biblioteca"][data-theme="dark"]{--bg:#101915;--card:#17241E;--tx:#EEF2EC;--ink:#EEF2EC;--side-bg:#1B3E30;--mu:#94A89B;--bd:#31624D;--bd-soft:#22352B;--pri:#C9A44D;--pri-hover:#D8B666;--pri-d:#17241E;--rose:#C9A44D;--pastel-b:#1E3328;--pastel-r:#2F2A1A;--blue-soft:#1E3328;--pink-soft:#2F2A1A;--sh:3px 3px 0px #090F0C;--sh-pink:4px 4px 0px #C9A44D;--sh-paper:3px 3px 0px #090F0C;--sh-sticker:4px 4px 0px #C9A44D}
+html[data-palette="terracota"][data-theme="dark"]{--bg:#1A120F;--card:#241915;--tx:#F7EEEA;--ink:#F7EEEA;--side-bg:#5A2A1C;--mu:#B4968B;--bd:#8C4834;--bd-soft:#35251F;--pri:#D97A58;--pri-hover:#E48F70;--pri-d:#241915;--rose:#D97A58;--pastel-b:#33221C;--pastel-r:#3B261E;--blue-soft:#33221C;--pink-soft:#3B261E;--sh:3px 3px 0px #0E0907;--sh-pink:4px 4px 0px #D97A58;--sh-paper:3px 3px 0px #0E0907;--sh-sticker:4px 4px 0px #D97A58}
 
 /* v119: Molduras de perfil */
 .avt-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
@@ -608,6 +631,7 @@ html[data-theme="terracota"]{--bg:#F8F3EF;--card:#FEFCFA;--tx:#3D2118;--ink:#3D2
 /* v119: Seletor de molduras e temas em Perfil */
 .perf-sec-title{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--tx);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .frame-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-top:10px}
+@media (min-width:760px){.frame-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .frame-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 8px;border:1.5px solid var(--bd-soft);border-radius:12px;background:var(--card);cursor:pointer;text-align:center;color:var(--tx);font:inherit;transition:border-color .15s,background .15s}
 .frame-card:hover{border-color:var(--bd)}
 .frame-card.on{border-color:var(--pri);background:var(--pastel-r);box-shadow:2px 2px 0px var(--pri)}
@@ -880,7 +904,7 @@ html[data-theme="terracota"]{--bg:#F8F3EF;--card:#FEFCFA;--tx:#3D2118;--ink:#3D2
 <div id="toast" role="status" aria-live="polite"></div>
 </main></div></div></div>
 <script>
-const APP_BUILD=120,SESSION_TS=Date.now();
+const APP_BUILD=122,SESSION_TS=Date.now();
 const FB={apiKey:"AIzaSyDMUgqqW60-MrMf3nHxVELfNTVxo7jjNAU",authDomain:"painel-academico-3d16e.firebaseapp.com",projectId:"painel-academico-3d16e",messagingSenderId:"400797271517",appId:"1:400797271517:web:5aacacdeea2f53e01e2234"}; // cole aqui a config do Firebase
 const PUSH_CFG={vapidKey:"BHpx-QiezG99u2_YvHael4d61JMu2ElNENOxArVbgBoAYQWKmXuzImNaHJclsv3_YKWnUNh-OU0BxfZvfv-VuyQ",workerUrl:"https://still-cloud-037a.gabisantiagods3677.workers.dev"}; // cole aqui a Chave VAPID (Firebase > Cloud Messaging) e a URL do Cloudflare Worker
 /* REGRAS DO FIRESTORE (cole em Firestore Database > Rules para garantir privacidade):
@@ -3186,9 +3210,9 @@ function activeTheme(){
 }
 function applyAppTheme(id){
  const t=APP_THEMES.find(x=>x.id===id)||APP_THEMES[0];
- if(t.id==="classico")delete document.documentElement.dataset.theme;
- else document.documentElement.dataset.theme=t.id;
- const mt=$("meta-theme");if(mt)mt.setAttribute("content",t.bg);
+ if(t.id==="classico")delete document.documentElement.dataset.palette;
+ else document.documentElement.dataset.palette=t.id;
+ syncMetaTheme(lsGet("theme")||"auto");
 }
 function setAppTheme(id){
  (S._cfg=S._cfg||{}).theme=id;
@@ -3301,8 +3325,15 @@ function perfRender(){
   }).join("")}</div>
  </div>
  <div class="card" style="margin-bottom:12px">
-  <div class="perf-sec-title">🎨 Tema de cores do app</div>
-  <small class="mu">Altera as cores da interface inteira (cabeçalho, fundo, botões e destaques).</small>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <div>
+    <div class="perf-sec-title">🎨 Tema de cores do app</div>
+    <small class="mu">Altera as cores da interface inteira (funciona no modo claro e no escuro).</small>
+   </div>
+   <div style="display:flex;gap:4px;align-items:center">
+    ${[["auto","Auto"],["light","☀️ Claro"],["dark","🌙 Escuro"]].map(([m,lbl])=>{const cur=lsGet("theme")||"auto";return `<button type="button" class="${cur===m?"":"o"}" style="padding:4px 9px;font-size:12px" onclick="setTheme('${m}');if($('tb'))$('tb').value='${m}';perfRender()">${lbl}</button>`;}).join("")}
+   </div>
+  </div>
   <div class="theme-grid">${APP_THEMES.map(t=>{
    const on=activeTheme()===t.id;
    return `<button type="button" class="theme-card${on?" on":""}" onclick="setAppTheme('${t.id}')">
